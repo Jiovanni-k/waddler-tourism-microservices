@@ -110,7 +110,7 @@ The system is designed as a modular monolith with clear module boundaries that m
 
 ## System Architecture
 
-![Architecture](Tourism Hotel Booking.png)
+![Architecture](tourism-hotel-booking.png)
 
 
 ### 2.2 Module Boundaries
