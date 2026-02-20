@@ -10,6 +10,10 @@ import org.example.rest.events.EventForbiddenActionException;
 import org.example.rest.events.EventNotFoundException;
 import org.example.rest.events.EventReservationNotFoundException;
 
+import org.example.rest.reviews.AlreadyReviewedException;
+import org.example.rest.reviews.ReviewNotFoundException;
+import org.example.rest.reviews.ReviewNotAllowedException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -119,6 +123,55 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+    }
+
+    // -------- 404 Not Found (Review)
+    @ExceptionHandler(ReviewNotFoundException.class)
+    public ResponseEntity<ApiError> handleReviewNotFound(
+            ReviewNotFoundException ex,
+            HttpServletRequest request
+    ) {
+        logger.warn("Review not found at {}: {}", request.getRequestURI(), ex.getMessage());
+        ApiError body = new ApiError(
+                Instant.now().toString(),
+                404,
+                "Not Found",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    // -------- 403 Forbidden (Review)
+    @ExceptionHandler(ReviewNotAllowedException.class)
+    public ResponseEntity<ApiError> handleReviewNotAllowed(
+            ReviewNotAllowedException ex,
+            HttpServletRequest request
+    ) {
+        ApiError body = new ApiError(
+                Instant.now().toString(),
+                403,
+                "Forbidden",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(body);
+    }
+
+    // -------- 409 Conflict (Already Reviewed)
+    @ExceptionHandler(AlreadyReviewedException.class)
+    public ResponseEntity<ApiError> handleAlreadyReviewed(
+            AlreadyReviewedException ex,
+            HttpServletRequest request
+    ) {
+        ApiError body = new ApiError(
+                Instant.now().toString(),
+                409,
+                "Conflict",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     // -------- 500 Generic

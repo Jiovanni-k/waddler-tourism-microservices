@@ -1,4 +1,4 @@
-package org.example.rest.events;
+package org.example.rest;
 
 import java.util.List;
 

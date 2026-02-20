@@ -3,6 +3,7 @@ package org.example.rest.events;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.example.rest.PagedResponse;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;

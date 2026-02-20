@@ -2,6 +2,10 @@ package org.example.rest;
 
 import org.example.rest.events.*;
 
+import org.example.rest.reviews.Review;
+import org.example.rest.reviews.ReviewRepository;
+import org.example.rest.reviews.ReviewStatus;
+import org.example.rest.reviews.ReviewTargetType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -72,6 +76,54 @@ class LoadDatabase {
             eventRepository.saveAll(events);
 
             log.info("Loaded {} events", events.size());
+        };
+    }
+
+    @Bean
+    CommandLineRunner initReviews(ReviewRepository reviewRepository) {
+        return args -> {
+
+            if (reviewRepository.count() > 0) {
+                log.info("Database already initialized (reviews exist), skipping reviews load");
+                return;
+            }
+
+            List<Review> reviews = new ArrayList<>();
+
+            // HOTEL review
+            Review r1 = new Review();
+            r1.setReviewerUserId(100L);
+            r1.setTargetType(ReviewTargetType.HOTEL);
+            r1.setTargetId(1L); // hotelId
+            r1.setRating(5);
+            r1.setComment("Amazing hotel, very clean and great service!");
+            r1.setStatus(ReviewStatus.PUBLISHED);
+            // if you have photos as List<String> in entity:
+            // r1.setPhotos(List.of("https://example.com/photo1.jpg"));
+            reviews.add(r1);
+
+            // EVENT review (eventId must exist)
+            Review r2 = new Review();
+            r2.setReviewerUserId(101L);
+            r2.setTargetType(ReviewTargetType.EVENT);
+            r2.setTargetId(1L); // eventId
+            r2.setRating(4);
+            r2.setComment("Nice event, but it started a bit late.");
+            r2.setStatus(ReviewStatus.PUBLISHED);
+            reviews.add(r2);
+
+            // Hidden review example
+            Review r3 = new Review();
+            r3.setReviewerUserId(102L);
+            r3.setTargetType(ReviewTargetType.HOTEL);
+            r3.setTargetId(2L);
+            r3.setRating(2);
+            r3.setComment("Not great, noisy room.");
+            r3.setStatus(ReviewStatus.HIDDEN);
+            reviews.add(r3);
+
+            reviewRepository.saveAll(reviews);
+            log.info("Loaded {} reviews", reviews.size());
         };
     }
 }

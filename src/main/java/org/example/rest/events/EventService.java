@@ -1,6 +1,7 @@
 package org.example.rest.events;
 
 import org.springframework.data.domain.Pageable;
+import org.example.rest.PagedResponse;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
