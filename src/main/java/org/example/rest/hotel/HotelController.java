@@ -25,7 +25,6 @@ public class HotelController {
             @RequestParam(required = false) String city,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) HotelStatus status,
-            @RequestParam(required = false) Boolean hasReservations,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
@@ -36,7 +35,7 @@ public class HotelController {
                 : Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
 
-        PagedResponse<HotelSummaryDto> result = service.list(city, q, status,hasReservations, pageable);
+        PagedResponse<HotelSummaryDto> result = service.list(city, q, status, pageable);
         return ResponseEntity.ok(result);
     }
 

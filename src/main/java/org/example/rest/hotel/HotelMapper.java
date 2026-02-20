@@ -29,9 +29,6 @@ public class HotelMapper {
         h.setLicenseDocument(dto.getLicenseDocument());
 
         if (dto.getStatus() != null) h.setStatus(dto.getStatus());
-
-        if (dto.getCapacityTotal() != null) h.setCapacityTotal(dto.getCapacityTotal());
-        if (dto.getCapacityAvailable() != null) h.setCapacityAvailable(dto.getCapacityAvailable());
     }
 
     public static HotelResponseDto toDto(Hotel h) {
@@ -52,19 +49,12 @@ public class HotelMapper {
 
         dto.setStatus(h.getStatus());
 
-        dto.setCapacityTotal(h.getCapacityTotal());
-        dto.setCapacityAvailable(h.getCapacityAvailable());
-
         dto.setAvgRating(h.getAvgRating());
         dto.setReviewsCount(h.getReviewsCount());
 
         dto.setCreatedBy(h.getCreatedBy());
         dto.setCreatedAt(h.getCreatedAt());
         dto.setUpdatedAt(h.getUpdatedAt());
-
-        if (h.getTableReservations() != null && !h.getTableReservations().isEmpty()) {
-            dto.setTableReservations(h.getTableReservations());
-        }
 
         return dto;
     }
@@ -78,10 +68,6 @@ public class HotelMapper {
         dto.setAvgRating(h.getAvgRating());
         dto.setReviewsCount(h.getReviewsCount());
         dto.setStatus(h.getStatus());
-
-        dto.setCapacityTotal(h.getCapacityTotal());
-        dto.setCapacityAvailable(h.getCapacityAvailable());
-
         return dto;
     }
 }

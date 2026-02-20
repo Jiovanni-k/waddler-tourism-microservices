@@ -1,9 +1,7 @@
 package org.example.rest.hotel;
 
-import jakarta.persistence.criteria.Join;
-import jakarta.persistence.criteria.JoinType;
-import org.example.rest.tablereservation.TableReservation;
 import org.springframework.data.jpa.domain.Specification;
+
 public class HotelSpecifications {
 
     public static Specification<Hotel> hasCity(String city) {
@@ -24,24 +22,6 @@ public class HotelSpecifications {
                     cb.like(cb.lower(root.get("description")), like),
                     cb.like(cb.lower(root.get("address")), like)
             );
-        };
-    }
-
-    public static Specification<Hotel> isNotFull() {
-        return (root, query, cb) -> cb.or(
-                cb.isNull(root.get("capacityAvailable")),
-                cb.greaterThan(root.get("capacityAvailable"), 0)
-        );
-    }
-
-    public static Specification<Hotel> hasReservations(Boolean hasReservations) {
-        return (root, query, cb) -> {
-            if (hasReservations == null) return null;
-            Join<Hotel, TableReservation> join = root.join("tableReservations", JoinType.LEFT);
-            query.distinct(true);
-            return hasReservations
-                    ? cb.isNotNull(join.get("id"))
-                    : cb.isNull(join.get("id"));
         };
     }
 }

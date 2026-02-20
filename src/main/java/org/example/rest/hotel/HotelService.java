@@ -4,7 +4,7 @@ import org.example.rest.PagedResponse;
 import org.springframework.data.domain.Pageable;
 
 public interface HotelService {
-    PagedResponse<HotelSummaryDto> list(String city, String q, HotelStatus status, Boolean hasReservations, Pageable pageable);
+    PagedResponse<HotelSummaryDto> list(String city, String q, HotelStatus status, Pageable pageable);
     HotelResponseDto getById(Long id);
     HotelResponseDto createHotel(Long createdBy, HotelRequestDto dto);
     HotelResponseDto updateHotel(Long id, HotelRequestDto dto);
