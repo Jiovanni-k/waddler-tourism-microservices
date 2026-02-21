@@ -8,6 +8,9 @@ public class HotelSummaryDto {
     private Integer reviewsCount;
     private HotelStatus status;
 
+    private Integer capacityTotal;
+    private Integer capacityAvailable;
+
     public HotelSummaryDto() {
     }
 
@@ -57,5 +60,21 @@ public class HotelSummaryDto {
 
     public void setStatus(HotelStatus status) {
         this.status = status;
+    }
+
+    public Integer getCapacityTotal() {
+        return capacityTotal;
+    }
+
+    public void setCapacityTotal(Integer capacityTotal) {
+        this.capacityTotal = capacityTotal;
+    }
+
+    public Integer getCapacityAvailable() {
+        return capacityAvailable;
+    }
+
+    public void setCapacityAvailable(Integer capacityAvailable) {
+        this.capacityAvailable = capacityAvailable;
     }
 }
