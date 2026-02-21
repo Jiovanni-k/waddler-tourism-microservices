@@ -8,9 +8,17 @@ import java.util.Optional;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, Long>, JpaSpecificationExecutor<Review> {
 
-    Optional<Review> findByReviewerUserIdAndTargetTypeAndTargetId(Long reviewerUserId, ReviewTargetType targetType, Long targetId);
+    Optional<Review> findByReviewerUserIdAndTargetTypeAndTargetId(
+            Long reviewerUserId, ReviewTargetType targetType, Long targetId);
 
-    boolean existsByReviewerUserIdAndTargetTypeAndTargetId(Long reviewerUserId, ReviewTargetType targetType, Long targetId);
+    boolean existsByReviewerUserIdAndTargetTypeAndTargetId(
+            Long reviewerUserId, ReviewTargetType targetType, Long targetId);
 
-    long countByTargetTypeAndTargetIdAndStatus(ReviewTargetType targetType, Long targetId, ReviewStatus status);
+    // Used by summary() for total count per target
+    long countByTargetTypeAndTargetIdAndStatus(
+            ReviewTargetType targetType, Long targetId, ReviewStatus status);
+
+    // Used by summary() for per-rating breakdown — avoids loading all reviews into memory (to avoid N+1 issue)
+    long countByTargetTypeAndTargetIdAndStatusAndRating(
+            ReviewTargetType targetType, Long targetId, ReviewStatus status, Integer rating);
 }

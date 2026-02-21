@@ -2,10 +2,16 @@ package org.example.rest.events;
 
 import org.springframework.data.jpa.domain.Specification;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
-public class EventSpecifications {
+/**
+ * Utility class — static filter methods used to build dynamic WHERE clauses
+ * for the events table. Each method returns null if the filter value is not
+ * provided, which means that filter is simply skipped in the query.
+ */
+public final class EventSpecifications {
+
+    private EventSpecifications() {}   // prevent instantiation
 
     public static Specification<Event> hasCity(String city) {
         return (root, query, cb) ->
@@ -29,22 +35,22 @@ public class EventSpecifications {
                 status == null ? null : cb.equal(root.get("status"), status);
     }
 
-    public static Specification<Event> startsAfter(OffsetDateTime dateFrom) {
+    public static Specification<Event> startsAfter(LocalDateTime dateFrom) {
         return (root, query, cb) ->
                 dateFrom == null ? null : cb.greaterThanOrEqualTo(root.get("startDateTime"), dateFrom);
     }
 
-    public static Specification<Event> endsBefore(OffsetDateTime dateTo) {
+    public static Specification<Event> endsBefore(LocalDateTime dateTo) {
         return (root, query, cb) ->
                 dateTo == null ? null : cb.lessThanOrEqualTo(root.get("endDateTime"), dateTo);
     }
 
-    public static Specification<Event> minPrice(BigDecimal minPrice) {
+    public static Specification<Event> minPrice(Long minPrice) {
         return (root, query, cb) ->
                 minPrice == null ? null : cb.greaterThanOrEqualTo(root.get("price"), minPrice);
     }
 
-    public static Specification<Event> maxPrice(BigDecimal maxPrice) {
+    public static Specification<Event> maxPrice(Long maxPrice) {
         return (root, query, cb) ->
                 maxPrice == null ? null : cb.lessThanOrEqualTo(root.get("price"), maxPrice);
     }
@@ -52,13 +58,14 @@ public class EventSpecifications {
     public static Specification<Event> searchQ(String q) {
         return (root, query, cb) -> {
             if (q == null || q.isBlank()) return null;
-
             String like = "%" + q.toLowerCase() + "%";
-
             return cb.or(
-                    cb.like(cb.lower(root.get("title")), like),
+                    cb.like(cb.lower(root.get("title")),       like),
                     cb.like(cb.lower(root.get("description")), like)
             );
         };
-    }
+    }  /*
+    It's essentially the search bar feature — like when you type
+    in a search box and it finds matching results anywhere in the text.
+    */
 }

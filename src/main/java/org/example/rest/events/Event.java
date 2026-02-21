@@ -1,232 +1,188 @@
 package org.example.rest.events;
 
 import jakarta.persistence.*;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.OffsetDateTime;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import org.example.rest.reviews.Review;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "events",
-        indexes = {
-                @Index(name = "idx_events_city", columnList = "city"),
-                @Index(name = "idx_events_hotel", columnList = "hotelId"),
-                @Index(name = "idx_events_status", columnList = "status"),
-                @Index(name = "idx_events_start", columnList = "startDateTime")
-        }
-)
+@EntityListeners(AuditingEntityListener.class)
+@Table(name = "events")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString(exclude = {"photos", "tags", "reviews"})
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Event {
+
+    // -------------------------------------------------------------------------
+    // Identity
+    // -------------------------------------------------------------------------
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
-    private Long hotelId;
-    private Long createdBy;
+    // -------------------------------------------------------------------------
+    // Relations
+    // -------------------------------------------------------------------------
 
+    @NotNull(message = "Hotel ID is required")
+    @Column(name = "hotel_id", nullable = false)
+    private Long hotelId;                           // TODO: replace with @ManyToOne Hotel when Hotel entity exists
+
+    @NotNull(message = "Creator ID is required")
+    @Column(name = "created_by", nullable = false)
+    private Long createdBy;                         // TODO: replace with @ManyToOne User when User entity exists
+
+    // One event → many reviews (reviews table holds the FK)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Review> reviews = new ArrayList<>();
+
+    // -------------------------------------------------------------------------
+    // Core fields
+    // -------------------------------------------------------------------------
+
+    @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must not exceed 255 characters")
+    @Column(nullable = false, length = 255)
     private String title;
 
+    @Size(max = 1000, message = "Description must not exceed 1000 characters")
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @NotNull(message = "Category is required")
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 50)
     private EventCategory category;
 
     @ElementCollection
     @CollectionTable(name = "event_tags", joinColumns = @JoinColumn(name = "event_id"))
-    @Column(name = "tag")
+    @Column(name = "tag", length = 100)
     private List<String> tags = new ArrayList<>();
 
+    // -------------------------------------------------------------------------
     // Time & place
-    private OffsetDateTime startDateTime;
-    private OffsetDateTime endDateTime;
-    private String timezone;
+    // -------------------------------------------------------------------------
 
+    @NotNull(message = "Start date is required")
+    @Column(nullable = false)
+    private LocalDateTime startDateTime;
+
+    @NotNull(message = "End date is required")
+    @Column(nullable = false)
+    private LocalDateTime endDateTime;
+
+    // timezone removed — not needed
+
+    @NotNull(message = "Location type is required")
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private EventLocationType locationType;
 
+    @NotBlank(message = "Address is required")
+    @Size(max = 500, message = "Address must not exceed 500 characters")
+    @Column(nullable = false, length = 500)
     private String address;
-    private String city;
 
-    private Double latitude;
-    private Double longitude;
+    @NotBlank(message = "City is required")
+    @Size(max = 255, message = "City must not exceed 255 characters")
+    @Column(nullable = false, length = 255)
+    private String city;                            // TODO: default to hotel's city in service layer if not provided
 
+
+    // -------------------------------------------------------------------------
     // Capacity & pricing
-    private BigDecimal price;
-    private String currency;
+    // -------------------------------------------------------------------------
 
-    private Integer capacityTotal;
+    @NotNull(message = "Price is required")
+    @Min(value = 0, message = "Price must be 0 or greater")
+    @Column(nullable = false)
+    private Long price;
 
-    private Integer maxPerUser;
-    private Integer bookingCutoffMinutes;
+    @NotBlank(message = "Currency is required")
+    @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code e.g. USD")
+    @Column(nullable = false, length = 3)
+    private String currency = "USD";                // TODO: inherit from hotel settings
 
-    // Media & visibility
+    @NotNull(message = "Total capacity is required")
+    @Min(value = 1, message = "Capacity must be at least 1")
+    @Column(nullable = false)
+    private Integer capacityTotal;                  // availableCapacity = capacityTotal - confirmedBookings (computed at query time)
+
+    @NotNull
+    @Min(value = 1, message = "Max per user must be at least 1")
+    @Column(nullable = false)
+    private Integer maxPerUser = 1;
+
+    @NotNull
+    @Min(value = 0, message = "Booking cutoff must be 0 or greater")
+    @Column(nullable = false)
+    private Integer bookingCutoffMinutes = 60;      // 60 = users can book until 1 hr before start; hotel can override
+
+    // -------------------------------------------------------------------------
+    // Media
+    // -------------------------------------------------------------------------
+
     @ElementCollection
     @CollectionTable(name = "event_photos", joinColumns = @JoinColumn(name = "event_id"))
-    @Column(name = "photo_url")
+    @Column(name = "photo_url", length = 2048)
     private List<String> photos = new ArrayList<>();
 
+    @Column(length = 2048)
     private String bannerImageUrl;
 
+    // -------------------------------------------------------------------------
+    // Status
+    // -------------------------------------------------------------------------
+
+    @NotNull
     @Enumerated(EnumType.STRING)
-    private EventStatus status;
+    @Column(nullable = false, length = 20)
+    private EventStatus status = EventStatus.DRAFT;
 
-    private Boolean isFeatured;
-
+    // -------------------------------------------------------------------------
     // Rules
-    private String cancellationPolicy;
-    private Integer refundPercent;
-    private Boolean requiresApproval;
+    // -------------------------------------------------------------------------
 
-    // Ratings
-    private Double avgRating;
-    private Integer reviewsCount;
+    @NotNull
+    @Column(nullable = false)
+    private Boolean refundEnabled = false;          // if false, refundPercent is ignored
 
-    private Instant createdAt;
-    private Instant updatedAt;
+    @Min(value = 0,   message = "Refund percent must be between 0 and 100")
+    @Max(value = 100, message = "Refund percent must be between 0 and 100")
+    @Column
+    private Integer refundPercent;                  // only active when refundEnabled = true
 
-    @PrePersist
-    void prePersist() {
-        this.createdAt = Instant.now();
-        this.updatedAt = Instant.now();
-        if (this.status == null) this.status = EventStatus.DRAFT;
-        if (this.isFeatured == null) this.isFeatured = false;
-        if (this.reviewsCount == null) this.reviewsCount = 0;
-        if (this.avgRating == null) this.avgRating = 0.0;
-    }
+    @NotNull
+    @Column(nullable = false)
+    private Boolean requiresApproval = false;
 
-    @PreUpdate
-    void preUpdate() {
-        this.updatedAt = Instant.now();
-    }
+    // -------------------------------------------------------------------------
+    // Ratings  — NOT stored here, derived from reviews table at query time
+    // See EventRepository.getAvgRating(eventId) / getReviewsCount(eventId)
+    // -------------------------------------------------------------------------
 
-    public Event() {}
+    // -------------------------------------------------------------------------
+    // Audit  — auto-managed by Spring Data Auditing (@EnableJpaAuditing required)
+    // -------------------------------------------------------------------------
 
-    // ========================
-    // Getters and Setters
-    // ========================
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
 
-    public Long getId() { return id; }
+    @LastModifiedDate
+    @Column(nullable = false)
+    private LocalDateTime updatedAt;
 
-    public void setId(Long id) { this.id = id; }
-
-    public Long getHotelId() { return hotelId; }
-
-    public void setHotelId(Long hotelId) { this.hotelId = hotelId; }
-
-    public Long getCreatedBy() { return createdBy; }
-
-    public void setCreatedBy(Long createdBy) { this.createdBy = createdBy; }
-
-    public String getTitle() { return title; }
-
-    public void setTitle(String title) { this.title = title; }
-
-    public String getDescription() { return description; }
-
-    public void setDescription(String description) { this.description = description; }
-
-    public EventCategory getCategory() { return category; }
-
-    public void setCategory(EventCategory category) { this.category = category; }
-
-    public List<String> getTags() { return tags; }
-
-    public void setTags(List<String> tags) { this.tags = tags; }
-
-    public OffsetDateTime getStartDateTime() { return startDateTime; }
-
-    public void setStartDateTime(OffsetDateTime startDateTime) { this.startDateTime = startDateTime; }
-
-    public OffsetDateTime getEndDateTime() { return endDateTime; }
-
-    public void setEndDateTime(OffsetDateTime endDateTime) { this.endDateTime = endDateTime; }
-
-    public String getTimezone() { return timezone; }
-
-    public void setTimezone(String timezone) { this.timezone = timezone; }
-
-    public EventLocationType getLocationType() { return locationType; }
-
-    public void setLocationType(EventLocationType locationType) { this.locationType = locationType; }
-
-    public String getAddress() { return address; }
-
-    public void setAddress(String address) { this.address = address; }
-
-    public String getCity() { return city; }
-
-    public void setCity(String city) { this.city = city; }
-
-    public Double getLatitude() { return latitude; }
-
-    public void setLatitude(Double latitude) { this.latitude = latitude; }
-
-    public Double getLongitude() { return longitude; }
-
-    public void setLongitude(Double longitude) { this.longitude = longitude; }
-
-    public BigDecimal getPrice() { return price; }
-
-    public void setPrice(BigDecimal price) { this.price = price; }
-
-    public String getCurrency() { return currency; }
-
-    public void setCurrency(String currency) { this.currency = currency; }
-
-    public Integer getCapacityTotal() { return capacityTotal; }
-
-    public void setCapacityTotal(Integer capacityTotal) { this.capacityTotal = capacityTotal; }
-
-    public Integer getMaxPerUser() { return maxPerUser; }
-
-    public void setMaxPerUser(Integer maxPerUser) { this.maxPerUser = maxPerUser; }
-
-    public Integer getBookingCutoffMinutes() { return bookingCutoffMinutes; }
-
-    public void setBookingCutoffMinutes(Integer bookingCutoffMinutes) { this.bookingCutoffMinutes = bookingCutoffMinutes; }
-
-    public List<String> getPhotos() { return photos; }
-
-    public void setPhotos(List<String> photos) { this.photos = photos; }
-
-    public String getBannerImageUrl() { return bannerImageUrl; }
-
-    public void setBannerImageUrl(String bannerImageUrl) { this.bannerImageUrl = bannerImageUrl; }
-
-    public EventStatus getStatus() { return status; }
-
-    public void setStatus(EventStatus status) { this.status = status; }
-
-    public Boolean getIsFeatured() { return isFeatured; }
-
-    public void setIsFeatured(Boolean isFeatured) { this.isFeatured = isFeatured; }
-
-    public String getCancellationPolicy() { return cancellationPolicy; }
-
-    public void setCancellationPolicy(String cancellationPolicy) { this.cancellationPolicy = cancellationPolicy; }
-
-    public Integer getRefundPercent() { return refundPercent; }
-
-    public void setRefundPercent(Integer refundPercent) { this.refundPercent = refundPercent; }
-
-    public Boolean getRequiresApproval() { return requiresApproval; }
-
-    public void setRequiresApproval(Boolean requiresApproval) { this.requiresApproval = requiresApproval; }
-
-    public Double getAvgRating() { return avgRating; }
-
-    public void setAvgRating(Double avgRating) { this.avgRating = avgRating; }
-
-    public Integer getReviewsCount() { return reviewsCount; }
-
-    public void setReviewsCount(Integer reviewsCount) { this.reviewsCount = reviewsCount; }
-
-    public Instant getCreatedAt() { return createdAt; }
-
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
-
-    public Instant getUpdatedAt() { return updatedAt; }
-
-    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }

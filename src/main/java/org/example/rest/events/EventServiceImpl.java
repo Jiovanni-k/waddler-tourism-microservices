@@ -1,86 +1,113 @@
 package org.example.rest.events;
 
-import org.springframework.data.domain.*;
+import org.example.rest.PagedResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.example.rest.PagedResponse;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 @Service
 public class EventServiceImpl implements EventService {
 
-    private final EventRepository repo;
+    private static final Logger log = LoggerFactory.getLogger(EventServiceImpl.class);
 
-    public EventServiceImpl(EventRepository repo) {
-        this.repo = repo;
+    private final EventRepository eventRepository;
+
+    public EventServiceImpl(EventRepository eventRepository) {
+        this.eventRepository = eventRepository;
     }
 
     @Override
-    public EventResponseDto createEvent(Long hotelId, Long createdBy, EventRequestDto dto) {
-        validateTime(dto.getStartDateTime(), dto.getEndDateTime());
-        Event e = EventMapper.toEntity(dto);
-        e.setHotelId(hotelId);
-        e.setCreatedBy(createdBy);
-        // status default handled by @PrePersist if null
-        Event saved = repo.save(e);
-        return EventMapper.toDto(saved);
+    @Transactional
+    public EventResponseDto createEvent(Long hotelId, Long createdBy, EventRequestDto request) {
+        validateTime(request.getStartDateTime(), request.getEndDateTime());
+
+        Event event = EventMapper.toEntity(request);
+        event.setHotelId(hotelId);
+        event.setCreatedBy(createdBy);
+        // status defaults to DRAFT on the entity field — no @PrePersist needed
+
+        Event saved = eventRepository.save(event);
+        log.info("Created event id={} for hotelId={}", saved.getId(), hotelId);
+        return withRatings(saved);
     }
 
     @Override
-    public EventResponseDto updateEvent(Long eventId, EventRequestDto dto) {
-        Event e = repo.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
+    @Transactional
+    public EventResponseDto updateEvent(Long eventId, EventRequestDto request) {
+        Event event = findOrThrow(eventId);
 
-        if (e.getStatus() == EventStatus.CANCELLED || e.getStatus() == EventStatus.ENDED || e.getStatus() == EventStatus.ARCHIVED) {
-            throw new IllegalArgumentException("Cannot update an event in status: " + e.getStatus());
+        if (event.getStatus() == EventStatus.CANCELLED
+                || event.getStatus() == EventStatus.ENDED
+                || event.getStatus() == EventStatus.ARCHIVED) {
+            throw new IllegalArgumentException("Cannot update an event in status: " + event.getStatus());
         }
 
-        if (dto.getStartDateTime() != null && dto.getEndDateTime() != null) {
-            validateTime(dto.getStartDateTime(), dto.getEndDateTime());
+        if (request.getStartDateTime() != null && request.getEndDateTime() != null) {
+            validateTime(request.getStartDateTime(), request.getEndDateTime());
         }
 
-        EventMapper.apply(dto, e);
-        Event saved = repo.save(e);
-        return EventMapper.toDto(saved);
+        EventMapper.applyChanges(request, event);
+        Event saved = eventRepository.save(event);
+        log.info("Updated event id={}", eventId);
+        return withRatings(saved);
     }
 
     @Override
+    @Transactional
     public EventResponseDto publish(Long eventId) {
-        Event e = repo.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-        if (e.getStatus() != EventStatus.DRAFT) throw new IllegalArgumentException("Only DRAFT can be published");
-        e.setStatus(EventStatus.PUBLISHED);
-        return EventMapper.toDto(repo.save(e));
+        Event event = findOrThrow(eventId);
+
+        if (event.getStatus() != EventStatus.DRAFT) {
+            throw new IllegalArgumentException("Only DRAFT events can be published");
+        }
+
+        event.setStatus(EventStatus.PUBLISHED);
+        log.info("Published event id={}", eventId);
+        return withRatings(eventRepository.save(event));
     }
 
     @Override
+    @Transactional
     public EventResponseDto cancel(Long eventId) {
-        Event e = repo.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-        if (e.getStatus() != EventStatus.PUBLISHED) throw new IllegalArgumentException("Only PUBLISHED can be cancelled");
-        e.setStatus(EventStatus.CANCELLED);
-        return EventMapper.toDto(repo.save(e));
+        Event event = findOrThrow(eventId);
+
+        if (event.getStatus() != EventStatus.PUBLISHED) {
+            throw new IllegalArgumentException("Only PUBLISHED events can be cancelled");
+        }
+
+        event.setStatus(EventStatus.CANCELLED);
+        log.info("Cancelled event id={}", eventId);
+        return withRatings(eventRepository.save(event));
     }
 
     @Override
+    @Transactional
     public void delete(Long eventId) {
-        Event e = repo.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-        repo.delete(e);
+        Event event = findOrThrow(eventId);
+        eventRepository.delete(event);
+        log.info("Deleted event id={}", eventId);
     }
 
     @Override
     public EventResponseDto getById(Long eventId) {
-        Event e = repo.findById(eventId).orElseThrow(() -> new EventNotFoundException(eventId));
-        return EventMapper.toDto(e);
+        return withRatings(findOrThrow(eventId));
     }
 
     @Override
     public PagedResponse<EventResponseDto> list(String city, Long hotelId, EventCategory category,
-                                                OffsetDateTime dateFrom, OffsetDateTime dateTo,
-                                                BigDecimal minPrice, BigDecimal maxPrice,
+                                                LocalDateTime dateFrom, LocalDateTime dateTo,
+                                                Long minPrice, Long maxPrice,
                                                 String q, EventStatus status,
                                                 Pageable pageable) {
 
-        Specification<Event> spec = Specification.where(EventSpecifications.hasCity(city))
+        Specification<Event> spec = Specification
+                .where(EventSpecifications.hasCity(city))
                 .and(EventSpecifications.hasHotelId(hotelId))
                 .and(EventSpecifications.hasCategory(category))
                 .and(EventSpecifications.startsAfter(dateFrom))
@@ -90,21 +117,41 @@ public class EventServiceImpl implements EventService {
                 .and(EventSpecifications.searchQ(q))
                 .and(EventSpecifications.hasStatus(status));
 
-        Page<Event> page = repo.findAll(spec, pageable);
-        Page<EventResponseDto> dtoPage = page.map(EventMapper::toDto);
+        Page<Event> page = eventRepository.findAll(spec, pageable);
 
         return new PagedResponse<>(
-                dtoPage.getContent(),
-                dtoPage.getNumber(),
-                dtoPage.getSize(),
-                dtoPage.getTotalElements(),
-                dtoPage.getTotalPages(),
-                dtoPage.isLast()
+                page.map(this::withRatings).getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
         );
     }
 
-    private void validateTime(OffsetDateTime start, OffsetDateTime end) {
+    // ── Private helpers ───────────────────────────────────────────────────────
+
+    /** Fetches event by id or throws a clean 404 exception. */
+    private Event findOrThrow(Long eventId) {
+        return eventRepository.findById(eventId)
+                .orElseThrow(() -> new EventNotFoundException(eventId));
+    }
+
+    /**
+     * Builds the response DTO and populates avgRating + reviewsCount
+     * by querying the reviews table — these are never stored on the entity.
+     */
+    private EventResponseDto withRatings(Event event) {
+        Double avgRating    = eventRepository.getAvgRating(event.getId());
+        Long   reviewsCount = eventRepository.getReviewsCount(event.getId());
+        return EventMapper.toResponseWithRatings(event, avgRating, reviewsCount);
+    }
+
+    /** Validates that end is strictly after start. */
+    private void validateTime(LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null) return;
-        if (!end.isAfter(start)) throw new IllegalArgumentException("endDateTime must be after startDateTime");
+        if (!end.isAfter(start)) {
+            throw new IllegalArgumentException("endDateTime must be after startDateTime");
+        }
     }
 }

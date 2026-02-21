@@ -1,6 +1,17 @@
 package org.example.rest.events;
 
 public enum EventLocationType {
-    HOTEL,
-    OUTSIDE
+
+    HOTEL("At the Hotel"),
+    OUTSIDE("Outside Venue");
+
+    private final String displayName;
+
+    EventLocationType(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
 }

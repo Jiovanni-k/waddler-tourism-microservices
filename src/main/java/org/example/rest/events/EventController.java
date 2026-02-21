@@ -4,13 +4,13 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.example.rest.PagedResponse;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/events")
@@ -18,6 +18,7 @@ public class EventController {
 
     private final EventService eventService;
 
+    // Constructor injection — preferred over @Autowired for testability and immutability
     public EventController(EventService eventService) {
         this.eventService = eventService;
     }
@@ -31,10 +32,10 @@ public class EventController {
             @RequestParam(required = false) String city,
             @RequestParam(required = false) Long hotelId,
             @RequestParam(required = false) EventCategory category,
-            @RequestParam(required = false) OffsetDateTime dateFrom,
-            @RequestParam(required = false) OffsetDateTime dateTo,
-            @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dateFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime dateTo,
+            @RequestParam(required = false) Long minPrice,
+            @RequestParam(required = false) Long maxPrice,
             @RequestParam(required = false) String q,
             @RequestParam(required = false) EventStatus status,
             @RequestParam(defaultValue = "0") int page,
@@ -66,6 +67,8 @@ public class EventController {
     /**
      * POST /events?hotelId=1&createdBy=1
      * Create a new event.
+     * hotelId and createdBy are passed as query params — they are not part of the event body,
+     * they come from the authenticated session/context (TODO: replace with security principal later).
      */
     @PostMapping
     public ResponseEntity<EventResponseDto> createEvent(
@@ -117,4 +120,3 @@ public class EventController {
         return ResponseEntity.ok(eventService.cancel(id));
     }
 }
-

@@ -1,15 +1,26 @@
 package org.example.rest.events;
 
 import jakarta.validation.constraints.*;
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import lombok.*;
+
+import java.time.LocalDateTime;
 import java.util.List;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+@EqualsAndHashCode
 public class EventRequestDto {
 
+    // ── Core ──────────────────────────────────────────────────────────────────
+
     @NotBlank(message = "Title is required")
+    @Size(max = 255, message = "Title must not exceed 255 characters")
     private String title;
 
+    @Size(max = 1000, message = "Description must not exceed 1000 characters")
     private String description;
 
     @NotNull(message = "Category is required")
@@ -17,255 +28,59 @@ public class EventRequestDto {
 
     private List<String> tags;
 
+    // ── Time & place ──────────────────────────────────────────────────────────
+
     @NotNull(message = "Start date is required")
-    private OffsetDateTime startDateTime;
+    private LocalDateTime startDateTime;
 
     @NotNull(message = "End date is required")
-    private OffsetDateTime endDateTime;
-
-    @NotBlank(message = "Timezone is required")
-    private String timezone;
+    private LocalDateTime endDateTime;
 
     @NotNull(message = "Location type is required")
     private EventLocationType locationType;
 
+    @NotBlank(message = "Address is required")
+    @Size(max = 500, message = "Address must not exceed 500 characters")
     private String address;
 
     @NotBlank(message = "City is required")
-    private String city;
+    @Size(max = 255, message = "City must not exceed 255 characters")
+    private String city;                        // TODO: default to hotel's city in service layer if not provided
 
-    private Double latitude;
-    private Double longitude;
+    // ── Capacity & pricing ────────────────────────────────────────────────────
 
-    @DecimalMin(value = "0.0", inclusive = true, message = "Price must be >= 0")
-    private BigDecimal price;
-
-    @NotBlank(message = "Currency is required")
-    private String currency;
+    @NotNull(message = "Price is required")
+    @Min(value = 0, message = "Price must be 0 or greater")
+    private Long price;
 
     @NotNull(message = "Capacity is required")
     @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacityTotal;
 
     @Min(value = 1, message = "Max per user must be at least 1")
-    private Integer maxPerUser;
+    private Integer maxPerUser = 1;             // default 1
 
     @Min(value = 0, message = "Booking cutoff must be >= 0")
-    private Integer bookingCutoffMinutes;
+    private Integer bookingCutoffMinutes = 60;  // default 60 min
+
+    @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code e.g. USD")
+    private String currency = "USD";
+
+    // ── Media ─────────────────────────────────────────────────────────────────
 
     private List<String> photos;
 
     private String bannerImageUrl;
 
-    private EventStatus status;
+    // ── Status & rules ────────────────────────────────────────────────────────
 
-    private Boolean isFeatured;
+    // status not included — always starts as DRAFT on create; use dedicated publish/cancel endpoints to change it
 
-    private String cancellationPolicy;
+    private Boolean refundEnabled = false;
 
-    @Min(value = 0)
-    @Max(value = 100)
-    private Integer refundPercent;
+    @Min(value = 0,   message = "Refund percent must be between 0 and 100")
+    @Max(value = 100, message = "Refund percent must be between 0 and 100")
+    private Integer refundPercent;              // only relevant when refundEnabled = true
 
-    private Boolean requiresApproval;
-
-    public EventRequestDto() {
-    }
-
-    // ========================
-    // Getters and Setters
-    // ========================
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public EventCategory getCategory() {
-        return category;
-    }
-
-    public void setCategory(EventCategory category) {
-        this.category = category;
-    }
-
-    public List<String> getTags() {
-        return tags;
-    }
-
-    public void setTags(List<String> tags) {
-        this.tags = tags;
-    }
-
-    public OffsetDateTime getStartDateTime() {
-        return startDateTime;
-    }
-
-    public void setStartDateTime(OffsetDateTime startDateTime) {
-        this.startDateTime = startDateTime;
-    }
-
-    public OffsetDateTime getEndDateTime() {
-        return endDateTime;
-    }
-
-    public void setEndDateTime(OffsetDateTime endDateTime) {
-        this.endDateTime = endDateTime;
-    }
-
-    public String getTimezone() {
-        return timezone;
-    }
-
-    public void setTimezone(String timezone) {
-        this.timezone = timezone;
-    }
-
-    public EventLocationType getLocationType() {
-        return locationType;
-    }
-
-    public void setLocationType(EventLocationType locationType) {
-        this.locationType = locationType;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public Double getLatitude() {
-        return latitude;
-    }
-
-    public void setLatitude(Double latitude) {
-        this.latitude = latitude;
-    }
-
-    public Double getLongitude() {
-        return longitude;
-    }
-
-    public void setLongitude(Double longitude) {
-        this.longitude = longitude;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
-    public void setPrice(BigDecimal price) {
-        this.price = price;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
-
-    public Integer getCapacityTotal() {
-        return capacityTotal;
-    }
-
-    public void setCapacityTotal(Integer capacityTotal) {
-        this.capacityTotal = capacityTotal;
-    }
-
-    public Integer getMaxPerUser() {
-        return maxPerUser;
-    }
-
-    public void setMaxPerUser(Integer maxPerUser) {
-        this.maxPerUser = maxPerUser;
-    }
-
-    public Integer getBookingCutoffMinutes() {
-        return bookingCutoffMinutes;
-    }
-
-    public void setBookingCutoffMinutes(Integer bookingCutoffMinutes) {
-        this.bookingCutoffMinutes = bookingCutoffMinutes;
-    }
-
-    public List<String> getPhotos() {
-        return photos;
-    }
-
-    public void setPhotos(List<String> photos) {
-        this.photos = photos;
-    }
-
-    public String getBannerImageUrl() {
-        return bannerImageUrl;
-    }
-
-    public void setBannerImageUrl(String bannerImageUrl) {
-        this.bannerImageUrl = bannerImageUrl;
-    }
-
-    public EventStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(EventStatus status) {
-        this.status = status;
-    }
-
-    public Boolean getIsFeatured() {
-        return isFeatured;
-    }
-
-    public void setIsFeatured(Boolean isFeatured) {
-        this.isFeatured = isFeatured;
-    }
-
-    public String getCancellationPolicy() {
-        return cancellationPolicy;
-    }
-
-    public void setCancellationPolicy(String cancellationPolicy) {
-        this.cancellationPolicy = cancellationPolicy;
-    }
-
-    public Integer getRefundPercent() {
-        return refundPercent;
-    }
-
-    public void setRefundPercent(Integer refundPercent) {
-        this.refundPercent = refundPercent;
-    }
-
-    public Boolean getRequiresApproval() {
-        return requiresApproval;
-    }
-
-    public void setRequiresApproval(Boolean requiresApproval) {
-        this.requiresApproval = requiresApproval;
-    }
-
+    private Boolean requiresApproval = false;
 }

@@ -1,106 +1,128 @@
 package org.example.rest.events;
 
-public class EventMapper {
+/**
+ * Maps between Event entity and its DTOs.
+ */
+public final class EventMapper {
 
-    private EventMapper() {
+    private EventMapper() {}
 
+    // ── DTO → Entity ─────────────────────────────────────────────────────────
+
+    public static Event toEntity(EventRequestDto request) {
+        if (request == null) return null;
+        Event event = new Event();
+        applyChanges(request, event);
+        return event;
     }
 
-    // DTO -> Entity
-    public static Event toEntity(EventRequestDto dto) {
-        if (dto == null) return null;
-        Event e = new Event();
-        apply(dto, e);
-        return e;
+    /**
+     * Applies fields from the request DTO onto an existing entity.
+     * Used for both create (fresh entity) and update (existing entity).
+     */
+    public static void applyChanges(EventRequestDto request, Event event) {
+        if (request == null || event == null) return;
+
+        // Core
+        event.setTitle(request.getTitle());
+        event.setDescription(request.getDescription());
+        event.setCategory(request.getCategory());
+        event.setTags(request.getTags());
+
+        // Time & place
+        event.setStartDateTime(request.getStartDateTime());
+        event.setEndDateTime(request.getEndDateTime());
+
+        event.setLocationType(request.getLocationType());
+        event.setAddress(request.getAddress());
+        event.setCity(request.getCity());
+
+        // Capacity & pricing
+        event.setPrice(request.getPrice());
+        event.setCurrency(request.getCurrency() != null ? request.getCurrency() : "USD");
+        event.setCapacityTotal(request.getCapacityTotal());
+        event.setMaxPerUser(request.getMaxPerUser() != null ? request.getMaxPerUser() : 1);
+        event.setBookingCutoffMinutes(request.getBookingCutoffMinutes() != null ? request.getBookingCutoffMinutes() : 60);
+
+        // Media
+        event.setPhotos(request.getPhotos());
+        event.setBannerImageUrl(request.getBannerImageUrl());
+
+        // Rules
+        event.setRefundEnabled(request.getRefundEnabled() != null ? request.getRefundEnabled() : false);
+        event.setRefundPercent(request.getRefundPercent());
+        event.setRequiresApproval(request.getRequiresApproval() != null ? request.getRequiresApproval() : false);
     }
 
-    public static void apply(EventRequestDto dto, Event e) {
-        if (dto == null || e == null) return;
+    // ── Entity → Response DTO ────────────────────────────────────────────────
 
-        e.setTitle(dto.getTitle());
-        e.setDescription(dto.getDescription());
-        e.setCategory(dto.getCategory());
-        e.setTags(dto.getTags());
-        e.setStartDateTime(dto.getStartDateTime());
-        e.setEndDateTime(dto.getEndDateTime());
-        e.setTimezone(dto.getTimezone());
+    /**
+     * Basic mapping — avgRating and reviewsCount will be null.
+     * Use toResponseWithRatings() when you need those fields populated.
+     */
+    public static EventResponseDto toResponse(Event event) {
+        if (event == null) return null;
 
-        e.setLocationType(dto.getLocationType());
-        e.setAddress(dto.getAddress());
-        e.setCity(dto.getCity());
-        e.setLatitude(dto.getLatitude());
-        e.setLongitude(dto.getLongitude());
+        EventResponseDto response = new EventResponseDto();
 
-        e.setPrice(dto.getPrice());
-        e.setCurrency(dto.getCurrency());
-        e.setCapacityTotal(dto.getCapacityTotal());
+        // Identity & relations
+        response.setId(event.getId());
+        response.setHotelId(event.getHotelId());
+        response.setCreatedBy(event.getCreatedBy());
 
-        e.setMaxPerUser(dto.getMaxPerUser());
-        e.setBookingCutoffMinutes(dto.getBookingCutoffMinutes());
+        // Core
+        response.setTitle(event.getTitle());
+        response.setDescription(event.getDescription());
+        response.setCategory(event.getCategory());
+        response.setTags(event.getTags());
 
-        e.setPhotos(dto.getPhotos());
-        e.setBannerImageUrl(dto.getBannerImageUrl());
+        // Time & place
+        response.setStartDateTime(event.getStartDateTime());
+        response.setEndDateTime(event.getEndDateTime());
 
-        if (dto.getStatus() != null) {
-            e.setStatus(dto.getStatus());
-        }
-        if (dto.getIsFeatured() != null) {
-            e.setIsFeatured(dto.getIsFeatured());
-        }
+        response.setLocationType(event.getLocationType());
+        response.setAddress(event.getAddress());
+        response.setCity(event.getCity());
 
-        e.setCancellationPolicy(dto.getCancellationPolicy());
-        e.setRefundPercent(dto.getRefundPercent());
-        e.setRequiresApproval(dto.getRequiresApproval());
+        // Capacity & pricing
+        response.setPrice(event.getPrice());
+        response.setCurrency(event.getCurrency());
+        response.setCapacityTotal(event.getCapacityTotal());
+        response.setMaxPerUser(event.getMaxPerUser());
+        response.setBookingCutoffMinutes(event.getBookingCutoffMinutes());
+
+        // Media
+        response.setPhotos(event.getPhotos());
+        response.setBannerImageUrl(event.getBannerImageUrl());
+
+        // Status & rules
+        response.setStatus(event.getStatus());
+
+        response.setRefundEnabled(event.getRefundEnabled());
+        response.setRefundPercent(event.getRefundPercent());
+        response.setRequiresApproval(event.getRequiresApproval());
+
+        // Ratings — null here; populate via toResponseWithRatings() if needed
+        response.setAvgRating(null);
+        response.setReviewsCount(null);
+
+        // Audit
+        response.setCreatedAt(event.getCreatedAt());
+        response.setUpdatedAt(event.getUpdatedAt());
+
+        return response;
     }
 
-    // Entity -> DTO
-    public static EventResponseDto toDto(Event e) {
-        if (e == null) return null;
-
-        EventResponseDto dto = new EventResponseDto();
-
-        dto.setId(e.getId());
-        dto.setHotelId(e.getHotelId());
-        dto.setCreatedBy(e.getCreatedBy());
-
-        dto.setTitle(e.getTitle());
-        dto.setDescription(e.getDescription());
-        dto.setCategory(e.getCategory());
-        dto.setTags(e.getTags());
-
-        dto.setStartDateTime(e.getStartDateTime());
-        dto.setEndDateTime(e.getEndDateTime());
-        dto.setTimezone(e.getTimezone());
-
-        dto.setLocationType(e.getLocationType());
-        dto.setAddress(e.getAddress());
-        dto.setCity(e.getCity());
-        dto.setLatitude(e.getLatitude());
-        dto.setLongitude(e.getLongitude());
-
-        dto.setPrice(e.getPrice());
-        dto.setCurrency(e.getCurrency());
-        dto.setCapacityTotal(e.getCapacityTotal());
-
-        dto.setMaxPerUser(e.getMaxPerUser());
-        dto.setBookingCutoffMinutes(e.getBookingCutoffMinutes());
-
-        dto.setPhotos(e.getPhotos());
-        dto.setBannerImageUrl(e.getBannerImageUrl());
-
-        dto.setStatus(e.getStatus());
-        dto.setIsFeatured(e.getIsFeatured());
-
-        dto.setCancellationPolicy(e.getCancellationPolicy());
-        dto.setRefundPercent(e.getRefundPercent());
-        dto.setRequiresApproval(e.getRequiresApproval());
-
-        dto.setAvgRating(e.getAvgRating());
-        dto.setReviewsCount(e.getReviewsCount());
-
-        dto.setCreatedAt(e.getCreatedAt());
-        dto.setUpdatedAt(e.getUpdatedAt());
-
-        return dto;
+    /**
+     * Full mapping that also includes derived rating data.
+     * Call this from the service after fetching avgRating and reviewsCount
+     * from EventRepository.
+     */
+    public static EventResponseDto toResponseWithRatings(Event event, Double avgRating, Long reviewsCount) {
+        EventResponseDto response = toResponse(event);
+        if (response == null) return null;
+        response.setAvgRating(avgRating);
+        response.setReviewsCount(reviewsCount);
+        return response;
     }
 }
