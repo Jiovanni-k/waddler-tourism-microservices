@@ -4,8 +4,9 @@ import jakarta.validation.Valid;
 import org.example.rest.PagedResponse;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 
 @RestController
 @RequestMapping
@@ -17,90 +18,89 @@ public class ReviewController {
         this.service = service;
     }
 
-    // HOTEL
     @PostMapping("/hotels/{hotelId}/reviews")
-    public ReviewResponseDto addHotelReview(
+    public ResponseEntity<ReviewResponseDto> addHotelReview(
             @PathVariable Long hotelId,
-            @RequestParam Long reviewerUserId, // later: take from token
+            @RequestParam Long reviewerUserId,  // TODO: take from security token
             @Valid @RequestBody ReviewRequestDto dto
     ) {
-        return service.addHotelReview(hotelId, reviewerUserId, dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addHotelReview(hotelId, reviewerUserId, dto));
     }
 
     @GetMapping("/hotels/{hotelId}/reviews")
-    public PagedResponse<ReviewResponseDto> listHotelReviews(
+    public ResponseEntity<PagedResponse<ReviewResponseDto>> listHotelReviews(
             @PathVariable Long hotelId,
             @RequestParam(required = false) ReviewSort sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(page, size);
-        return service.listByHotel(hotelId, sort, pageable);
+        return ResponseEntity.ok(service.listByHotel(hotelId, sort, pageable));
     }
 
     @GetMapping("/hotels/{hotelId}/reviews/summary")
-    public ReviewSummaryResponseDto hotelSummary(@PathVariable Long hotelId) {
-        return service.summary(ReviewTargetType.HOTEL, hotelId);
+    public ResponseEntity<ReviewSummaryResponseDto> hotelSummary(@PathVariable Long hotelId) {
+        return ResponseEntity.ok(service.summary(ReviewTargetType.HOTEL, hotelId));
     }
 
-    // EVENT
     @PostMapping("/events/{eventId}/reviews")
-    public ReviewResponseDto addEventReview(
+    public ResponseEntity<ReviewResponseDto> addEventReview(
             @PathVariable Long eventId,
-            @RequestParam Long reviewerUserId,
+            @RequestParam Long reviewerUserId,  // TODO: take from security token
             @Valid @RequestBody ReviewRequestDto dto
     ) {
-        return service.addEventReview(eventId, reviewerUserId, dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addEventReview(eventId, reviewerUserId, dto));
     }
 
     @GetMapping("/events/{eventId}/reviews")
-    public PagedResponse<ReviewResponseDto> listEventReviews(
+    public ResponseEntity<PagedResponse<ReviewResponseDto>> listEventReviews(
             @PathVariable Long eventId,
             @RequestParam(required = false) ReviewSort sort,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         Pageable pageable = PageRequest.of(page, size);
-        return service.listByEvent(eventId, sort, pageable);
+        return ResponseEntity.ok(service.listByEvent(eventId, sort, pageable));
     }
 
     @GetMapping("/events/{eventId}/reviews/summary")
-    public ReviewSummaryResponseDto eventSummary(@PathVariable Long eventId) {
-        return service.summary(ReviewTargetType.EVENT, eventId);
+    public ResponseEntity<ReviewSummaryResponseDto> eventSummary(@PathVariable Long eventId) {
+        return ResponseEntity.ok(service.summary(ReviewTargetType.EVENT, eventId));
     }
 
     @PutMapping("/reviews/{reviewId}")
-    public ReviewResponseDto updateMyReview(
+    public ResponseEntity<ReviewResponseDto> updateMyReview(
             @PathVariable Long reviewId,
-            @RequestParam Long reviewerUserId,
+            @RequestParam Long reviewerUserId,  // TODO: take from security token
             @Valid @RequestBody ReviewRequestDto dto
     ) {
-        return service.updateMyReview(reviewId, reviewerUserId, dto);
+        return ResponseEntity.ok(service.updateMyReview(reviewId, reviewerUserId, dto));
     }
 
     @DeleteMapping("/reviews/{reviewId}")
-    public void deleteMyReview(
+    public ResponseEntity<Void> deleteMyReview(
             @PathVariable Long reviewId,
-            @RequestParam Long reviewerUserId
+            @RequestParam Long reviewerUserId   // TODO: take from security token
     ) {
         service.deleteMyReview(reviewId, reviewerUserId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/reviews/{reviewId}/report")
-    public ReviewResponseDto report(
+    public ResponseEntity<ReviewResponseDto> report(
             @PathVariable Long reviewId,
             @RequestParam String reason
     ) {
-        return service.report(reviewId, reason);
+        return ResponseEntity.ok(service.report(reviewId, reason));
     }
 
     @PatchMapping("/reviews/{reviewId}/hide")
-    public ReviewResponseDto hide(@PathVariable Long reviewId) {
-        return service.hide(reviewId);
+    public ResponseEntity<ReviewResponseDto> hide(@PathVariable Long reviewId) {
+        return ResponseEntity.ok(service.hide(reviewId));
     }
 
     @PatchMapping("/reviews/{reviewId}/publish")
-    public ReviewResponseDto publish(@PathVariable Long reviewId) {
-        return service.publish(reviewId);
+    public ResponseEntity<ReviewResponseDto> publish(@PathVariable Long reviewId) {
+        return ResponseEntity.ok(service.publish(reviewId));
     }
 }

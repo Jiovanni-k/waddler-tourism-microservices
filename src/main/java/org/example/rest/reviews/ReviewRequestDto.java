@@ -1,31 +1,28 @@
 package org.example.rest.reviews;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
+import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+@EqualsAndHashCode
 public class ReviewRequestDto {
 
-    @NotNull
-    @Min(1)
-    @Max(5)
+    @NotNull(message = "Rating is required")
+    @Min(value = 1, message = "Rating must be between 1 and 5")
+    @Max(value = 5, message = "Rating must be between 1 and 5")
     private Integer rating;
 
+    @Size(max = 2000, message = "Comment must not exceed 2000 characters")
     private String comment;
 
-    private List<String> photos; // optional
+    private List<String> photos;
 
-    // optional: for hotel/event date (service can set it)
-    // private Instant visitDate;
-
-    public Integer getRating() { return rating; }
-    public void setRating(Integer rating) { this.rating = rating; }
-
-    public String getComment() { return comment; }
-    public void setComment(String comment) { this.comment = comment; }
-
-    public List<String> getPhotos() { return photos; }
-    public void setPhotos(List<String> photos) { this.photos = photos; }
+    private LocalDateTime visitDate;
 }
