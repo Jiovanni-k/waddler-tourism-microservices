@@ -1,5 +1,7 @@
 package org.example.rest.payments;
 
+import org.example.rest.payments.refunds.RelatedType;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 

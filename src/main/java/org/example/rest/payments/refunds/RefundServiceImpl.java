@@ -1,6 +1,7 @@
-package org.example.rest.payments;
+package org.example.rest.payments.refunds;
 
 import lombok.RequiredArgsConstructor;
+import org.example.rest.payments.*;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;

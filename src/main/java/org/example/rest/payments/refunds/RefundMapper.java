@@ -1,10 +1,11 @@
-package org.example.rest.payments;
+package org.example.rest.payments.refunds;
 
+import org.example.rest.payments.Payment;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.UUID;
+
 
 @Component
 public class RefundMapper {
@@ -12,7 +13,9 @@ public class RefundMapper {
     public Refund toEntity(RefundRequestDto dto, Payment payment) {
         Refund refund = new Refund();
         refund.setPayment(payment);
-        refund.setRefundCode("REF-" + LocalDateTime.now().getYear() + "-" + UUID.randomUUID().toString().substring(0,6).toUpperCase());
+        refund.setRefundCode(
+                "REF-" + LocalDateTime.now().getYear() + "-" + System.currentTimeMillis()
+        ); // same idea as the UUID but more readable and without the dashes
         refund.setRefundPercentage(dto.getRefundPercentage());
         refund.setReason(dto.getReason());
         refund.setAmount(payment.getAmount().multiply(dto.getRefundPercentage().divide(BigDecimal.valueOf(100))));

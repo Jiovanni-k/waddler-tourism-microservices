@@ -1,4 +1,4 @@
-package org.example.rest.payments;
+package org.example.rest.payments.refunds;
 
 import org.springframework.data.domain.*;
 import java.math.BigDecimal;

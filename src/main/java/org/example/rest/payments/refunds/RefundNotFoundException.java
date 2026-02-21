@@ -1,4 +1,4 @@
-package org.example.rest.payments;
+package org.example.rest.payments.refunds;
 
 public class RefundNotFoundException extends RuntimeException {
     public RefundNotFoundException(Long id) {

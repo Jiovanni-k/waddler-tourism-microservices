@@ -1,6 +1,8 @@
 package org.example.rest.payments;
 
 import jakarta.validation.constraints.*;
+import org.example.rest.payments.refunds.RelatedType;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;

@@ -1,20 +1,51 @@
-package org.example.rest.payments;
+package org.example.rest.payments.refunds;
 
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public class RefundResponseDto {
+import org.example.rest.payments.Payment;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+@Entity
+@Table(name = "refunds")
+@EntityListeners(AuditingEntityListener.class)
+public class Refund {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long refundId;
+
+    @ManyToOne
+    @JoinColumn(name = "payment_id", nullable = false)
+    private Payment payment;
+
+    @Column(unique = true, nullable = false, length = 20)
     private String refundCode;
-    private Long paymentId;
+
+    @Column(nullable = false)
     private BigDecimal amount;
-    private String currency;
+
+    @Column(nullable = false, length = 3)
+    private String currency = "USD";
+
+    @Column(nullable = false)
     private BigDecimal refundPercentage;
+
+    @Column(columnDefinition = "TEXT")
     private String reason;
-    private RefundStatus status;
+
+    @Enumerated(EnumType.STRING)
+    private RefundStatus status = RefundStatus.PENDING;
+
     private LocalDateTime processedAt;
+
+    @CreatedDate
     private LocalDateTime createdAt;
+
+    @LastModifiedDate
     private LocalDateTime updatedAt;
 
     public Long getRefundId() {
@@ -25,20 +56,20 @@ public class RefundResponseDto {
         this.refundId = refundId;
     }
 
+    public Payment getPayment() {
+        return payment;
+    }
+
+    public void setPayment(Payment payment) {
+        this.payment = payment;
+    }
+
     public String getRefundCode() {
         return refundCode;
     }
 
     public void setRefundCode(String refundCode) {
         this.refundCode = refundCode;
-    }
-
-    public Long getPaymentId() {
-        return paymentId;
-    }
-
-    public void setPaymentId(Long paymentId) {
-        this.paymentId = paymentId;
     }
 
     public BigDecimal getAmount() {

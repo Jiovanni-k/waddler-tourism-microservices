@@ -1,4 +1,4 @@
-package org.example.rest.payments;
+package org.example.rest.payments.refunds;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
