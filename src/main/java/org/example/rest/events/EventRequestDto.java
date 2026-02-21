@@ -14,8 +14,6 @@ import java.util.List;
 @EqualsAndHashCode
 public class EventRequestDto {
 
-    // ── Core ──────────────────────────────────────────────────────────────────
-
     @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must not exceed 255 characters")
     private String title;
@@ -27,8 +25,6 @@ public class EventRequestDto {
     private EventCategory category;
 
     private List<String> tags;
-
-    // ── Time & place ──────────────────────────────────────────────────────────
 
     @NotNull(message = "Start date is required")
     private LocalDateTime startDateTime;
@@ -45,42 +41,34 @@ public class EventRequestDto {
 
     @NotBlank(message = "City is required")
     @Size(max = 255, message = "City must not exceed 255 characters")
-    private String city;                        // TODO: default to hotel's city in service layer if not provided
-
-    // ── Capacity & pricing ────────────────────────────────────────────────────
+    private String city;    // TODO: default to hotel's city in service layer if not provided
 
     @NotNull(message = "Price is required")
     @Min(value = 0, message = "Price must be 0 or greater")
     private Long price;
+
+    @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code e.g. USD")
+    private String currency = "USD";
 
     @NotNull(message = "Capacity is required")
     @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacityTotal;
 
     @Min(value = 1, message = "Max per user must be at least 1")
-    private Integer maxPerUser = 1;             // default 1
+    private Integer maxPerUser = 1;
 
     @Min(value = 0, message = "Booking cutoff must be >= 0")
-    private Integer bookingCutoffMinutes = 60;  // default 60 min
-
-    @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code e.g. USD")
-    private String currency = "USD";
-
-    // ── Media ─────────────────────────────────────────────────────────────────
+    private Integer bookingCutoffMinutes = 60;
 
     private List<String> photos;
 
     private String bannerImageUrl;
 
-    // ── Status & rules ────────────────────────────────────────────────────────
-
-    // status not included — always starts as DRAFT on create; use dedicated publish/cancel endpoints to change it
-
     private Boolean refundEnabled = false;
 
     @Min(value = 0,   message = "Refund percent must be between 0 and 100")
     @Max(value = 100, message = "Refund percent must be between 0 and 100")
-    private Integer refundPercent;              // only relevant when refundEnabled = true
+    private Integer refundPercent;
 
     private Boolean requiresApproval = false;
 }

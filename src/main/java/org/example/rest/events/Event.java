@@ -23,34 +23,21 @@ import java.util.List;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Event {
 
-    // -------------------------------------------------------------------------
-    // Identity
-    // -------------------------------------------------------------------------
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Long id;
 
-    // -------------------------------------------------------------------------
-    // Relations
-    // -------------------------------------------------------------------------
-
     @NotNull(message = "Hotel ID is required")
     @Column(name = "hotel_id", nullable = false)
-    private Long hotelId;                           // TODO: replace with @ManyToOne Hotel when Hotel entity exists
+    private Long hotelId;           // TODO: replace with @ManyToOne Hotel when Hotel entity exists
 
     @NotNull(message = "Creator ID is required")
     @Column(name = "created_by", nullable = false)
-    private Long createdBy;                         // TODO: replace with @ManyToOne User when User entity exists
+    private Long createdBy;         // TODO: replace with @ManyToOne User when User entity exists
 
-    // One event → many reviews (reviews table holds the FK)
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<Review> reviews = new ArrayList<>();
-
-    // -------------------------------------------------------------------------
-    // Core fields
-    // -------------------------------------------------------------------------
 
     @NotBlank(message = "Title is required")
     @Size(max = 255, message = "Title must not exceed 255 characters")
@@ -71,10 +58,6 @@ public class Event {
     @Column(name = "tag", length = 100)
     private List<String> tags = new ArrayList<>();
 
-    // -------------------------------------------------------------------------
-    // Time & place
-    // -------------------------------------------------------------------------
-
     @NotNull(message = "Start date is required")
     @Column(nullable = false)
     private LocalDateTime startDateTime;
@@ -82,8 +65,6 @@ public class Event {
     @NotNull(message = "End date is required")
     @Column(nullable = false)
     private LocalDateTime endDateTime;
-
-    // timezone removed — not needed
 
     @NotNull(message = "Location type is required")
     @Enumerated(EnumType.STRING)
@@ -98,12 +79,7 @@ public class Event {
     @NotBlank(message = "City is required")
     @Size(max = 255, message = "City must not exceed 255 characters")
     @Column(nullable = false, length = 255)
-    private String city;                            // TODO: default to hotel's city in service layer if not provided
-
-
-    // -------------------------------------------------------------------------
-    // Capacity & pricing
-    // -------------------------------------------------------------------------
+    private String city;            // TODO: default to hotel's city in service layer if not provided
 
     @NotNull(message = "Price is required")
     @Min(value = 0, message = "Price must be 0 or greater")
@@ -113,12 +89,12 @@ public class Event {
     @NotBlank(message = "Currency is required")
     @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code e.g. USD")
     @Column(nullable = false, length = 3)
-    private String currency = "USD";                // TODO: inherit from hotel settings
+    private String currency = "USD";  // TODO: inherit from hotel settings
 
     @NotNull(message = "Total capacity is required")
     @Min(value = 1, message = "Capacity must be at least 1")
     @Column(nullable = false)
-    private Integer capacityTotal;                  // availableCapacity = capacityTotal - confirmedBookings (computed at query time)
+    private Integer capacityTotal;
 
     @NotNull
     @Min(value = 1, message = "Max per user must be at least 1")
@@ -128,11 +104,7 @@ public class Event {
     @NotNull
     @Min(value = 0, message = "Booking cutoff must be 0 or greater")
     @Column(nullable = false)
-    private Integer bookingCutoffMinutes = 60;      // 60 = users can book until 1 hr before start; hotel can override
-
-    // -------------------------------------------------------------------------
-    // Media
-    // -------------------------------------------------------------------------
+    private Integer bookingCutoffMinutes = 60;
 
     @ElementCollection
     @CollectionTable(name = "event_photos", joinColumns = @JoinColumn(name = "event_id"))
@@ -142,40 +114,23 @@ public class Event {
     @Column(length = 2048)
     private String bannerImageUrl;
 
-    // -------------------------------------------------------------------------
-    // Status
-    // -------------------------------------------------------------------------
-
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private EventStatus status = EventStatus.DRAFT;
 
-    // -------------------------------------------------------------------------
-    // Rules
-    // -------------------------------------------------------------------------
-
     @NotNull
     @Column(nullable = false)
-    private Boolean refundEnabled = false;          // if false, refundPercent is ignored
+    private Boolean refundEnabled = false;
 
     @Min(value = 0,   message = "Refund percent must be between 0 and 100")
     @Max(value = 100, message = "Refund percent must be between 0 and 100")
     @Column
-    private Integer refundPercent;                  // only active when refundEnabled = true
+    private Integer refundPercent;
 
     @NotNull
     @Column(nullable = false)
     private Boolean requiresApproval = false;
-
-    // -------------------------------------------------------------------------
-    // Ratings  — NOT stored here, derived from reviews table at query time
-    // See EventRepository.getAvgRating(eventId) / getReviewsCount(eventId)
-    // -------------------------------------------------------------------------
-
-    // -------------------------------------------------------------------------
-    // Audit  — auto-managed by Spring Data Auditing (@EnableJpaAuditing required)
-    // -------------------------------------------------------------------------
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

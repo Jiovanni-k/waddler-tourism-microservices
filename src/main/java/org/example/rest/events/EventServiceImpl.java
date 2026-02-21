@@ -30,7 +30,6 @@ public class EventServiceImpl implements EventService {
         Event event = EventMapper.toEntity(request);
         event.setHotelId(hotelId);
         event.setCreatedBy(createdBy);
-        // status defaults to DRAFT on the entity field — no @PrePersist needed
 
         Event saved = eventRepository.save(event);
         log.info("Created event id={} for hotelId={}", saved.getId(), hotelId);
@@ -105,7 +104,6 @@ public class EventServiceImpl implements EventService {
                                                 Long minPrice, Long maxPrice,
                                                 String q, EventStatus status,
                                                 Pageable pageable) {
-
         Specification<Event> spec = Specification
                 .where(EventSpecifications.hasCity(city))
                 .and(EventSpecifications.hasHotelId(hotelId))
@@ -129,25 +127,17 @@ public class EventServiceImpl implements EventService {
         );
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
-
-    /** Fetches event by id or throws a clean 404 exception. */
     private Event findOrThrow(Long eventId) {
         return eventRepository.findById(eventId)
                 .orElseThrow(() -> new EventNotFoundException(eventId));
     }
 
-    /**
-     * Builds the response DTO and populates avgRating + reviewsCount
-     * by querying the reviews table — these are never stored on the entity.
-     */
     private EventResponseDto withRatings(Event event) {
         Double avgRating    = eventRepository.getAvgRating(event.getId());
         Long   reviewsCount = eventRepository.getReviewsCount(event.getId());
         return EventMapper.toResponseWithRatings(event, avgRating, reviewsCount);
     }
 
-    /** Validates that end is strictly after start. */
     private void validateTime(LocalDateTime start, LocalDateTime end) {
         if (start == null || end == null) return;
         if (!end.isAfter(start)) {

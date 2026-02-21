@@ -18,8 +18,6 @@ public class ReviewController {
         this.service = service;
     }
 
-    // ── Hotel Reviews ─────────────────────────────────────────────────────────
-
     @PostMapping("/hotels/{hotelId}/reviews")
     public ResponseEntity<ReviewResponseDto> addHotelReview(
             @PathVariable Long hotelId,
@@ -44,8 +42,6 @@ public class ReviewController {
     public ResponseEntity<ReviewSummaryResponseDto> hotelSummary(@PathVariable Long hotelId) {
         return ResponseEntity.ok(service.summary(ReviewTargetType.HOTEL, hotelId));
     }
-
-    // ── Event Reviews ─────────────────────────────────────────────────────────
 
     @PostMapping("/events/{eventId}/reviews")
     public ResponseEntity<ReviewResponseDto> addEventReview(
@@ -72,8 +68,6 @@ public class ReviewController {
         return ResponseEntity.ok(service.summary(ReviewTargetType.EVENT, eventId));
     }
 
-    // ── Review Management ─────────────────────────────────────────────────────
-
     @PutMapping("/reviews/{reviewId}")
     public ResponseEntity<ReviewResponseDto> updateMyReview(
             @PathVariable Long reviewId,
@@ -99,8 +93,6 @@ public class ReviewController {
     ) {
         return ResponseEntity.ok(service.report(reviewId, reason));
     }
-
-    // ── Admin ─────────────────────────────────────────────────────────────────
 
     @PatchMapping("/reviews/{reviewId}/hide")
     public ResponseEntity<ReviewResponseDto> hide(@PathVariable Long reviewId) {

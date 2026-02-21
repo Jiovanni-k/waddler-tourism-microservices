@@ -14,11 +14,9 @@ public interface ReviewRepository extends JpaRepository<Review, Long>, JpaSpecif
     boolean existsByReviewerUserIdAndTargetTypeAndTargetId(
             Long reviewerUserId, ReviewTargetType targetType, Long targetId);
 
-    // Used by summary() for total count per target
     long countByTargetTypeAndTargetIdAndStatus(
             ReviewTargetType targetType, Long targetId, ReviewStatus status);
 
-    // Used by summary() for per-rating breakdown — avoids loading all reviews into memory (to avoid N+1 issue)
     long countByTargetTypeAndTargetIdAndStatusAndRating(
             ReviewTargetType targetType, Long targetId, ReviewStatus status, Integer rating);
 }

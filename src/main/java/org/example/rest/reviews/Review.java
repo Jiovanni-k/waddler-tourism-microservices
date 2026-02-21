@@ -23,39 +23,27 @@ import java.util.List;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Review {
 
-    // ── Identity ──────────────────────────────────────────────────────────────
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Long id;
 
-    // ── Relations ─────────────────────────────────────────────────────────────
-
     @NotNull(message = "Reviewer user ID is required")
     @Column(name = "reviewer_user_id", nullable = false)
-    private Long reviewerUserId;                    // TODO: replace with @ManyToOne User when User entity exists
-
-    // target_type + target_id kept generic so the same Review entity works
-    // for both EVENT and HOTEL reviews (see ReviewTargetType enum).
+    private Long reviewerUserId;    // TODO: replace with @ManyToOne User when User entity exists
 
     @NotNull(message = "Target type is required")
     @Enumerated(EnumType.STRING)
     @Column(name = "target_type", nullable = false, length = 20)
-    private ReviewTargetType targetType;            // EVENT or HOTEL
+    private ReviewTargetType targetType;
 
     @NotNull(message = "Target ID is required")
     @Column(name = "target_id", nullable = false)
-    private Long targetId;                          // eventId or hotelId
+    private Long targetId;
 
-    // Read-only convenience relation to Event.
-    // insertable/updatable = false because target_id is the real FK column.
-    // null when targetType = HOTEL.
-    @ManyToOne(fetch = FetchType.LAZY)  // LAZY — loads Event data only when you actually access it
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "target_id", insertable = false, updatable = false)
     private Event event;
-
-    // ── Core fields ───────────────────────────────────────────────────────────
 
     @NotNull(message = "Rating is required")
     @Min(value = 1, message = "Rating must be between 1 and 5")
@@ -72,14 +60,10 @@ public class Review {
     @Column(name = "photo_url", length = 2048)
     private List<String> photos = new ArrayList<>();
 
-    // ── Status ────────────────────────────────────────────────────────────────
-
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private ReviewStatus status = ReviewStatus.PUBLISHED;
-
-    // ── Optional fields ───────────────────────────────────────────────────────
 
     private LocalDateTime visitDate;
 
@@ -88,8 +72,6 @@ public class Review {
     private String replyFromManager;
 
     private LocalDateTime replyAt;
-
-    // ── Audit ─────────────────────────────────────────────────────────────────
 
     @CreatedDate
     @Column(nullable = false, updatable = false)

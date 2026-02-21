@@ -4,11 +4,6 @@ import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
 
-/**
- * Utility class — static filter methods used to build dynamic WHERE clauses
- * for the events table. Each method returns null if the filter value is not
- * provided, which means that filter is simply skipped in the query.
- */
 public final class EventSpecifications {
 
     private EventSpecifications() {}   // prevent instantiation
@@ -64,8 +59,5 @@ public final class EventSpecifications {
                     cb.like(cb.lower(root.get("description")), like)
             );
         };
-    }  /*
-    It's essentially the search bar feature — like when you type
-    in a search box and it finds matching results anywhere in the text.
-    */
+    }
 }

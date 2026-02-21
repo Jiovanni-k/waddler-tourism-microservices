@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 @Service
@@ -129,26 +128,15 @@ public class ReviewServiceImpl implements ReviewService {
         return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), s);
     }
 
-    /*
-    The goal for ReviewSummaryResponseDto: Get the rating summary for a hotel or event —
-    things like average rating, total reviews, and how many people gave 1 star, 2 stars, etc.
-     */
     @Override
     public ReviewSummaryResponseDto summary(ReviewTargetType type, Long targetId) {
-        // Uses DB-level aggregation via repository queries — no in-memory loading
         long count = repo.countByTargetTypeAndTargetIdAndStatus(type, targetId, ReviewStatus.PUBLISHED);
 
-        // Per-rating breakdown using individual counts from DB
-        /*
-        Loops through ratings 1 to 5 and for each one asks the DB: "how many reviews gave exactly this rating?"
-        Result looks like: { 1 → 2, 2 → 3, 3 → 5, 4 → 12, 5 → 20 }
-         */
         Map<Integer, Long> breakdown = new HashMap<>();
         for (int i = 1; i <= 5; i++) {
             breakdown.put(i, repo.countByTargetTypeAndTargetIdAndStatusAndRating(type, targetId, ReviewStatus.PUBLISHED, i));
         }
 
-        // Weighted average from breakdown — no full table scan
         double avg = 0.0;
         if (count > 0) {
             long weightedSum = breakdown.entrySet().stream()
@@ -188,8 +176,6 @@ public class ReviewServiceImpl implements ReviewService {
         return ReviewMapper.toDto(repo.save(r));
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
-
     private Review findOrThrow(Long reviewId) {
         return repo.findById(reviewId)
                 .orElseThrow(() -> new ReviewNotFoundException(reviewId));
@@ -201,7 +187,6 @@ public class ReviewServiceImpl implements ReviewService {
      * - checkout date must have passed
      */
     private void ensureCanReviewHotel(Long hotelId, Long userId) {
-        // throw new ReviewNotAllowedException("No finished confirmed booking for this hotel");
     }
 
     /**
@@ -210,6 +195,5 @@ public class ReviewServiceImpl implements ReviewService {
      * - event must have ended
      */
     private void ensureCanReviewEvent(Long eventId, Long userId) {
-        // throw new ReviewNotAllowedException("No confirmed reservation or event not ended");
     }
 }
