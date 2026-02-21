@@ -1,11 +1,14 @@
 package org.example.rest;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.example.rest.booking.BookingForbiddenActionException;
+import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.events.EventForbiddenActionException;
 import org.example.rest.events.EventNotFoundException;
 import org.example.rest.events.EventReservationNotFoundException;
@@ -192,4 +195,30 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
     }
+
+    @ExceptionHandler(BookingNotFoundException.class)
+    public ResponseEntity<ApiError> handleNotFound(BookingNotFoundException ex, HttpServletRequest request) {
+        ApiError error = new ApiError(
+                LocalDateTime.now().toString(),
+                HttpStatus.NOT_FOUND.value(),
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(BookingForbiddenActionException.class)
+    public ResponseEntity<ApiError> handleForbidden(BookingForbiddenActionException ex, HttpServletRequest request) {
+        ApiError error = new ApiError(
+                LocalDateTime.now().toString(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+
 }
