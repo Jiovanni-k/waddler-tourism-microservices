@@ -19,7 +19,8 @@ public class HotelServiceImpl implements HotelService {
     public PagedResponse<HotelSummaryDto> list(String city, String q, HotelStatus status, Pageable pageable) {
         Specification<Hotel> spec = Specification.where(HotelSpecifications.hasCity(city))
                 .and(HotelSpecifications.searchQ(q))
-                .and(HotelSpecifications.hasStatus(status));
+                .and(HotelSpecifications.hasStatus(status))
+                .and(HotelSpecifications.isNotFull());
 
         Page<Hotel> page = repo.findAll(spec, pageable);
         Page<HotelSummaryDto> dtoPage = page.map(HotelMapper::toSummaryDto);
@@ -37,6 +38,10 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public HotelResponseDto getById(Long id) {
         Hotel h = repo.findById(id).orElseThrow(() -> new HotelNotFoundException(id));
+        // If the hotel is full (capacityAvailable != null and <= 0), treat as not found for GET
+        if (h.getCapacityAvailable() != null && h.getCapacityAvailable() <= 0) {
+            throw new HotelNotFoundException(id);
+        }
         return HotelMapper.toDto(h);
     }
 

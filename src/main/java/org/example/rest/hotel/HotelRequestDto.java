@@ -26,6 +26,9 @@ public class HotelRequestDto {
 
     private HotelStatus status;
 
+    private Integer capacityTotal;
+    private Integer capacityAvailable;
+
     public HotelRequestDto() {
     }
 
@@ -107,5 +110,21 @@ public class HotelRequestDto {
 
     public void setStatus(HotelStatus status) {
         this.status = status;
+    }
+
+    public Integer getCapacityTotal() {
+        return capacityTotal;
+    }
+
+    public void setCapacityTotal(Integer capacityTotal) {
+        this.capacityTotal = capacityTotal;
+    }
+
+    public Integer getCapacityAvailable() {
+        return capacityAvailable;
+    }
+
+    public void setCapacityAvailable(Integer capacityAvailable) {
+        this.capacityAvailable = capacityAvailable;
     }
 }

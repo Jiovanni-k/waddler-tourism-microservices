@@ -24,4 +24,11 @@ public class HotelSpecifications {
             );
         };
     }
+
+    public static Specification<Hotel> isNotFull() {
+        return (root, query, cb) -> cb.or(
+                cb.isNull(root.get("capacityAvailable")),
+                cb.greaterThan(root.get("capacityAvailable"), 0)
+        );
+    }
 }

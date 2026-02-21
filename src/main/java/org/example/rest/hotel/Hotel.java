@@ -38,6 +38,10 @@ public class Hotel {
     @Enumerated(EnumType.STRING)
     private HotelStatus status;
 
+    // Capacity
+    private Integer capacityTotal;
+    private Integer capacityAvailable;
+
     // Ratings
     private Double avgRating;
     private Integer reviewsCount;
@@ -140,6 +144,24 @@ public class Hotel {
 
     public void setStatus(HotelStatus status) {
         this.status = status;
+    }
+
+    // capacityTotal
+    public Integer getCapacityTotal() {
+        return capacityTotal;
+    }
+
+    public void setCapacityTotal(Integer capacityTotal) {
+        this.capacityTotal = capacityTotal;
+    }
+
+    // capacityAvailable
+    public Integer getCapacityAvailable() {
+        return capacityAvailable;
+    }
+
+    public void setCapacityAvailable(Integer capacityAvailable) {
+        this.capacityAvailable = capacityAvailable;
     }
 
     // avgRating
