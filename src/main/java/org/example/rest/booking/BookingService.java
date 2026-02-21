@@ -11,7 +11,7 @@ public interface BookingService {
     Page<BookingResponseDto> getAll(
             Long userId,
             BookingStatus status,
-            String referenceType,
+            Long roomTypeId,
             Double minPrice,
             Double maxPrice,
             Pageable pageable

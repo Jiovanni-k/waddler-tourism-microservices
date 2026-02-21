@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/api/bookings")
+@RequestMapping("/bookings")
 @RequiredArgsConstructor
 @Validated
 public class BookingController {
@@ -29,12 +29,12 @@ public class BookingController {
     public Page<BookingResponseDto> getAll(
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false) BookingStatus status,
-            @RequestParam(required = false) String referenceType,
+            @RequestParam(required = false) Long roomTypeId,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             Pageable pageable
     ) {
-        return service.getAll(userId, status, referenceType, minPrice, maxPrice, pageable);
+        return service.getAll(userId, status, roomTypeId, minPrice, maxPrice, pageable);
     }
 
     @PatchMapping("/{id}/confirm")

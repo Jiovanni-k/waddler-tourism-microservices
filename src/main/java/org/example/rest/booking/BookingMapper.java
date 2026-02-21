@@ -10,8 +10,8 @@ public class BookingMapper {
     public Booking toEntity(BookingRequestDto dto) {
         Booking booking = new Booking();
         booking.setUserId(dto.getUserId());
-        booking.setReferenceId(dto.getReferenceId());
-        booking.setReferenceType(dto.getReferenceType());
+        booking.setHotelId(dto.getHotelId());
+        booking.setRoomTypeId(dto.getRoomTypeId());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
@@ -23,8 +23,8 @@ public class BookingMapper {
         BookingResponseDto dto = new BookingResponseDto();
         dto.setId(booking.getId());
         dto.setUserId(booking.getUserId());
-        dto.setReferenceId(booking.getReferenceId());
-        dto.setReferenceType(booking.getReferenceType());
+        dto.setHotelId(booking.getHotelId());
+        dto.setRoomTypeId(booking.getRoomTypeId());
         dto.setNumberOfGuests(booking.getNumberOfGuests());
         dto.setBookingDate(booking.getBookingDate());
         dto.setStatus(booking.getStatus());

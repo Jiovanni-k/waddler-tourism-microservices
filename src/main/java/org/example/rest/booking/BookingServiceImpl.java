@@ -26,11 +26,10 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public Page<BookingResponseDto> getAll(Long userId, BookingStatus status, String referenceType, Double minPrice, Double maxPrice, Pageable pageable) {
+    public Page<BookingResponseDto> getAll(Long userId, BookingStatus status, Long roomTypeId, Double minPrice, Double maxPrice, Pageable pageable) {
         Specification<Booking> spec = Specification
                 .where(BookingSpecification.hasUserId(userId))
                 .and(BookingSpecification.hasStatus(status))
-                .and(BookingSpecification.hasReferenceType(referenceType))
                 .and(BookingSpecification.minPrice(minPrice))
                 .and(BookingSpecification.maxPrice(maxPrice));
         return repository.findAll(spec, pageable).map(mapper::toResponseDto);
@@ -61,8 +60,8 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
 
-        booking.setReferenceId(dto.getReferenceId());
-        booking.setReferenceType(dto.getReferenceType());
+        booking.setHotelId(dto.getHotelId());
+        booking.setRoomTypeId(dto.getRoomTypeId());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
 
