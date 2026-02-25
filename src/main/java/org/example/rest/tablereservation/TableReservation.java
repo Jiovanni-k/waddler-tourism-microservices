@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "table_reservations", indexes = {
-        @Index(name = "idx_table_reservations_restaurant_date", columnList = "restaurant_id, reservation_date_time"),
+        @Index(name = "idx_table_reservations_hotel_date", columnList = "hotel_id, reservation_date_time"),
         @Index(name = "idx_table_reservations_user_id", columnList = "user_id"),
         @Index(name = "idx_table_reservations_booking_id", columnList = "booking_id"),
         @Index(name = "idx_table_reservations_status", columnList = "status")
@@ -34,9 +34,9 @@ public class TableReservation {
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode;
 
-    @NotNull(message = "Restaurant ID is required")
-    @Column(name = "restaurant_id", nullable = false)
-    private Long restaurantId;
+    @NotNull(message = "Hotel ID is required")
+    @Column(name = "hotel_id", nullable = false)
+    private Long hotelId;
 
     @NotNull(message = "User ID is required")
     @Column(name = "user_id", nullable = false)
@@ -64,8 +64,8 @@ public class TableReservation {
     @Column(name = "special_occasion", length = 100)
     private SpecialOccasion specialOccasion;
 
-    @Column(name = "table_id")
-    private Long tableId;
+    @Column(name = "table_number", length = 20)
+    private String tableNumber;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "table_type", length = 20)
@@ -73,6 +73,9 @@ public class TableReservation {
 
     @Column(name = "pre_order_items", columnDefinition = "TEXT")
     private String preOrderItems;
+
+    @Column(name = "dietary_restrictions", length = 255)
+    private String dietaryRestrictions;
 
     @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)

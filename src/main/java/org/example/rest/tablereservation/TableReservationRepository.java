@@ -11,9 +11,9 @@ public interface TableReservationRepository extends JpaRepository<TableReservati
 
     Optional<TableReservation> findByReservationCode(String reservationCode);
 
-    List<TableReservation> findByRestaurantId(Long restaurantId);
+    List<TableReservation> findByHotelId(Long hotelId);
 
-    List<TableReservation> findByRestaurantIdAndReservationDateTimeBetween(Long restaurantId, LocalDateTime start, LocalDateTime end);
+    List<TableReservation> findByHotelIdAndReservationDateTimeBetween(Long hotelId, LocalDateTime start, LocalDateTime end);
 
     List<TableReservation> findByUserId(Long userId);
 
@@ -21,9 +21,11 @@ public interface TableReservationRepository extends JpaRepository<TableReservati
 
     List<TableReservation> findByBookingId(Long bookingId);
 
-    List<TableReservation> findByRestaurantIdAndStatus(Long restaurantId, TableReservationStatus status);
+    List<TableReservation> findByHotelIdAndStatus(Long hotelId, TableReservationStatus status);
 
-    boolean existsByRestaurantIdAndReservationDateTimeAndStatusNot(Long restaurantId, LocalDateTime reservationDateTime, TableReservationStatus status);
+    boolean existsByHotelIdAndReservationDateTimeAndTableNumberAndStatusNot(Long hotelId, LocalDateTime reservationDateTime, String tableNumber, TableReservationStatus status);
 
     List<TableReservation> findBySpecialOccasionIsNotNull();
+
+    List<TableReservation> findByHotelIdAndSpecialOccasion(Long hotelId, SpecialOccasion specialOccasion);
 }
