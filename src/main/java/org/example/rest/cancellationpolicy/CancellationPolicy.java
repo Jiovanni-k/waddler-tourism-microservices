@@ -1,4 +1,4 @@
-package org.example.rest.cancelationpolicy;
+package org.example.rest.cancellationpolicy;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
