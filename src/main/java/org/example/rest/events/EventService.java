@@ -1,15 +1,15 @@
 package org.example.rest.events;
 
-import org.springframework.data.domain.Pageable;
 import org.example.rest.PagedResponse;
+import org.springframework.data.domain.Pageable;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 public interface EventService {
-    EventResponseDto createEvent(Long hotelId, Long createdBy, EventRequestDto dto);
 
-    EventResponseDto updateEvent(Long eventId, EventRequestDto dto);
+    EventResponseDto createEvent(Long hotelId, Long createdBy, EventRequestDto request);
+
+    EventResponseDto updateEvent(Long eventId, EventRequestDto request);
 
     EventResponseDto publish(Long eventId);
 
@@ -20,15 +20,15 @@ public interface EventService {
     EventResponseDto getById(Long eventId);
 
     PagedResponse<EventResponseDto> list(
-            String city,
-            Long hotelId,
+            String        city,
+            Long          hotelId,
             EventCategory category,
-            OffsetDateTime dateFrom,
-            OffsetDateTime dateTo,
-            BigDecimal minPrice,
-            BigDecimal maxPrice,
-            String q,
-            EventStatus status,
-            Pageable pageable
+            LocalDateTime dateFrom,
+            LocalDateTime dateTo,
+            Long          minPrice,
+            Long          maxPrice,
+            String        q,
+            EventStatus   status,
+            Pageable      pageable
     );
 }

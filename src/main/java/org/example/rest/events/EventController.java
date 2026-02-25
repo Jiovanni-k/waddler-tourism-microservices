@@ -4,13 +4,13 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.example.rest.PagedResponse;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/events")
@@ -22,65 +22,32 @@ public class EventController {
         this.eventService = eventService;
     }
 
-    /**
-     * GET /events?page=0&size=10&...
-     * List events with optional filters and pagination.
-     */
-    @GetMapping
-    public ResponseEntity<PagedResponse<EventResponseDto>> listEvents(
-            @RequestParam(required = false) String city,
-            @RequestParam(required = false) Long hotelId,
-            @RequestParam(required = false) EventCategory category,
-            @RequestParam(required = false) OffsetDateTime dateFrom,
-            @RequestParam(required = false) OffsetDateTime dateTo,
-            @RequestParam(required = false) BigDecimal minPrice,
-            @RequestParam(required = false) BigDecimal maxPrice,
-            @RequestParam(required = false) String q,
-            @RequestParam(required = false) EventStatus status,
+    @GetMapping("/hotels/{hotelId}/events")
+    public ResponseEntity<PagedResponse<EventResponseDto>> listEventsByHotel(
+            @PathVariable Long hotelId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "startDateTime") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir
     ) {
-        Sort sort = sortDir.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-
-        PagedResponse<EventResponseDto> result = eventService.list(
-                city, hotelId, category, dateFrom, dateTo,
-                minPrice, maxPrice, q, status, pageable
-        );
-        return ResponseEntity.ok(result);
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
+        return ResponseEntity.ok(eventService.list(null, hotelId, null, null, null, null, null, null, null, pageable));
     }
 
-    /**
-     * GET /events/{id}
-     * Get a single event by ID.
-     */
     @GetMapping("/{id}")
     public ResponseEntity<EventResponseDto> getEvent(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.getById(id));
     }
 
-    /**
-     * POST /events?hotelId=1&createdBy=1
-     * Create a new event.
-     */
     @PostMapping
     public ResponseEntity<EventResponseDto> createEvent(
             @RequestParam Long hotelId,
-            @RequestParam Long createdBy,
+            @RequestParam Long createdBy,  // TODO: replace with security principal
             @Valid @RequestBody EventRequestDto dto
     ) {
-        EventResponseDto created = eventService.createEvent(hotelId, createdBy, dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED).body(eventService.createEvent(hotelId, createdBy, dto));
     }
 
-    /**
-     * PUT /events/{id}
-     * Update an existing event.
-     */
     @PutMapping("/{id}")
     public ResponseEntity<EventResponseDto> updateEvent(
             @PathVariable Long id,
@@ -89,32 +56,27 @@ public class EventController {
         return ResponseEntity.ok(eventService.updateEvent(id, dto));
     }
 
-    /**
-     * DELETE /events/{id}
-     * Delete an event.
-     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
         eventService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
-    /**
-     * PATCH /events/{id}/publish
-     * Publish a DRAFT event.
-     */
     @PatchMapping("/{id}/publish")
     public ResponseEntity<EventResponseDto> publishEvent(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.publish(id));
     }
 
-    /**
-     * PATCH /events/{id}/cancel
-     * Cancel a PUBLISHED event.
-     */
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<EventResponseDto> cancelEvent(@PathVariable Long id) {
         return ResponseEntity.ok(eventService.cancel(id));
     }
-}
 
+
+    private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+        return PageRequest.of(page, size, sort);
+    }
+}

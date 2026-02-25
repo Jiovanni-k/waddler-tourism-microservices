@@ -1,11 +1,6 @@
 package org.example.rest.reviews;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.stream.Collectors;
-
-public class ReviewMapper {
+public final class ReviewMapper {
 
     private ReviewMapper() {}
 
@@ -21,13 +16,15 @@ public class ReviewMapper {
 
         r.setRating(dto.getRating());
         r.setComment(dto.getComment());
-        r.setPhotos(encodePhotos(dto.getPhotos()));
+        r.setPhotos(dto.getPhotos());
+        r.setVisitDate(dto.getVisitDate());
     }
 
     public static ReviewResponseDto toDto(Review r) {
         if (r == null) return null;
 
         ReviewResponseDto dto = new ReviewResponseDto();
+
         dto.setId(r.getId());
         dto.setReviewerUserId(r.getReviewerUserId());
         dto.setTargetType(r.getTargetType());
@@ -35,31 +32,18 @@ public class ReviewMapper {
 
         dto.setRating(r.getRating());
         dto.setComment(r.getComment());
-        dto.setPhotos(decodePhotos(r.getPhotos()));
+        dto.setPhotos(r.getPhotos());
 
         dto.setStatus(r.getStatus());
         dto.setVisitDate(r.getVisitDate());
         dto.setReplyFromManager(r.getReplyFromManager());
         dto.setReplyAt(r.getReplyAt());
+
         dto.setCreatedAt(r.getCreatedAt());
         dto.setUpdatedAt(r.getUpdatedAt());
 
+        dto.setCanEdit(null);
+
         return dto;
-    }
-
-    private static String encodePhotos(List<String> photos) {
-        if (photos == null || photos.isEmpty()) return null;
-        return photos.stream()
-                .map(String::trim)
-                .filter(s -> !s.isBlank())
-                .collect(Collectors.joining(","));
-    }
-
-    private static List<String> decodePhotos(String photos) {
-        if (photos == null || photos.isBlank()) return Collections.emptyList();
-        return Arrays.stream(photos.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isBlank())
-                .collect(Collectors.toList());
     }
 }
