@@ -1,4 +1,4 @@
-package org.example.rest.payments;
+package org.example.rest.payment;
 
 public class PaymentForbiddenActionException extends RuntimeException {
     public PaymentForbiddenActionException(String message) {
