@@ -1,7 +1,7 @@
 package org.example.rest;
 
-import org.example.rest.events.*;
-import org.example.rest.reviews.*;
+import org.example.rest.event.*;
+import org.example.rest.review.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;

@@ -9,13 +9,13 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
-import org.example.rest.events.EventForbiddenActionException;
-import org.example.rest.events.EventNotFoundException;
-import org.example.rest.events.EventReservationNotFoundException;
+import org.example.rest.event.EventForbiddenActionException;
+import org.example.rest.event.EventNotFoundException;
+import org.example.rest.event.EventReservationNotFoundException;
 
-import org.example.rest.reviews.AlreadyReviewedException;
-import org.example.rest.reviews.ReviewNotFoundException;
-import org.example.rest.reviews.ReviewNotAllowedException;
+import org.example.rest.review.AlreadyReviewedException;
+import org.example.rest.review.ReviewNotFoundException;
+import org.example.rest.review.ReviewNotAllowedException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
