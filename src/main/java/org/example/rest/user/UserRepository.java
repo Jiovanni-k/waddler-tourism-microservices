@@ -11,11 +11,5 @@ public interface UserRepository extends JpaRepository<AppUser, Long>, JpaSpecifi
 
     Optional<AppUser> findByEmail(String email);
 
-    Optional<AppUser> findByUsername(String username);
-
-    Optional<AppUser> findByEmailOrUsername(String email, String username);
-
     boolean existsByEmail(String email);
-
-    boolean existsByUsername(String username);
 }
