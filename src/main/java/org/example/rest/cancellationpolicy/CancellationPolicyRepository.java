@@ -8,13 +8,7 @@ import java.util.Optional;
 @Repository
 public interface CancellationPolicyRepository extends JpaRepository<CancellationPolicy, Long> {
 
-    List<CancellationPolicy> findByHotelId(Long hotelId);
+    Optional<CancellationPolicy> findByName(CancellationPolicyName name);
 
-    List<CancellationPolicy> findByHotelIdOrderByDaysBeforeCheckinDesc(Long hotelId);
-
-    Optional<CancellationPolicy> findByHotelIdAndIsDefaultTrue(Long hotelId);
-
-    List<CancellationPolicy> findByIsDefaultTrue();
-
-    boolean existsByHotelIdAndName(Long hotelId, CancellationPolicyName name);
+    List<CancellationPolicy> findByDescriptionContainingIgnoreCase(String keyword);
 }

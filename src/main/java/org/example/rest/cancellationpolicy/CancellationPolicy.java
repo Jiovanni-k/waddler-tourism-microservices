@@ -3,6 +3,7 @@ package org.example.rest.cancellationpolicy;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.rest.booking.Booking;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -12,10 +13,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "cancellation_policies", indexes = {
-        @Index(name = "idx_cancellation_policies_hotel_id", columnList = "hotel_id"),
-        @Index(name = "idx_cancellation_policies_days_before", columnList = "days_before_checkin")
-})
+@Table(name = "cancellation_policies")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -28,9 +26,6 @@ public class CancellationPolicy {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
     private Long id;
-
-    @Column(name = "hotel_id")
-    private Long hotelId;
 
     @NotNull(message = "Policy name is required")
     @Enumerated(EnumType.STRING)
@@ -51,10 +46,6 @@ public class CancellationPolicy {
     @Column(name = "refund_percentage", nullable = false, precision = 5, scale = 2)
     private BigDecimal refundPercentage;
 
-    @NotNull
-    @Column(name = "is_default", nullable = false)
-    private Boolean isDefault = false;
-
     @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -62,4 +53,7 @@ public class CancellationPolicy {
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToOne(mappedBy = "cancellationPolicy")
+    private Booking booking;
 }
