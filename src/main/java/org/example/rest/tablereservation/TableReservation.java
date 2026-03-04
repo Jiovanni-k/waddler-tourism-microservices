@@ -3,6 +3,7 @@ package org.example.rest.tablereservation;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.rest.hotel.Hotel;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -11,17 +12,13 @@ import java.time.LocalDateTime;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "table_reservations", indexes = {
-        @Index(name = "idx_table_reservations_hotel_date", columnList = "hotel_id, reservation_date_time"),
-        @Index(name = "idx_table_reservations_user_id", columnList = "user_id"),
-        @Index(name = "idx_table_reservations_booking_id", columnList = "booking_id"),
-        @Index(name = "idx_table_reservations_status", columnList = "status")
-})
+@Table(name = "table_reservations")
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = "hotel") //to prevent infinite loop
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TableReservation {
 
@@ -33,17 +30,6 @@ public class TableReservation {
     @NotBlank(message = "Reservation code is required")
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode;
-
-    @NotNull(message = "Hotel ID is required")
-    @Column(name = "hotel_id", nullable = false)
-    private Long hotelId;
-
-    @NotNull(message = "User ID is required")
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
-
-    @Column(name = "booking_id")
-    private Long bookingId;
 
     @NotNull(message = "Guest count is required")
     @Min(value = 1, message = "Guest count must be at least 1")
@@ -92,4 +78,8 @@ public class TableReservation {
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hotel_id", nullable = false)
+    private Hotel hotel;
 }
