@@ -24,14 +24,19 @@ public class EventController {
 
     @GetMapping("/hotels/{hotelId}/events")
     public ResponseEntity<PagedResponse<EventResponseDto>> listEventsByHotel(
-            @PathVariable Long hotelId,
+            @RequestParam(required = false) Long hotelId,
+            @RequestParam(required = false) String city,
+            @RequestParam(required = false) EventCategory category,
+            @RequestParam(required = false) EventStatus status,
+            @RequestParam(required = false) Boolean hasReservations, // ADD
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "startDateTime") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir
+
     ) {
         Pageable pageable = buildPageable(page, size, sortBy, sortDir);
-        return ResponseEntity.ok(eventService.list(null, hotelId, null, null, null, null, null, null, null, pageable));
+        return ResponseEntity.ok(eventService.list(null, hotelId, null, null, null, null, null, null, null, hasReservations, pageable));
     }
 
     @GetMapping("/{id}")

@@ -3,6 +3,7 @@ package org.example.rest.events;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.rest.eventreservation.EventReservation;
 import org.example.rest.reviews.Review;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -19,7 +20,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = {"photos", "tags", "reviews"})
+@ToString(exclude = {"photos", "tags", "reviews", "eventReservations"})
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Event {
 
@@ -139,5 +140,8 @@ public class Event {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<EventReservation> eventReservations = new ArrayList<>();
 
 }

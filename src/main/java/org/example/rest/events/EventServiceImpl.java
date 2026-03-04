@@ -103,6 +103,7 @@ public class EventServiceImpl implements EventService {
                                                 LocalDateTime dateFrom, LocalDateTime dateTo,
                                                 Long minPrice, Long maxPrice,
                                                 String q, EventStatus status,
+                                                Boolean hasReservations,
                                                 Pageable pageable) {
         Specification<Event> spec = Specification
                 .where(EventSpecifications.hasCity(city))
@@ -113,7 +114,8 @@ public class EventServiceImpl implements EventService {
                 .and(EventSpecifications.minPrice(minPrice))
                 .and(EventSpecifications.maxPrice(maxPrice))
                 .and(EventSpecifications.searchQ(q))
-                .and(EventSpecifications.hasStatus(status));
+                .and(EventSpecifications.hasStatus(status))
+                .and(EventSpecifications.hasReservations(hasReservations)); ;
 
         Page<Event> page = eventRepository.findAll(spec, pageable);
 

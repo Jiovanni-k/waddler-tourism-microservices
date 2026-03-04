@@ -3,6 +3,7 @@ package org.example.rest.eventreservation;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.rest.events.Event;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -12,18 +13,12 @@ import java.time.LocalDateTime;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
-@Table(name = "event_reservations", indexes = {
-        @Index(name = "idx_event_reservations_hotel_date", columnList = "hotel_id, start_date_time"),
-        @Index(name = "idx_event_reservations_user_id", columnList = "user_id"),
-        @Index(name = "idx_event_reservations_booking_id", columnList = "booking_id"),
-        @Index(name = "idx_event_reservations_status", columnList = "status"),
-        @Index(name = "idx_event_reservations_event_type", columnList = "event_type")
-})
+@Table(name = "event_reservations")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString (exclude = {"event"})
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class EventReservation {
 
@@ -36,36 +31,10 @@ public class EventReservation {
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode;
 
-    @NotNull(message = "Hotel ID is required")
-    @Column(name = "hotel_id", nullable = false)
-    private Long hotelId;
-
-    @NotNull(message = "User ID is required")
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
-
-    @Column(name = "booking_id")
-    private Long bookingId;
-
     @NotNull(message = "Event type is required")
     @Enumerated(EnumType.STRING)
     @Column(name = "event_type", nullable = false, length = 20)
     private EventType eventType;
-
-    @NotBlank(message = "Event name is required")
-    @Column(name = "event_name", nullable = false, length = 255)
-    private String eventName;
-
-    @Column(name = "description", columnDefinition = "TEXT")
-    private String description;
-
-    @NotNull(message = "Start date and time is required")
-    @Column(name = "start_date_time", nullable = false)
-    private LocalDateTime startDateTime;
-
-    @NotNull(message = "End date and time is required")
-    @Column(name = "end_date_time", nullable = false)
-    private LocalDateTime endDateTime;
 
     @NotNull(message = "Participants count is required")
     @Min(value = 1, message = "Participants count must be at least 1")
@@ -96,7 +65,6 @@ public class EventReservation {
     @Column(name = "age_restriction", length = 20)
     private AgeRestriction ageRestriction = AgeRestriction.ALL_AGES;
 
-    @Min(value = 0, message = "Minimum age must be 0 or greater")
     @Column(name = "min_age")
     private Integer minAge;
 
@@ -151,4 +119,8 @@ public class EventReservation {
     @LastModifiedDate
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "event_id", nullable = false)
+    private Event event;
 }
