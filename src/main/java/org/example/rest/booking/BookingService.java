@@ -1,11 +1,11 @@
 package org.example.rest.booking;
 
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.domain.*;
 
 public interface BookingService {
 
     BookingResponseDto create(BookingRequestDto dto);
-
     BookingResponseDto getById(Long id);
 
     Page<BookingResponseDto> getAll(
@@ -14,6 +14,8 @@ public interface BookingService {
             Long roomTypeId,
             Double minPrice,
             Double maxPrice,
+            Long cancellationPolicyId,
+            CancellationPolicyName policyName,
             Pageable pageable
     );
 

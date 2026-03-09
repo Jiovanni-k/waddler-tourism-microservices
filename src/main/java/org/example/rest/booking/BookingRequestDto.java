@@ -26,4 +26,6 @@ public class BookingRequestDto {
 
     @Positive
     private Double totalPrice;
+
+    private Long cancellationPolicyId; // this can be null becasue not every booking needs a cancelationpolicy
 }

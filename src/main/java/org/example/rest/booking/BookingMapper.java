@@ -1,13 +1,16 @@
 package org.example.rest.booking;
 
 
+import org.example.rest.cancellationpolicy.CancellationPolicy;
+import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 @Component
 public class BookingMapper {
 
-    public Booking toEntity(BookingRequestDto dto) {
+
+    public Booking toEntity(BookingRequestDto dto, CancellationPolicy cancellationPolicy) {
         Booking booking = new Booking();
         booking.setUserId(dto.getUserId());
         booking.setHotelId(dto.getHotelId());
@@ -16,6 +19,9 @@ public class BookingMapper {
         booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
         booking.setStatus(BookingStatus.PENDING);
+        booking.setCancellationPolicy(cancellationPolicy);
+
+
         return booking;
     }
 
@@ -31,6 +37,13 @@ public class BookingMapper {
         dto.setTotalPrice(booking.getTotalPrice());
         dto.setCreatedAt(booking.getCreatedAt());
         dto.setUpdatedAt(booking.getUpdatedAt());
+
+        if (booking.getCancellationPolicy() != null) {
+            CancellationPolicy policy = booking.getCancellationPolicy();
+            dto.setCancellationPolicyId(policy.getId());
+            dto.setCancellationPolicyName(policy.getName().getDisplayName()); // e.g. "Flexible"
+            dto.setCancellationRefundPercentage(policy.getRefundPercentage()); // e.g. 100.00
+        }
         return dto;
     }
 }
