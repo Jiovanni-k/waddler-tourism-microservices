@@ -43,7 +43,7 @@ public class Booking {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cancellation_policy_id")
     private CancellationPolicy cancellationPolicy;
 }

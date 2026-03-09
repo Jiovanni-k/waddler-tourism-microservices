@@ -10,6 +10,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @EntityListeners(AuditingEntityListener.class)
@@ -54,6 +56,6 @@ public class CancellationPolicy {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToOne(mappedBy = "cancellationPolicy")
-    private Booking booking;
+    @OneToMany(mappedBy = "cancellationPolicy", fetch = FetchType.LAZY)
+    private List<Booking> bookings = new ArrayList<>();
 }

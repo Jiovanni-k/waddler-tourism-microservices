@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
+import org.example.rest.cancellationpolicy.CancellationNotAllowedException;
+import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
 import org.example.rest.event.EventForbiddenActionException;
 import org.example.rest.event.EventNotFoundException;
 import org.example.rest.event.EventReservationNotFoundException;
@@ -145,6 +147,17 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(CancellationPolicyNotFoundException.class)
+    public ResponseEntity<ApiError> handleCancellationPolicyNotFound(CancellationPolicyNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ErrorMessages.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(CancellationNotAllowedException.class)
+    public ResponseEntity<ApiError> handleCancellationNotAllowed(CancellationNotAllowedException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
+    }
+
 
 
 }
