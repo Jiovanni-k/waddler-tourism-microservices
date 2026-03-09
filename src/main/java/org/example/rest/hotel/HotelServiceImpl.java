@@ -16,11 +16,12 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
-    public PagedResponse<HotelSummaryDto> list(String city, String q, HotelStatus status, Pageable pageable) {
+    public PagedResponse<HotelSummaryDto> list(String city, String q, HotelStatus status, Boolean hasReservations, Pageable pageable) {
         Specification<Hotel> spec = Specification.where(HotelSpecifications.hasCity(city))
                 .and(HotelSpecifications.searchQ(q))
                 .and(HotelSpecifications.hasStatus(status))
-                .and(HotelSpecifications.isNotFull());
+                .and(HotelSpecifications.isNotFull())
+                .and(HotelSpecifications.hasReservations(hasReservations));
 
         Page<Hotel> page = repo.findAll(spec, pageable);
         Page<HotelSummaryDto> dtoPage = page.map(HotelMapper::toSummaryDto);

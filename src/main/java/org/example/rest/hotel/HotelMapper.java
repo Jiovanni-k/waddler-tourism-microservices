@@ -62,6 +62,10 @@ public class HotelMapper {
         dto.setCreatedAt(h.getCreatedAt());
         dto.setUpdatedAt(h.getUpdatedAt());
 
+        if (h.getTableReservations() != null && !h.getTableReservations().isEmpty()) {
+            dto.setTableReservations(h.getTableReservations());
+        }
+
         return dto;
     }
 
