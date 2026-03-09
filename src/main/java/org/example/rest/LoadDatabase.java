@@ -1,20 +1,14 @@
 package org.example.rest;
 
-import org.example.rest.events.*;
-
-import org.example.rest.reviews.Review;
-import org.example.rest.reviews.ReviewRepository;
-import org.example.rest.reviews.ReviewStatus;
-import org.example.rest.reviews.ReviewTargetType;
+import org.example.rest.event.*;
+import org.example.rest.review.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,12 +34,12 @@ class LoadDatabase {
             e1.setTitle("Cultural Night");
             e1.setDescription("Traditional music and local food.");
             e1.setCategory(EventCategory.CULTURE);
+            e1.setAddress("Hotel Lobby, Bethlehem");
             e1.setCity("Bethlehem");
-            e1.setTimezone("+02:00");
             e1.setLocationType(EventLocationType.HOTEL);
-            e1.setStartDateTime(OffsetDateTime.now().plusDays(3));
-            e1.setEndDateTime(OffsetDateTime.now().plusDays(3).plusHours(2));
-            e1.setPrice(new BigDecimal("15.00"));
+            e1.setStartDateTime(LocalDateTime.now().plusDays(3));
+            e1.setEndDateTime(LocalDateTime.now().plusDays(3).plusHours(2));
+            e1.setPrice(15L);
             e1.setCurrency("USD");
             e1.setCapacityTotal(50);
             e1.setMaxPerUser(5);
@@ -59,13 +53,12 @@ class LoadDatabase {
             e2.setTitle("Kids Workshop");
             e2.setDescription("Fun activities for kids.");
             e2.setCategory(EventCategory.KIDS);
-            e2.setCity("Ramallah");
-            e2.setTimezone("+02:00");
-            e2.setLocationType(EventLocationType.OUTSIDE);
             e2.setAddress("Main Street, Ramallah");
-            e2.setStartDateTime(OffsetDateTime.now().plusDays(7));
-            e2.setEndDateTime(OffsetDateTime.now().plusDays(7).plusHours(3));
-            e2.setPrice(new BigDecimal("0.00"));
+            e2.setCity("Ramallah");
+            e2.setLocationType(EventLocationType.OUTSIDE);
+            e2.setStartDateTime(LocalDateTime.now().plusDays(7));
+            e2.setEndDateTime(LocalDateTime.now().plusDays(7).plusHours(3));
+            e2.setPrice(0L);
             e2.setCurrency("USD");
             e2.setCapacityTotal(30);
             e2.setMaxPerUser(3);
@@ -74,7 +67,6 @@ class LoadDatabase {
             events.add(e2);
 
             eventRepository.saveAll(events);
-
             log.info("Loaded {} events", events.size());
         };
     }
@@ -90,29 +82,25 @@ class LoadDatabase {
 
             List<Review> reviews = new ArrayList<>();
 
-            // HOTEL review
             Review r1 = new Review();
             r1.setReviewerUserId(100L);
             r1.setTargetType(ReviewTargetType.HOTEL);
-            r1.setTargetId(1L); // hotelId
+            r1.setTargetId(1L);
             r1.setRating(5);
             r1.setComment("Amazing hotel, very clean and great service!");
             r1.setStatus(ReviewStatus.PUBLISHED);
-            // if you have photos as List<String> in entity:
-            // r1.setPhotos(List.of("https://example.com/photo1.jpg"));
+            r1.setPhotos(List.of("https://example.com/photo1.jpg"));
             reviews.add(r1);
 
-            // EVENT review (eventId must exist)
             Review r2 = new Review();
             r2.setReviewerUserId(101L);
             r2.setTargetType(ReviewTargetType.EVENT);
-            r2.setTargetId(1L); // eventId
+            r2.setTargetId(1L);
             r2.setRating(4);
             r2.setComment("Nice event, but it started a bit late.");
             r2.setStatus(ReviewStatus.PUBLISHED);
             reviews.add(r2);
 
-            // Hidden review example
             Review r3 = new Review();
             r3.setReviewerUserId(102L);
             r3.setTargetType(ReviewTargetType.HOTEL);
