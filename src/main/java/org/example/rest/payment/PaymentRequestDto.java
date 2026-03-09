@@ -15,8 +15,6 @@ import java.math.BigDecimal;
 @EqualsAndHashCode
 public class PaymentRequestDto {
 
-    @NotNull(message = "Booking ID is required")
-    private Long bookingId;
 
     @NotNull(message = "Amount is required")
     @DecimalMin(value = "0.01", message = "Amount must be greater than 0")

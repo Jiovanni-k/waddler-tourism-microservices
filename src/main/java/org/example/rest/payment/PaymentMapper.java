@@ -12,7 +12,6 @@ public class PaymentMapper {
         Payment payment = new Payment();
         payment.setPaymentCode(paymentCode);
         payment.setUserId(userId);
-        payment.setBookingId(dto.getBookingId());
         payment.setAmount(dto.getAmount());
         payment.setCurrency(dto.getCurrency() != null ? dto.getCurrency() : "USD");
         payment.setPaymentMethod(dto.getPaymentMethod());
