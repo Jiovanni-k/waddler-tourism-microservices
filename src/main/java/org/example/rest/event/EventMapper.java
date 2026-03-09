@@ -79,6 +79,10 @@ public final class EventMapper {
         response.setCreatedAt(event.getCreatedAt());
         response.setUpdatedAt(event.getUpdatedAt());
 
+        if (event.getEventReservations() != null && !event.getEventReservations().isEmpty()) {
+            response.setEventReservations(event.getEventReservations());
+        }
+
         return response;
     }
 
