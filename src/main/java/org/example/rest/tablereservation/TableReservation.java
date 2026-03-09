@@ -10,6 +10,10 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
+
+
+// check with the team about the user id
+
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "table_reservations")
@@ -27,7 +31,7 @@ public class TableReservation {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @NotBlank(message = "Reservation code is required")
+
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode;
 
@@ -63,7 +67,6 @@ public class TableReservation {
     @Column(name = "dietary_restrictions", length = 255)
     private String dietaryRestrictions;
 
-    @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private TableReservationStatus status = TableReservationStatus.PENDING;
