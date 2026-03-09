@@ -1,6 +1,8 @@
 package org.example.rest.booking;
 
 import lombok.*;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Getter
@@ -19,5 +21,8 @@ public class BookingResponseDto {
     private Double totalPrice;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private Long cancellationPolicyId;
+    private String cancellationPolicyName;
+    private BigDecimal cancellationRefundPercentage;
 
 }
