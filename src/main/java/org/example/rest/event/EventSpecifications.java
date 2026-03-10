@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 public final class EventSpecifications {
 
-    private EventSpecifications() {}   // prevent instantiation
+    private EventSpecifications() {}
 
     public static Specification<Event> hasCity(String city) {
         return (root, query, cb) ->

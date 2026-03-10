@@ -1,5 +1,7 @@
 package org.example.rest.security;
 
+import org.example.rest.security.user.UserAuthority;
+import org.example.rest.security.user.UserRole;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
@@ -25,23 +27,31 @@ public class JwtTokenService {
         this.accessTokenMinutes = accessTokenMinutes;
     }
 
-    public LoginResponse issueToken(String username, List<String> roles, Long userId) {
+    public String generateAccessToken(String email, UserRole role, Long userId) {
         Instant now = Instant.now();
         Instant exp = now.plusSeconds(accessTokenMinutes * 60);
+
+        List<String> authorities = role.getAuthorities()
+                .stream()
+                .map(UserAuthority::name)
+                .toList();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .issuedAt(now)
                 .expiresAt(exp)
-                .subject(username)
-                .claim("roles", roles)
+                .subject(email)
+                .claim("roles", List.of(role.name()))
+                .claim("authorities", authorities)
                 .claim("userId", userId)
                 .build();
 
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).type("JWT").build();
 
-        String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+    }
 
-        return new LoginResponse(token, "Bearer", exp.getEpochSecond() - now.getEpochSecond());
+    public long getAccessTokenExpiresInSeconds() {
+        return accessTokenMinutes * 60;
     }
 }

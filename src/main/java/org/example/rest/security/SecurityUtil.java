@@ -8,7 +8,6 @@ public class SecurityUtil {
 
     private SecurityUtil() {}
 
-    // Returns the email of the currently authenticated user from the JWT token
     public static String getCurrentUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
@@ -17,7 +16,6 @@ public class SecurityUtil {
         return null;
     }
 
-    // Returns the userId claim embedded in the JWT token
     public static Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
@@ -26,7 +24,6 @@ public class SecurityUtil {
         return null;
     }
 
-    // Returns the role claim embedded in the JWT token
     public static String getCurrentUserRole() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {

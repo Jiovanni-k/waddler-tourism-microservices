@@ -1,9 +1,9 @@
 package org.example.rest.security;
 
 import jakarta.validation.constraints.*;
-import org.example.rest.user.MaritalStatus;
-import org.example.rest.user.UserGender;
-import org.example.rest.user.UserRole;
+import org.example.rest.security.user.MaritalStatus;
+import org.example.rest.security.user.UserGender;
+import org.example.rest.security.user.UserRole;
 
 import java.time.LocalDate;
 
@@ -20,5 +20,5 @@ public record SignUpRequest(
         MaritalStatus maritalStatus,
         Integer familyMembersCount,
         Boolean hasKids,
-        UserRole role    // ADMIN not allowed — enforced in AuthService
+        UserRole role
 ) {}

@@ -1,8 +1,8 @@
 package org.example.rest.security;
 
-import org.example.rest.user.AppUser;
-import org.example.rest.user.UserRepository;
-import org.example.rest.user.UserStatus;
+import org.example.rest.security.user.AppUser;
+import org.example.rest.security.user.UserRepository;
+import org.example.rest.security.user.UserStatus;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;

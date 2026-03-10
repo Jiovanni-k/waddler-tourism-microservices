@@ -1,7 +1,6 @@
 package org.example.rest.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import org.example.rest.security.AuthEntryPointJwt;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +9,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,8 +20,8 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.util.ArrayList;
 import java.util.Base64;
-import java.util.Collection;
 import java.util.List;
 
 @Configuration
@@ -52,7 +52,6 @@ public class SecurityConfig {
                                 "/swagger-ui.html"
                         ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/places/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/**").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
@@ -91,12 +90,23 @@ public class SecurityConfig {
     private JwtAuthenticationConverter jwtAuthConverter() {
         JwtAuthenticationConverter conv = new JwtAuthenticationConverter();
         conv.setJwtGrantedAuthoritiesConverter(jwt -> {
+            List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
+
             List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles == null) roles = List.of();
-            return roles.stream()
-                    .map(r -> new SimpleGrantedAuthority("ROLE_" + r))
-                    .map(a -> (org.springframework.security.core.GrantedAuthority) a)
-                    .toList();
+            if (roles != null) {
+                roles.stream()
+                        .map(r -> new SimpleGrantedAuthority("ROLE_" + r))
+                        .forEach(grantedAuthorities::add);
+            }
+
+            List<String> authorities = jwt.getClaimAsStringList("authorities");
+            if (authorities != null) {
+                authorities.stream()
+                        .map(SimpleGrantedAuthority::new)
+                        .forEach(grantedAuthorities::add);
+            }
+
+            return grantedAuthorities;
         });
         return conv;
     }
