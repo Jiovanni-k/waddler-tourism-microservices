@@ -29,11 +29,13 @@ public class TableReservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
-    private Long id;
-
+    private Long id; // this is the primary key for the table reservation, it will be generated automatically by the database
+                    // the user does not see it
 
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
-    private String reservationCode;
+    private String reservationCode; // this is a unique code for the reservation,
+    // it can be generated using a combination of the reservation id and a random string
+    // and it gets displayed to the user.
 
     @NotNull(message = "Guest count is required")
     @Min(value = 1, message = "Guest count must be at least 1")
