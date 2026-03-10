@@ -2,8 +2,10 @@ package org.example.rest.tablereservation;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
+import org.example.rest.PagedResponse;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -34,7 +36,7 @@ public class TableReservationController {
     }
 
     @GetMapping
-    public ResponseEntity<Page<TableReservationResponseDto>> getAll(
+    public ResponseEntity<PagedResponse<TableReservationResponseDto>> list(
             @PathVariable Long hotelId,
             @RequestParam(required = false) TableReservationStatus status,
             @RequestParam(required = false) TableType tableType,
@@ -43,11 +45,16 @@ public class TableReservationController {
             @RequestParam(required = false) Integer maxGuests,
             @RequestParam(required = false) LocalDateTime from,
             @RequestParam(required = false) LocalDateTime to,
-            Pageable pageable
+            @RequestParam(required = false) String tableNumber,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "reservationDateTime") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir
     ) {
-        return ResponseEntity.ok(service.getAll(
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
+        return ResponseEntity.ok(service.list(
                 hotelId, status, tableType, specialOccasion,
-                minGuests, maxGuests, from, to, pageable));
+                minGuests, maxGuests, from, to, tableNumber, pageable));
     }
 
     @PutMapping("/{id}")
@@ -92,5 +99,12 @@ public class TableReservationController {
             @PathVariable Long id) {
         service.delete(hotelId, id);
         return ResponseEntity.noContent().build();
+    }
+
+    private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
+        Sort sort = sortDir.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+        return PageRequest.of(page, size, sort);
     }
 }

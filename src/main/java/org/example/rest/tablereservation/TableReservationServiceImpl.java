@@ -1,9 +1,12 @@
 package org.example.rest.tablereservation;
 
 import lombok.RequiredArgsConstructor;
+import org.example.rest.PagedResponse;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelNotFoundException;
 import org.example.rest.hotel.HotelRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -14,6 +17,8 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class TableReservationServiceImpl implements TableReservationService {
+
+    private static final Logger log = LoggerFactory.getLogger(TableReservationServiceImpl.class);
 
     private final TableReservationRepository repository;
     private final TableReservationMapper mapper;
@@ -40,19 +45,19 @@ public class TableReservationServiceImpl implements TableReservationService {
         }
 
         TableReservation reservation = mapper.toEntity(dto, hotel);
-        return mapper.toResponseDto(repository.save(reservation));
+        TableReservation saved = repository.save(reservation);
+        log.info("Created table reservation id={} for hotelId={}", saved.getId(), hotelId);
+        return mapper.toResponseDto(saved);
     }
 
     @Override
     public TableReservationResponseDto getById(Long hotelId, Long id) {
-        // verify hotel exists
         if (!hotelRepository.existsById(hotelId))
             throw new HotelNotFoundException(hotelId);
 
         TableReservation reservation = repository.findById(id)
                 .orElseThrow(() -> new TableReservationNotFoundException(id));
 
-        // make sure this reservation actually belongs to this hotel
         if (!reservation.getHotel().getId().equals(hotelId))
             throw new TableReservationNotFoundException(id);
 
@@ -60,7 +65,7 @@ public class TableReservationServiceImpl implements TableReservationService {
     }
 
     @Override
-    public Page<TableReservationResponseDto> getAll(
+    public PagedResponse<TableReservationResponseDto> list(
             Long hotelId,
             TableReservationStatus status,
             TableType tableType,
@@ -69,9 +74,9 @@ public class TableReservationServiceImpl implements TableReservationService {
             Integer maxGuests,
             LocalDateTime from,
             LocalDateTime to,
+            String tableNumber,
             Pageable pageable) {
 
-        // verify hotel exists
         if (!hotelRepository.existsById(hotelId))
             throw new HotelNotFoundException(hotelId);
 
@@ -84,9 +89,18 @@ public class TableReservationServiceImpl implements TableReservationService {
                 .and(TableReservationSpecification.hasGuestCountLessThanOrEqual(maxGuests))
                 .and(TableReservationSpecification.reservationAfter(from))
                 .and(TableReservationSpecification.reservationBefore(to))
-                .and(TableReservationSpecification.hasTableNumber(null));
+                .and(TableReservationSpecification.hasTableNumber(tableNumber));
 
-        return repository.findAll(spec, pageable).map(mapper::toResponseDto);
+        Page<TableReservation> page = repository.findAll(spec, pageable);
+
+        return new PagedResponse<>(
+                page.map(mapper::toResponseDto).getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
+        );
     }
 
     @Override
@@ -105,8 +119,6 @@ public class TableReservationServiceImpl implements TableReservationService {
             throw new TableReservationForbiddenActionException(
                     "Cannot update a reservation with status: " + reservation.getStatus().getDisplayName()
             );
-
-
         }
 
         // re-check conflict if table number or date changed
@@ -135,6 +147,7 @@ public class TableReservationServiceImpl implements TableReservationService {
         reservation.setPreOrderItems(dto.getPreOrderItems());
         reservation.setDietaryRestrictions(dto.getDietaryRestrictions());
 
+        log.info("Updated table reservation id={}", id);
         return mapper.toResponseDto(repository.save(reservation));
     }
 
@@ -144,6 +157,7 @@ public class TableReservationServiceImpl implements TableReservationService {
         if (reservation.getStatus() != TableReservationStatus.PENDING)
             throw new TableReservationForbiddenActionException("Only pending reservations can be confirmed");
         reservation.setStatus(TableReservationStatus.CONFIRMED);
+        log.info("Confirmed table reservation id={}", id);
         return mapper.toResponseDto(repository.save(reservation));
     }
 
@@ -156,6 +170,7 @@ public class TableReservationServiceImpl implements TableReservationService {
             throw new TableReservationForbiddenActionException("Reservation is already cancelled");
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelledAt(LocalDateTime.now());
+        log.info("Cancelled table reservation id={}", id);
         return mapper.toResponseDto(repository.save(reservation));
     }
 
@@ -165,6 +180,7 @@ public class TableReservationServiceImpl implements TableReservationService {
         if (reservation.getStatus() != TableReservationStatus.CONFIRMED)
             throw new TableReservationForbiddenActionException("Only confirmed reservations can be completed");
         reservation.setStatus(TableReservationStatus.COMPLETED);
+        log.info("Completed table reservation id={}", id);
         return mapper.toResponseDto(repository.save(reservation));
     }
 
@@ -174,6 +190,7 @@ public class TableReservationServiceImpl implements TableReservationService {
         if (reservation.getStatus() != TableReservationStatus.CONFIRMED)
             throw new TableReservationForbiddenActionException("Only confirmed reservations can be marked as no-show");
         reservation.setStatus(TableReservationStatus.NO_SHOW);
+        log.info("Marked table reservation id={} as no-show", id);
         return mapper.toResponseDto(repository.save(reservation));
     }
 
@@ -181,9 +198,9 @@ public class TableReservationServiceImpl implements TableReservationService {
     public void delete(Long hotelId, Long id) {
         TableReservation reservation = findAndValidateOwnership(hotelId, id);
         repository.delete(reservation);
+        log.info("Deleted table reservation id={}", id);
     }
 
-    // private helper — finds the reservation and verifies it belongs to the given hotel
     private TableReservation findAndValidateOwnership(Long hotelId, Long id) {
         if (!hotelRepository.existsById(hotelId))
             throw new HotelNotFoundException(hotelId);

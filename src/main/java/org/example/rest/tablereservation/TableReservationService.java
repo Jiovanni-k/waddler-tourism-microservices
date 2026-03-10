@@ -1,6 +1,6 @@
 package org.example.rest.tablereservation;
 
-import org.springframework.data.domain.Page;
+import org.example.rest.PagedResponse;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
@@ -11,7 +11,7 @@ public interface TableReservationService {
 
     TableReservationResponseDto getById(Long hotelId, Long id);
 
-    Page<TableReservationResponseDto> getAll(
+    PagedResponse<TableReservationResponseDto> list(
             Long hotelId,
             TableReservationStatus status,
             TableType tableType,
@@ -20,6 +20,7 @@ public interface TableReservationService {
             Integer maxGuests,
             LocalDateTime from,
             LocalDateTime to,
+            String tableNumber,
             Pageable pageable
     );
 
