@@ -13,6 +13,7 @@ import org.example.rest.event.EventForbiddenActionException;
 import org.example.rest.event.EventNotFoundException;
 import org.example.rest.event.EventReservationNotFoundException;
 
+import org.example.rest.eventreservation.EventReservationForbiddenActionException;
 import org.example.rest.review.AlreadyReviewedException;
 import org.example.rest.review.ReviewNotFoundException;
 import org.example.rest.review.ReviewNotAllowedException;
@@ -47,7 +48,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             EventForbiddenActionException.class,
-            ReviewNotAllowedException.class
+            ReviewNotAllowedException.class,
+            EventReservationForbiddenActionException.class
     })
     public ResponseEntity<ApiError> handleForbidden(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.FORBIDDEN, ErrorMessages.FORBIDDEN, ex.getMessage(), request);
