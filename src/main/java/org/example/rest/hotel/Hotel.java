@@ -1,211 +1,130 @@
 package org.example.rest.hotel;
 
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.*;
+import org.example.rest.amenity.Amenity;
+import org.example.rest.roomType.RoomType;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.Instant;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
+@Table(name = "hotels")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Hotel {
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, length = 150)
     private String name;
+
+    @Column(columnDefinition = "TEXT")
     private String description;
-    private int stars;
 
-    // Location
-    private String city;
+    @Column(columnDefinition = "TEXT")
+    private String historicalBackground;
+
+    @Column(nullable = false, length = 255)
     private String address;
-    private Double latitude;
-    private Double longitude;
 
-    // Media
+    @Column(nullable = false, length = 100)
+    private String city;
+
+    @Column(length = 100)
+    private String region;
+
+
+    @Column(nullable = false)
+    private Integer starRating;
+
+    // Cached average — updated by Review module via refreshAverageRating()
+    @Column(precision = 3, scale = 2)
+    @Builder.Default
+    private BigDecimal averageGuestRating = BigDecimal.ZERO;
+
+    @Column(length = 20)
+    private String phoneNumber;
+
+    @Column(length = 150)
+    private String email;
+
+    @Column(length = 255)
+    private String websiteUrl;
+
+    @Column(length = 500)
+    private String coverImageUrl;
+
     @ElementCollection
-    @CollectionTable(name = "hotel_photos")
-    @Column(name = "photo")
-    private List<String> photos = new ArrayList<>();
+    @CollectionTable(
+            name = "hotel_gallery",
+            joinColumns = @JoinColumn(name = "hotel_id")
+    )
+    @Column(name = "image_url", length = 500)
+    @Builder.Default
+    private List<String> galleryImageUrls = new ArrayList<>();
 
-    private String licenseDocument;
-
-    // Status
     @Enumerated(EnumType.STRING)
-    private HotelStatus status;
+    @Column(nullable = false)
+    @Builder.Default
+    private HotelStatus status = HotelStatus.ACTIVE;
 
-    // Capacity
-    private Integer capacityTotal;
-    private Integer capacityAvailable;
+    // References the User entity (managed externally)
+    @Column(name = "manager_id", nullable = false)
+    private Long managerId;
 
-    // Ratings
-    private Double avgRating;
-    private Integer reviewsCount;
+    // Property-level amenities — Hotel owns the join table
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "hotel_amenities",
+            joinColumns = @JoinColumn(name = "hotel_id"),
+            inverseJoinColumns = @JoinColumn(name = "amenity_id")
+    )
+    @Builder.Default
+    private Set<Amenity> amenities = new HashSet<>();
 
-    // Ownership / Audit
-    private Long createdBy;
-    private Instant createdAt;
-    private Instant updatedAt;
+    // All room types offered by this hotel
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<RoomType> roomTypes = new ArrayList<>();
 
-    public void setId(Long id) {
-        this.id = id;
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+
+    // ── helpers ───────────────────────────────────────────────────────────────
+
+    public void addRoomType(RoomType roomType) {
+        roomTypes.add(roomType);
+        roomType.setHotel(this);
     }
 
-    public Long getId() {
-        return id;
+    public void removeRoomType(RoomType roomType) {
+        roomTypes.remove(roomType);
+        roomType.setHotel(null);
     }
 
-    public String getName() {
-        return name;
+    public void addAmenity(Amenity amenity) {
+        amenities.add(amenity);
+        amenity.getHotels().add(this);
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public int getStars() {
-        return stars;
-    }
-
-    public void setStars(int stars) {
-        this.stars = stars;
-    }
-
-    // city
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    // address
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    // latitude
-    public Double getLatitude() {
-        return latitude;
-    }
-
-    public void setLatitude(Double latitude) {
-        this.latitude = latitude;
-    }
-
-    // longitude
-    public Double getLongitude() {
-        return longitude;
-    }
-
-    public void setLongitude(Double longitude) {
-        this.longitude = longitude;
-    }
-
-    // photos
-    public List<String> getPhotos() {
-        return photos;
-    }
-
-    public void setPhotos(List<String> photos) {
-        this.photos = photos;
-    }
-
-    // licenseDocument
-    public String getLicenseDocument() {
-        return licenseDocument;
-    }
-
-    public void setLicenseDocument(String licenseDocument) {
-        this.licenseDocument = licenseDocument;
-    }
-
-    // status
-    public HotelStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(HotelStatus status) {
-        this.status = status;
-    }
-
-    // capacityTotal
-    public Integer getCapacityTotal() {
-        return capacityTotal;
-    }
-
-    public void setCapacityTotal(Integer capacityTotal) {
-        this.capacityTotal = capacityTotal;
-    }
-
-    // capacityAvailable
-    public Integer getCapacityAvailable() {
-        return capacityAvailable;
-    }
-
-    public void setCapacityAvailable(Integer capacityAvailable) {
-        this.capacityAvailable = capacityAvailable;
-    }
-
-    // avgRating
-    public Double getAvgRating() {
-        return avgRating;
-    }
-
-    public void setAvgRating(Double avgRating) {
-        this.avgRating = avgRating;
-    }
-
-    // reviewsCount
-    public Integer getReviewsCount() {
-        return reviewsCount;
-    }
-
-    public void setReviewsCount(Integer reviewsCount) {
-        this.reviewsCount = reviewsCount;
-    }
-
-    // createdBy
-    public Long getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(Long createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    // createdAt
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    // updatedAt
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
+    public void removeAmenity(Amenity amenity) {
+        amenities.remove(amenity);
+        amenity.getHotels().remove(this);
     }
 }
