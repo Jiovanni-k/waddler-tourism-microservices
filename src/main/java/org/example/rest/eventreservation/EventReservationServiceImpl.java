@@ -102,8 +102,7 @@ public class EventReservationServiceImpl implements EventReservationService {
                 .and(EventReservationSpecification.minTotalAmount(minAmount))
                 .and(EventReservationSpecification.maxTotalAmount(maxAmount))
                 .and(EventReservationSpecification.isWeatherDependent(weatherDependent))
-                .and(EventReservationSpecification.isInsuranceRequired(insuranceRequired))
-                .and(EventReservationSpecification.searchKeyword(keyword));
+                .and(EventReservationSpecification.isInsuranceRequired(insuranceRequired));
 
         return repository.findAll(spec, pageable).map(mapper::toResponseDto);
     }

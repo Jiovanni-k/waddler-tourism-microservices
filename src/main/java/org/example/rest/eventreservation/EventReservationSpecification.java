@@ -62,15 +62,4 @@ public class EventReservationSpecification {
                 : cb.equal(root.get("insuranceRequired"), insuranceRequired);
     }
 
-    public static Specification<EventReservation> searchKeyword(String keyword) {
-        return (root, query, cb) -> {
-            if (keyword == null || keyword.isBlank()) return null;
-            String like = "%" + keyword.toLowerCase() + "%";
-            return cb.or(
-                    cb.like(cb.lower(root.get("guideName")), like),
-                    cb.like(cb.lower(root.get("meetingPoint")), like),
-                    cb.like(cb.lower(root.get("specialRequests")), like)
-            );
-        };
-    }
 }
