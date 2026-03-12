@@ -6,6 +6,8 @@ import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.example.rest.amenity.AmenityNotFoundException;
+import org.example.rest.amenity.DuplicateAmenityException;
 import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.booking.CancellationNotAllowedException;
@@ -13,6 +15,7 @@ import org.example.rest.booking.CancellationPolicyNotFoundException;
 import org.example.rest.event.EventForbiddenActionException;
 import org.example.rest.event.EventNotFoundException;
 import org.example.rest.event.EventReservationNotFoundException;
+import org.example.rest.inventory.InventoryNotFoundException;
 import org.example.rest.review.AlreadyReviewedException;
 import org.example.rest.review.ReviewNotAllowedException;
 import org.example.rest.review.ReviewNotFoundException;
@@ -39,7 +42,10 @@ public class GlobalExceptionHandler {
             EventNotFoundException.class,
             EventReservationNotFoundException.class,
             ReviewNotFoundException.class,
-            BookingNotFoundException.class
+            BookingNotFoundException.class,
+            AmenityNotFoundException.class,
+            CancellationPolicyNotFoundException.class,
+            InventoryNotFoundException.class
     })
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex, HttpServletRequest request) {
         logger.warn("Not found at {}: {}", request.getRequestURI(), ex.getMessage());
@@ -59,14 +65,21 @@ public class GlobalExceptionHandler {
 
     // ── 409 Conflict ──────────────────────────────────────────────────────────
 
-    @ExceptionHandler(AlreadyReviewedException.class)
+    @ExceptionHandler({
+            AlreadyReviewedException.class,
+            DuplicateAmenityException.class
+    })
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);
     }
 
     // ── 400 Bad Request ───────────────────────────────────────────────────────
 
-    @ExceptionHandler({IllegalArgumentException.class, AuthException.class})
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            AuthException.class,
+            CancellationNotAllowedException.class
+    })
     public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
     }
@@ -124,14 +137,5 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         return ResponseEntity.status(status).body(body);
-    }
-    @ExceptionHandler(CancellationPolicyNotFoundException.class)
-    public ResponseEntity<ApiError> handleCancellationPolicyNotFound(CancellationPolicyNotFoundException ex, HttpServletRequest request) {
-        return build(HttpStatus.NOT_FOUND, ErrorMessages.NOT_FOUND, ex.getMessage(), request);
-    }
-
-    @ExceptionHandler(CancellationNotAllowedException.class)
-    public ResponseEntity<ApiError> handleCancellationNotAllowed(CancellationNotAllowedException ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
     }
 }
