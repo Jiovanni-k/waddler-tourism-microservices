@@ -25,9 +25,5 @@ public interface HotelService {
 
     List<HotelResponseDto.SummaryResponse> getHotelsByManager(Long managerId);
 
-    /**
-     * Refresh the cached averageGuestRating on the hotel.
-     * Called by the Review module after a new review is submitted.
-     */
     void refreshAverageRating(Long hotelId);
 }

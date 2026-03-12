@@ -76,11 +76,6 @@ public class HotelController {
 
     // ── CREATE ────────────────────────────────────────────────────────────────
 
-    /**
-     * @param managerId  The ID of the authenticated manager.
-     *                   In a real app this would come from the security context,
-     *                   not a query param — but we keep it simple for now.
-     */
     @PostMapping
     public ResponseEntity<HotelResponseDto.DetailResponse> createHotel(
             @RequestParam Long managerId,
