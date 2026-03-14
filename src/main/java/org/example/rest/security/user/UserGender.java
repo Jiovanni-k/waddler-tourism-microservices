@@ -1,4 +1,4 @@
-package org.example.rest.user;
+package org.example.rest.security.user;
 
 public enum UserGender {
 

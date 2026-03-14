@@ -1,4 +1,4 @@
-package org.example.rest.user;
+package org.example.rest.security.user;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -11,11 +11,7 @@ public interface UserRepository extends JpaRepository<AppUser, Long>, JpaSpecifi
 
     Optional<AppUser> findByEmail(String email);
 
-    Optional<AppUser> findByUsername(String username);
-
-    Optional<AppUser> findByEmailOrUsername(String email, String username);
-
     boolean existsByEmail(String email);
 
-    boolean existsByUsername(String username);
+    java.util.List<AppUser> findAllByRole(UserRole role);
 }

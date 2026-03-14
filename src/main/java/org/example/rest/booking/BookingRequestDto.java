@@ -18,7 +18,7 @@ public class BookingRequestDto {
     @NotNull
     private Long hotelId;
 
-    @NotBlank
+    @NotNull
     private Long roomTypeId;
 
     @Min(1)
