@@ -5,6 +5,9 @@ import org.example.rest.hotel.HotelRepository;
 import org.example.rest.notification.EmailService;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserRole;
+import org.example.rest.cancellationpolicy.CancellationPolicy;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -50,6 +53,18 @@ public class BookingServiceImpl implements BookingService {
         });
 
         return mapper.toResponseDto(saved);
+    private final CancellationPolicyRepository cancellationPolicyRepository;
+
+    @Override
+    public BookingResponseDto create(BookingRequestDto dto) {
+        CancellationPolicy policy = null;
+        if (dto.getCancellationPolicyId() != null) {
+            policy = cancellationPolicyRepository
+                    .findById(dto.getCancellationPolicyId())
+                    .orElseThrow(() -> new RuntimeException("CancellationPolicy not found with id: " + dto.getCancellationPolicyId()));
+        }
+        Booking booking = mapper.toEntity(dto, policy);
+        return mapper.toResponseDto(repository.save(booking));
     }
 
     @Override
@@ -62,11 +77,17 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public Page<BookingResponseDto> getAll(Long userId, BookingStatus status, Long roomTypeId,
                                            Double minPrice, Double maxPrice, Pageable pageable) {
+    public Page<BookingResponseDto> getAll(Long userId, BookingStatus status,
+                                           Long roomTypeId, Double minPrice, Double maxPrice,
+                                           Long cancellationPolicyId, CancellationPolicyName policyName,
+                                           Pageable pageable) {
         Specification<Booking> spec = Specification
                 .where(BookingSpecification.hasUserId(userId))
                 .and(BookingSpecification.hasStatus(status))
                 .and(BookingSpecification.minPrice(minPrice))
-                .and(BookingSpecification.maxPrice(maxPrice));
+                .and(BookingSpecification.maxPrice(maxPrice))
+                .and(BookingSpecification.hasCancellationPolicyId(cancellationPolicyId))
+                .and(BookingSpecification.hasCancellationPolicyName(policyName)); ;
         return repository.findAll(spec, pageable).map(mapper::toResponseDto);
     }
 
@@ -134,6 +155,17 @@ public class BookingServiceImpl implements BookingService {
         booking.setRoomTypeId(dto.getRoomTypeId());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
+
+        if (dto.getCancellationPolicyId() != null) {
+            CancellationPolicy policy = cancellationPolicyRepository
+                    .findById(dto.getCancellationPolicyId())
+                    .orElseThrow(() -> new RuntimeException("CancellationPolicy not found with id: " + dto.getCancellationPolicyId()));
+            booking.setCancellationPolicy(policy);
+        } else {
+            booking.setCancellationPolicy(null);
+        }
+
+
         return mapper.toResponseDto(repository.save(booking));
     }
 

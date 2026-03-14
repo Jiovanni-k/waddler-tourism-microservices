@@ -29,6 +29,7 @@ public interface EventService {
             Long          maxPrice,
             String        q,
             EventStatus   status,
+            Boolean       hasReservations,
             Pageable      pageable
     );
 }

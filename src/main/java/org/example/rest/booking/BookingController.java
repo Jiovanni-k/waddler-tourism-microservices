@@ -1,6 +1,7 @@
 package org.example.rest.booking;
 
 import lombok.RequiredArgsConstructor;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.domain.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -35,9 +36,12 @@ public class BookingController {
             @RequestParam(required = false) Long roomTypeId,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
+            @RequestParam(required = false) Long cancellationPolicyId,
+            @RequestParam(required = false) CancellationPolicyName policyName,
             Pageable pageable
     ) {
-        return service.getAll(userId, status, roomTypeId, minPrice, maxPrice, pageable);
+        return service.getAll(userId, status, roomTypeId, minPrice, maxPrice,
+                cancellationPolicyId, policyName, pageable);
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")

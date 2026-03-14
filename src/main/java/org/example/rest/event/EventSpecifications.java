@@ -1,6 +1,9 @@
 package org.example.rest.event;
 
 import org.springframework.data.jpa.domain.Specification;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
+import org.example.rest.eventreservation.EventReservation;
 
 import java.time.LocalDateTime;
 
@@ -58,6 +61,17 @@ public final class EventSpecifications {
                     cb.like(cb.lower(root.get("title")),       like),
                     cb.like(cb.lower(root.get("description")), like)
             );
+        };
+    }
+
+    public static Specification<Event> hasReservations(Boolean hasReservations) {
+        return (root, query, cb) -> {
+            if (hasReservations == null) return null;
+            Join<Event, EventReservation> join = root.join("eventReservations", JoinType.LEFT);
+            query.distinct(true);
+            return hasReservations
+                    ? cb.isNotNull(join.get("id"))
+                    : cb.isNull(join.get("id"));
         };
     }
 }

@@ -1,211 +1,107 @@
 package org.example.rest.hotel;
 
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import org.example.rest.tablereservation.TableReservation;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
+@Table(name = "hotels")
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Hotel {
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
+
+    @NotBlank(message = "Hotel name is required")
+    @Column(nullable = false, length = 150)
     private String name;
+
+    @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Min(value = 1, message = "Stars must be at least 1")
+    @Max(value = 5, message = "Stars cannot exceed 5")
+    @Column(nullable = false)
     private int stars;
 
     // Location
+    @NotBlank(message = "City is required")
+    @Column(nullable = false, length = 100)
     private String city;
+
+    @NotBlank(message = "Address is required")
+    @Column(nullable = false, length = 255)
     private String address;
+
+    @DecimalMin(value = "-90.0", message = "Latitude must be valid")
+    @DecimalMax(value = "90.0", message = "Latitude must be valid")
     private Double latitude;
+
+    @DecimalMin(value = "-180.0", message = "Longitude must be valid")
+    @DecimalMax(value = "180.0", message = "Longitude must be valid")
     private Double longitude;
 
     // Media
     @ElementCollection
-    @CollectionTable(name = "hotel_photos")
+    @CollectionTable(name = "hotel_photos", joinColumns = @JoinColumn(name = "hotel_id"))
     @Column(name = "photo")
     private List<String> photos = new ArrayList<>();
 
+    @Column(name = "license_document", length = 255)
     private String licenseDocument;
 
     // Status
+    @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
     private HotelStatus status;
 
     // Capacity
+    @Min(value = 0, message = "Total capacity cannot be negative")
     private Integer capacityTotal;
+
+    @Min(value = 0, message = "Available capacity cannot be negative")
     private Integer capacityAvailable;
 
     // Ratings
+    @DecimalMin(value = "0.0")
+    @DecimalMax(value = "5.0")
     private Double avgRating;
+
+    @Min(0)
     private Integer reviewsCount;
 
-    // Ownership / Audit
+    // Ownership
+    @Column(name = "created_by")
     private Long createdBy;
+
+    // Auditing
+    @CreatedDate
+    @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
+
+    @LastModifiedDate
+    @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public int getStars() {
-        return stars;
-    }
-
-    public void setStars(int stars) {
-        this.stars = stars;
-    }
-
-    // city
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    // address
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    // latitude
-    public Double getLatitude() {
-        return latitude;
-    }
-
-    public void setLatitude(Double latitude) {
-        this.latitude = latitude;
-    }
-
-    // longitude
-    public Double getLongitude() {
-        return longitude;
-    }
-
-    public void setLongitude(Double longitude) {
-        this.longitude = longitude;
-    }
-
-    // photos
-    public List<String> getPhotos() {
-        return photos;
-    }
-
-    public void setPhotos(List<String> photos) {
-        this.photos = photos;
-    }
-
-    // licenseDocument
-    public String getLicenseDocument() {
-        return licenseDocument;
-    }
-
-    public void setLicenseDocument(String licenseDocument) {
-        this.licenseDocument = licenseDocument;
-    }
-
-    // status
-    public HotelStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(HotelStatus status) {
-        this.status = status;
-    }
-
-    // capacityTotal
-    public Integer getCapacityTotal() {
-        return capacityTotal;
-    }
-
-    public void setCapacityTotal(Integer capacityTotal) {
-        this.capacityTotal = capacityTotal;
-    }
-
-    // capacityAvailable
-    public Integer getCapacityAvailable() {
-        return capacityAvailable;
-    }
-
-    public void setCapacityAvailable(Integer capacityAvailable) {
-        this.capacityAvailable = capacityAvailable;
-    }
-
-    // avgRating
-    public Double getAvgRating() {
-        return avgRating;
-    }
-
-    public void setAvgRating(Double avgRating) {
-        this.avgRating = avgRating;
-    }
-
-    // reviewsCount
-    public Integer getReviewsCount() {
-        return reviewsCount;
-    }
-
-    public void setReviewsCount(Integer reviewsCount) {
-        this.reviewsCount = reviewsCount;
-    }
-
-    // createdBy
-    public Long getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(Long createdBy) {
-        this.createdBy = createdBy;
-    }
-
-    // createdAt
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    // updatedAt
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<TableReservation> tableReservations = new ArrayList<>();
 }
