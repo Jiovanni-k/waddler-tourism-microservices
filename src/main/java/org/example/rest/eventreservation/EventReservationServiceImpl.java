@@ -183,7 +183,7 @@ public class EventReservationServiceImpl implements EventReservationService {
         reservation.setStatus(EventReservationStatus.ATTENDED);
         reservation.setCheckedInAt(LocalDateTime.now());
         log.info("Marked event reservation id={} as attended", id);
-        return mapper.toResponseDto(reservation);
+        return mapper.toResponseDto(repository.save(reservation));
     }
 
     @Override
