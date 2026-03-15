@@ -17,4 +17,7 @@ public final class ErrorMessages {
     public static String eventReservationNotFound(Long id) { return "Event reservation not found with id: " + id; }
     public static String reviewNotFound(Long id)           { return "Review not found: " + id; }
     public static final String ALREADY_REVIEWED            = "You already reviewed this target.";
+
+    public static String amenityNotFound(Long id)          { return "Amenity not found with id: " + id; }
+    public static final String DUPLICATE_AMENITY           = "An amenity with this name already exists.";
 }

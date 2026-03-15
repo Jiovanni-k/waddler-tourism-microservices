@@ -9,6 +9,7 @@ import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.hotel.HotelStatus;
 import org.example.rest.review.*;
+import org.example.rest.tablereservation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -363,6 +364,111 @@ class LoadDatabase {
             } else {
                 log.info("Bookings already exist, skipping booking seed");
             }
+        };
+    }
+
+    @Bean
+    CommandLineRunner initTableReservations(
+            TableReservationRepository tableReservationRepository,
+            HotelRepository hotelRepository) {
+        return args -> {
+
+            if (tableReservationRepository.count() > 0) {
+                log.info("Database already initialized (table reservations exist), skipping load");
+                return;
+            }
+
+            // fetch saved hotels by name so we have real managed entities with IDs
+            Hotel grandPalace = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Grand Palace Nablus"))
+                    .findFirst().orElse(null);
+
+            Hotel ramallahCity = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Ramallah City Hotel"))
+                    .findFirst().orElse(null);
+
+            Hotel bethlehemStar = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Bethlehem Star Inn"))
+                    .findFirst().orElse(null);
+
+            if (grandPalace == null || ramallahCity == null || bethlehemStar == null) {
+                log.warn("Hotels not found — skipping table reservations seed");
+                return;
+            }
+
+            List<TableReservation> reservations = new ArrayList<>();
+
+            // TR1 — CONFIRMED, birthday dinner, premium table at Grand Palace Nablus
+            TableReservation tr1 = new TableReservation();
+            tr1.setReservationCode("TR-A1B2C3D4");
+            tr1.setGuestCount(4);
+            tr1.setReservationDateTime(LocalDateTime.now().plusDays(2).withHour(19).withMinute(0).withSecond(0).withNano(0));
+            tr1.setDurationMinutes(120);
+            tr1.setSpecialOccasion(SpecialOccasion.BIRTHDAY);
+            tr1.setTableNumber("T5");
+            tr1.setTableType(TableType.PREMIUM);
+            tr1.setPreOrderItems("Birthday cake, champagne");
+            tr1.setDietaryRestrictions("One guest is vegetarian");
+            tr1.setStatus(TableReservationStatus.CONFIRMED);
+            tr1.setHotel(grandPalace);
+            reservations.add(tr1);
+
+            // TR2 — PENDING, business lunch, standard table at Ramallah City Hotel
+            TableReservation tr2 = new TableReservation();
+            tr2.setReservationCode("TR-E5F6G7H8");
+            tr2.setGuestCount(2);
+            tr2.setReservationDateTime(LocalDateTime.now().plusDays(1).withHour(13).withMinute(0).withSecond(0).withNano(0));
+            tr2.setDurationMinutes(90);
+            tr2.setSpecialOccasion(SpecialOccasion.BUSINESS);
+            tr2.setTableNumber("T2");
+            tr2.setTableType(TableType.STANDARD);
+            tr2.setStatus(TableReservationStatus.PENDING);
+            tr2.setHotel(ramallahCity);
+            reservations.add(tr2);
+
+            // TR3 — CONFIRMED, anniversary dinner, outdoor table at Bethlehem Star Inn
+            TableReservation tr3 = new TableReservation();
+            tr3.setReservationCode("TR-I9J0K1L2");
+            tr3.setGuestCount(2);
+            tr3.setReservationDateTime(LocalDateTime.now().plusDays(5).withHour(20).withMinute(30).withSecond(0).withNano(0));
+            tr3.setDurationMinutes(150);
+            tr3.setSpecialOccasion(SpecialOccasion.ANNIVERSARY);
+            tr3.setTableNumber("T8");
+            tr3.setTableType(TableType.OUTDOOR);
+            tr3.setPreOrderItems("Rose bouquet, wine");
+            tr3.setStatus(TableReservationStatus.CONFIRMED);
+            tr3.setHotel(bethlehemStar);
+            reservations.add(tr3);
+
+            // TR4 — CANCELLED, family lunch at Grand Palace Nablus
+            TableReservation tr4 = new TableReservation();
+            tr4.setReservationCode("TR-M3N4O5P6");
+            tr4.setGuestCount(6);
+            tr4.setReservationDateTime(LocalDateTime.now().plusDays(3).withHour(14).withMinute(0).withSecond(0).withNano(0));
+            tr4.setDurationMinutes(120);
+            tr4.setSpecialOccasion(SpecialOccasion.FAMILY);
+            tr4.setTableNumber("T10");
+            tr4.setTableType(TableType.STANDARD);
+            tr4.setDietaryRestrictions("Two guests are gluten-free");
+            tr4.setStatus(TableReservationStatus.CANCELLED);
+            tr4.setCancelledAt(LocalDateTime.now().minusHours(5));
+            tr4.setHotel(grandPalace);
+            reservations.add(tr4);
+
+            // TR5 — PENDING, no special occasion, standard table at Ramallah City Hotel
+            TableReservation tr5 = new TableReservation();
+            tr5.setReservationCode("TR-Q7R8S9T0");
+            tr5.setGuestCount(3);
+            tr5.setReservationDateTime(LocalDateTime.now().plusDays(4).withHour(12).withMinute(30).withSecond(0).withNano(0));
+            tr5.setDurationMinutes(60);
+            tr5.setTableNumber("T3");
+            tr5.setTableType(TableType.STANDARD);
+            tr5.setStatus(TableReservationStatus.PENDING);
+            tr5.setHotel(ramallahCity);
+            reservations.add(tr5);
+
+            tableReservationRepository.saveAll(reservations);
+            log.info("Loaded {} table reservations", reservations.size());
         };
     }
 }
