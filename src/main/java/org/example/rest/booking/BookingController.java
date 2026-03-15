@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,16 +20,19 @@ public class BookingController {
 
     private final BookingService service;
 
+    @PreAuthorize("hasAuthority('CREATE_BOOKING')")
     @PostMapping
     public ResponseEntity<BookingResponseDto> create(@Valid @RequestBody BookingRequestDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
     }
 
+    @PreAuthorize("hasAuthority('VIEW_BOOKING')")
     @GetMapping("/{id}")
     public ResponseEntity<BookingResponseDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
     }
 
+    @PreAuthorize("hasAuthority('VIEW_BOOKING')")
     @GetMapping
     public ResponseEntity<PagedResponse<BookingResponseDto>> list(
             @RequestParam(required = false) Long userId,
@@ -46,6 +50,7 @@ public class BookingController {
         return ResponseEntity.ok(service.list(userId, status, hotelId, minPrice, maxPrice, policyName, pageable));
     }
 
+    @PreAuthorize("hasAuthority('UPDATE_BOOKING')")
     @PutMapping("/{id}")
     public ResponseEntity<BookingResponseDto> update(
             @PathVariable Long id,
@@ -53,17 +58,20 @@ public class BookingController {
         return ResponseEntity.ok(service.update(id, dto));
     }
 
+    @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     @PatchMapping("/{id}/confirm")
     public ResponseEntity<BookingResponseDto> confirm(@PathVariable Long id) {
         return ResponseEntity.ok(service.confirm(id));
     }
 
+    @PreAuthorize("hasAuthority('CANCEL_BOOKING')")
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<BookingResponseDto> cancel(@PathVariable Long id) {
         return ResponseEntity.ok(service.cancel(id));
     }
 
     // admin/manager endpoint — sets the cancellation policy terms on a booking
+    @PreAuthorize("hasAuthority('MANAGE_BOOKING_POLICY')")
     @PatchMapping("/{id}/policy")
     public ResponseEntity<BookingResponseDto> setPolicy(
             @PathVariable Long id,
@@ -71,6 +79,7 @@ public class BookingController {
         return ResponseEntity.ok(service.setPolicy(id, dto));
     }
 
+    @PreAuthorize("hasAuthority('DELETE_BOOKING')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);

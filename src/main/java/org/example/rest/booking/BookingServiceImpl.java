@@ -2,6 +2,10 @@ package org.example.rest.booking;
 
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.notification.EmailService;
+import org.example.rest.security.user.UserRepository;
+import org.example.rest.security.user.UserRole;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -22,12 +26,41 @@ public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository repository;
     private final BookingMapper mapper;
+    private final UserRepository userRepository;
+    private final HotelRepository hotelRepository;
+    private final EmailService emailService;
 
     @Override
     public BookingResponseDto create(BookingRequestDto dto) {
         Booking booking = mapper.toEntity(dto);
         Booking saved = repository.save(booking);
         log.info("Created booking id={} for hotelId={}", saved.getId(), saved.getHotelId());
+
+        String hotelName = hotelRepository.findById(saved.getHotelId())
+                .map(h -> h.getName())
+                .orElse("Hotel #" + saved.getHotelId());
+
+        // Email to the guest: booking received, pending confirmation
+        userRepository.findById(saved.getUserId()).ifPresent(user -> {
+            try {
+                emailService.sendBookingPendingToUser(user.getEmail(), user.getFirstName(), saved, hotelName);
+            } catch (Exception e) {
+                log.warn("Pending booking email to user could not be sent — {}", e.getMessage());
+            }
+        });
+
+        // Email to all hotel managers: new booking needs confirmation
+        userRepository.findAllByRole(UserRole.HOTEL_MANAGER).forEach(manager -> {
+            try {
+                String guestName = userRepository.findById(saved.getUserId())
+                        .map(u -> u.getFirstName() + " " + u.getLastName())
+                        .orElse("Guest #" + saved.getUserId());
+                emailService.sendBookingPendingToManager(manager.getEmail(), manager.getFirstName(), saved, hotelName, guestName);
+            } catch (Exception e) {
+                log.warn("Pending booking email to manager could not be sent — {}", e.getMessage());
+            }
+        });
+
         return mapper.toResponseDto(saved);
     }
 
@@ -72,11 +105,30 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponseDto confirm(Long id) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
-        if (booking.getStatus() != BookingStatus.PENDING)
-            throw new BookingForbiddenActionException("Only pending bookings can be confirmed");
+
+        if (booking.getStatus() == BookingStatus.CONFIRMED)
+            throw new BookingForbiddenActionException("This booking has already been confirmed");
+        if (booking.getStatus() == BookingStatus.CANCELLED)
+            throw new BookingForbiddenActionException("Cannot confirm a cancelled booking");
+        if (booking.getStatus() == BookingStatus.COMPLETED)
+            throw new BookingForbiddenActionException("Cannot confirm a completed booking");
+
         booking.setStatus(BookingStatus.CONFIRMED);
+        Booking saved = repository.save(booking);
         log.info("Confirmed booking id={}", id);
-        return mapper.toResponseDto(repository.save(booking));
+
+        userRepository.findById(saved.getUserId()).ifPresent(user -> {
+            try {
+                String hotelName = hotelRepository.findById(saved.getHotelId())
+                        .map(h -> h.getName())
+                        .orElse("Hotel #" + saved.getHotelId());
+                emailService.sendBookingConfirmation(user.getEmail(), user.getFirstName(), saved, hotelName);
+            } catch (Exception e) {
+                log.warn("Booking confirmation email could not be sent — {}", e.getMessage());
+            }
+        });
+
+        return mapper.toResponseDto(saved);
     }
 
     @Override
@@ -95,8 +147,7 @@ public class BookingServiceImpl implements BookingService {
         booking.setCancellationDaysBeforeCheckin(dto.getCancellationDaysBeforeCheckin());
         booking.setCancellationRefundPercentage(dto.getCancellationRefundPercentage());
 
-        log.info("Set cancellation policy '{}' on booking id={}",
-                dto.getCancellationPolicyName(), id);
+        log.info("Set cancellation policy '{}' on booking id={}", dto.getCancellationPolicyName(), id);
         return mapper.toResponseDto(repository.save(booking));
     }
 
@@ -105,10 +156,10 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
 
-        if (booking.getStatus() == BookingStatus.COMPLETED)
-            throw new BookingForbiddenActionException("Completed bookings cannot be cancelled");
         if (booking.getStatus() == BookingStatus.CANCELLED)
-            throw new BookingForbiddenActionException("Booking is already cancelled");
+            throw new BookingForbiddenActionException("This booking has already been cancelled");
+        if (booking.getStatus() == BookingStatus.COMPLETED)
+            throw new BookingForbiddenActionException("Cannot cancel a completed booking");
 
         // ── Smart refund calculation ──────────────────────────────────────────
         if (booking.getCancellationPolicyName() != null
@@ -136,7 +187,20 @@ public class BookingServiceImpl implements BookingService {
         }
 
         booking.setStatus(BookingStatus.CANCELLED);
-        return mapper.toResponseDto(repository.save(booking));
+        Booking saved = repository.save(booking);
+
+        userRepository.findById(saved.getUserId()).ifPresent(user -> {
+            try {
+                String hotelName = hotelRepository.findById(saved.getHotelId())
+                        .map(h -> h.getName())
+                        .orElse("Hotel #" + saved.getHotelId());
+                emailService.sendBookingCancellation(user.getEmail(), user.getFirstName(), saved, hotelName);
+            } catch (Exception e) {
+                log.warn("Booking cancellation email could not be sent — {}", e.getMessage());
+            }
+        });
+
+        return mapper.toResponseDto(saved);
     }
 
     @Override
