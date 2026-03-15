@@ -5,6 +5,7 @@ import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
 import org.example.rest.booking.CancellationPolicyName;
 import org.example.rest.event.*;
+import org.example.rest.eventreservation.*;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.hotel.HotelStatus;
@@ -469,6 +470,109 @@ class LoadDatabase {
 
             tableReservationRepository.saveAll(reservations);
             log.info("Loaded {} table reservations", reservations.size());
+        };
+    }
+
+    @Bean
+    CommandLineRunner initEventReservations(
+            EventReservationRepository eventReservationRepository,
+            EventRepository eventRepository) {
+        return args -> {
+
+            if (eventReservationRepository.count() > 0) {
+                log.info("Database already initialized (event reservations exist), skipping load");
+                return;
+            }
+
+            // fetch saved events by title so we have real managed entities with IDs
+            Event culturalNight = eventRepository.findAll().stream()
+                    .filter(e -> e.getTitle().equals("Cultural Night"))
+                    .findFirst().orElse(null);
+
+            Event kidsWorkshop = eventRepository.findAll().stream()
+                    .filter(e -> e.getTitle().equals("Kids Workshop"))
+                    .findFirst().orElse(null);
+
+            if (culturalNight == null || kidsWorkshop == null) {
+                log.warn("Events not found — skipping event reservations seed");
+                return;
+            }
+
+            List<EventReservation> reservations = new ArrayList<>();
+
+            // ER1 — CONFIRMED, Cultural Night, 2 adults
+            EventReservation er1 = new EventReservation();
+            er1.setReservationCode("ER-A1B2C3D4");
+            er1.setEvent(culturalNight);
+            er1.setParticipantsCount(2);
+            er1.setTotalAmount(new BigDecimal("30.00"));
+            er1.setCurrency("USD");
+            er1.setDiscountPercentage(BigDecimal.ZERO);
+            er1.setAgeRestriction(AgeRestriction.ALL_AGES);
+            er1.setMeetingPoint("Hotel Lobby, Bethlehem");
+            er1.setSpecialRequests("Window seats preferred");
+            er1.setStatus(EventReservationStatus.CONFIRMED);
+            reservations.add(er1);
+
+            // ER2 — PENDING, Cultural Night, 4 adults, discount applied
+            EventReservation er2 = new EventReservation();
+            er2.setReservationCode("ER-E5F6G7H8");
+            er2.setEvent(culturalNight);
+            er2.setParticipantsCount(4);
+            er2.setTotalAmount(new BigDecimal("60.00"));
+            er2.setCurrency("USD");
+            er2.setDiscountPercentage(new BigDecimal("10.00"));
+            er2.setAgeRestriction(AgeRestriction.ALL_AGES);
+            er2.setMeetingPoint("Hotel Lobby, Bethlehem");
+            er2.setStatus(EventReservationStatus.PENDING);
+            reservations.add(er2);
+
+            // ER3 — CONFIRMED, Kids Workshop, 3 kids
+            EventReservation er3 = new EventReservation();
+            er3.setReservationCode("ER-I9J0K1L2");
+            er3.setEvent(kidsWorkshop);
+            er3.setParticipantsCount(3);
+            er3.setTotalAmount(new BigDecimal("0.00"));
+            er3.setCurrency("USD");
+            er3.setDiscountPercentage(BigDecimal.ZERO);
+            er3.setAgeRestriction(AgeRestriction.KIDS_ONLY);
+            er3.setMeetingPoint("Main Street, Ramallah");
+            er3.setSpecialRequests("Two of the kids are siblings");
+            er3.setStatus(EventReservationStatus.CONFIRMED);
+            reservations.add(er3);
+
+            // ER4 — CANCELLED, Cultural Night, 1 adult
+            EventReservation er4 = new EventReservation();
+            er4.setReservationCode("ER-M3N4O5P6");
+            er4.setEvent(culturalNight);
+            er4.setParticipantsCount(1);
+            er4.setTotalAmount(new BigDecimal("15.00"));
+            er4.setCurrency("USD");
+            er4.setDiscountPercentage(BigDecimal.ZERO);
+            er4.setAgeRestriction(AgeRestriction.ALL_AGES);
+            er4.setCancellationReason("Change of plans");
+            er4.setCancelledAt(LocalDateTime.now().minusHours(3));
+            er4.setStatus(EventReservationStatus.CANCELLED);
+            reservations.add(er4);
+
+            // ER5 — ATTENDED, Kids Workshop, 2 kids, with difficulty level
+            EventReservation er5 = new EventReservation();
+            er5.setReservationCode("ER-Q7R8S9T0");
+            er5.setEvent(kidsWorkshop);
+            er5.setParticipantsCount(2);
+            er5.setTotalAmount(new BigDecimal("0.00"));
+            er5.setCurrency("USD");
+            er5.setDiscountPercentage(BigDecimal.ZERO);
+            er5.setDifficultyLevel(DifficultyLevel.EASY);
+            er5.setAgeRestriction(AgeRestriction.KIDS_ONLY);
+            er5.setMinAge(5);
+            er5.setMeetingPoint("Main Street, Ramallah");
+            er5.setCheckedInAt(LocalDateTime.now().minusHours(1));
+            er5.setStatus(EventReservationStatus.ATTENDED);
+            reservations.add(er5);
+
+            eventReservationRepository.saveAll(reservations);
+            log.info("Loaded {} event reservations", reservations.size());
         };
     }
 }
