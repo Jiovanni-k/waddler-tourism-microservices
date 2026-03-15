@@ -8,8 +8,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
-import org.example.rest.cancellationpolicy.CancellationNotAllowedException;
-import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
+import org.example.rest.booking.CancellationNotAllowedException;
+import org.example.rest.booking.CancellationPolicyNotFoundException;
 import org.example.rest.event.EventForbiddenActionException;
 import org.example.rest.event.EventNotFoundException;
 import org.example.rest.event.EventReservationNotFoundException;

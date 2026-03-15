@@ -1,4 +1,4 @@
-package org.example.rest.cancellationpolicy;
+package org.example.rest.booking;
 
 public class CancellationPolicyNotFoundException extends RuntimeException {
     public CancellationPolicyNotFoundException(Long id) {

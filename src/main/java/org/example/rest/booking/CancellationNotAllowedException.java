@@ -1,4 +1,4 @@
-package org.example.rest.cancellationpolicy;
+package org.example.rest.booking;
 
 public class CancellationNotAllowedException extends RuntimeException {
     public CancellationNotAllowedException(String message) {
