@@ -1,130 +1,107 @@
 package org.example.rest.hotel;
 
 import jakarta.validation.constraints.*;
+import lombok.*;
+
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 public class HotelRequestDto {
 
-    @NotBlank(message = "Name is required")
-    private String name;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class CreateRequest {
 
-    private String description;
+        @NotBlank
+        @Size(max = 150)
+        private String name;
 
-    private Integer stars;
+        private String description;
 
-    @NotBlank(message = "City is required")
-    private String city;
+        private String historicalBackground;
 
-    private String address;
+        @NotBlank
+        @Size(max = 255)
+        private String address;
 
-    private Double latitude;
-    private Double longitude;
+        @NotBlank
+        @Size(max = 100)
+        private String city;
 
-    private List<String> photos;
+        @Size(max = 100)
+        private String region;
 
-    private String licenseDocument;
+        @DecimalMin("-90") @DecimalMax("90")
+        private BigDecimal latitude;
 
-    private HotelStatus status;
+        @DecimalMin("-180") @DecimalMax("180")
+        private BigDecimal longitude;
 
-    private Integer capacityTotal;
-    private Integer capacityAvailable;
+        @NotNull
+        @Min(1) @Max(5)
+        private Integer starRating;
 
-    public HotelRequestDto() {
+        @Size(max = 20)
+        private String phoneNumber;
+
+        @Email
+        @Size(max = 150)
+        private String email;
+
+        @Size(max = 255)
+        private String websiteUrl;
+
+        private String coverImageUrl;
+
+        private List<String> galleryImageUrls;
+
+        private Set<Long> amenityIds;
     }
 
-    public String getName() {
-        return name;
-    }
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class UpdateRequest {
 
-    public void setName(String name) {
-        this.name = name;
-    }
+        @Size(max = 150)
+        private String name;
 
-    public String getDescription() {
-        return description;
-    }
+        private String description;
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
+        private String historicalBackground;
 
-    public Integer getStars() {
-        return stars;
-    }
+        @Size(max = 255)
+        private String address;
 
-    public void setStars(Integer stars) {
-        this.stars = stars;
-    }
+        @Size(max = 100)
+        private String city;
 
-    public String getCity() {
-        return city;
-    }
+        @Size(max = 100)
+        private String region;
 
-    public void setCity(String city) {
-        this.city = city;
-    }
+        @Min(1) @Max(5)
+        private Integer starRating;
 
-    public String getAddress() {
-        return address;
-    }
+        @Size(max = 20)
+        private String phoneNumber;
 
-    public void setAddress(String address) {
-        this.address = address;
-    }
+        @Email
+        @Size(max = 150)
+        private String email;
 
-    public Double getLatitude() {
-        return latitude;
-    }
+        @Size(max = 255)
+        private String websiteUrl;
 
-    public void setLatitude(Double latitude) {
-        this.latitude = latitude;
-    }
+        private String coverImageUrl;
 
-    public Double getLongitude() {
-        return longitude;
-    }
+        private List<String> galleryImageUrls;
 
-    public void setLongitude(Double longitude) {
-        this.longitude = longitude;
-    }
+        private HotelStatus status;
 
-    public List<String> getPhotos() {
-        return photos;
-    }
-
-    public void setPhotos(List<String> photos) {
-        this.photos = photos;
-    }
-
-    public String getLicenseDocument() {
-        return licenseDocument;
-    }
-
-    public void setLicenseDocument(String licenseDocument) {
-        this.licenseDocument = licenseDocument;
-    }
-
-    public HotelStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(HotelStatus status) {
-        this.status = status;
-    }
-
-    public Integer getCapacityTotal() {
-        return capacityTotal;
-    }
-
-    public void setCapacityTotal(Integer capacityTotal) {
-        this.capacityTotal = capacityTotal;
-    }
-
-    public Integer getCapacityAvailable() {
-        return capacityAvailable;
-    }
-
-    public void setCapacityAvailable(Integer capacityAvailable) {
-        this.capacityAvailable = capacityAvailable;
+        private Set<Long> amenityIds;
     }
 }
