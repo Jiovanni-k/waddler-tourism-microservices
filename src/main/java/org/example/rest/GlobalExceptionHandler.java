@@ -15,12 +15,15 @@ import org.example.rest.booking.CancellationPolicyNotFoundException;
 import org.example.rest.event.EventForbiddenActionException;
 import org.example.rest.event.EventNotFoundException;
 import org.example.rest.event.EventReservationNotFoundException;
+import org.example.rest.hotel.HotelNotFoundException;
 import org.example.rest.inventory.InventoryNotFoundException;
 import org.example.rest.review.AlreadyReviewedException;
 import org.example.rest.review.ReviewNotAllowedException;
 import org.example.rest.review.ReviewNotFoundException;
 import org.example.rest.security.AuthException;
 
+import org.example.rest.tablereservation.TableReservationForbiddenActionException;
+import org.example.rest.tablereservation.TableReservationNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -137,5 +140,19 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
         return ResponseEntity.status(status).body(body);
+    }
+    @ExceptionHandler(TableReservationNotFoundException.class)
+    public ResponseEntity<ApiError> handleTableReservationNotFound(TableReservationNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ErrorMessages.NOT_FOUND, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(TableReservationForbiddenActionException.class)
+    public ResponseEntity<ApiError> handleTableReservationForbidden(TableReservationForbiddenActionException ex, HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(HotelNotFoundException.class)
+    public ResponseEntity<ApiError> handleHotelNotFound(HotelNotFoundException ex, HttpServletRequest request) {
+        return build(HttpStatus.NOT_FOUND, ErrorMessages.NOT_FOUND, ex.getMessage(), request);
     }
 }
