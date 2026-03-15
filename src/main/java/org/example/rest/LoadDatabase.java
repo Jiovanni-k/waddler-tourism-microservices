@@ -5,6 +5,9 @@ import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
 import org.example.rest.booking.CancellationPolicyName;
 import org.example.rest.event.*;
+import org.example.rest.hotel.Hotel;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.hotel.HotelStatus;
 import org.example.rest.review.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,12 +18,180 @@ import org.springframework.context.annotation.Configuration;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
 class LoadDatabase {
 
     private static final Logger log = LoggerFactory.getLogger(LoadDatabase.class);
+
+    @Bean
+    CommandLineRunner initHotels(HotelRepository hotelRepository) {
+        return args -> {
+
+            if (hotelRepository.count() > 0) {
+                log.info("Database already initialized (hotels exist), skipping hotels load");
+                return;
+            }
+
+            List<Hotel> hotels = new ArrayList<>();
+
+            hotels.add(Hotel.builder()
+                    .name("Grand Palace Nablus")
+                    .description("A luxury hotel in the heart of Nablus with stunning mountain views.")
+                    .historicalBackground("Built on the site of an ancient caravanserai dating back to the Ottoman era.")
+                    .address("1 Al-Najah Street, Nablus")
+                    .city("Nablus")
+                    .region("West Bank")
+                    .starRating(5)
+                    .phoneNumber("+970-9-2341234")
+                    .email("info@grandpalacenablus.ps")
+                    .websiteUrl("https://grandpalacenablus.ps")
+                    .coverImageUrl("https://example.com/hotels/nablus1.jpg")
+                    .managerId(1L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Ramallah City Hotel")
+                    .description("A modern hotel in central Ramallah, perfect for business and leisure travelers.")
+                    .historicalBackground("Located in the modern downtown district, close to cultural landmarks.")
+                    .address("15 Al-Manara Square, Ramallah")
+                    .city("Ramallah")
+                    .region("West Bank")
+                    .starRating(4)
+                    .phoneNumber("+970-2-2981234")
+                    .email("stay@ramallahcityhotel.ps")
+                    .coverImageUrl("https://example.com/hotels/ramallah1.jpg")
+                    .managerId(2L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Bethlehem Star Inn")
+                    .description("A charming boutique hotel steps away from the Church of the Nativity.")
+                    .historicalBackground("The building dates back to the early 1900s, originally a merchant's house.")
+                    .address("Manger Square, Bethlehem")
+                    .city("Bethlehem")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-2-2741234")
+                    .email("info@bethlehemstarinn.ps")
+                    .coverImageUrl("https://example.com/hotels/bethlehem1.jpg")
+                    .managerId(3L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Jerusalem Heritage Hotel")
+                    .description("Experience the magic of Jerusalem with a stay in our heritage property.")
+                    .historicalBackground("A restored 19th-century Ottoman-era building in the heart of the Old City.")
+                    .address("12 Christian Quarter Road, Jerusalem")
+                    .city("Jerusalem")
+                    .region("West Bank")
+                    .starRating(4)
+                    .phoneNumber("+970-2-6271234")
+                    .email("heritage@jerusalemhotel.ps")
+                    .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
+                    .managerId(1L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Hebron Hills Resort")
+                    .description("Escape to the tranquil hills of Hebron — ideal for nature lovers.")
+                    .historicalBackground("Surrounded by centuries-old olive groves with breathtaking valley views.")
+                    .address("Old City Road, Hebron")
+                    .city("Hebron")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-2-2221234")
+                    .email("info@hebronhillsresort.ps")
+                    .coverImageUrl("https://example.com/hotels/hebron1.jpg")
+                    .managerId(4L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Jericho Oasis Hotel")
+                    .description("A serene retreat in the world's oldest city, featuring lush gardens and a large pool.")
+                    .historicalBackground("Jericho has been continuously inhabited for over 10,000 years.")
+                    .address("Ein Al-Sultan Road, Jericho")
+                    .city("Jericho")
+                    .region("West Bank")
+                    .starRating(4)
+                    .phoneNumber("+970-2-2321234")
+                    .email("oasis@jerichohotel.ps")
+                    .coverImageUrl("https://example.com/hotels/jericho1.jpg")
+                    .managerId(2L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Jenin Cultural Lodge")
+                    .description("A cozy lodge celebrating Jenin's rich cultural and artistic heritage.")
+                    .historicalBackground("Jenin is known for its famous Freedom Theatre and vibrant arts scene.")
+                    .address("22 Freedom Theatre Street, Jenin")
+                    .city("Jenin")
+                    .region("West Bank")
+                    .starRating(2)
+                    .phoneNumber("+970-4-2501234")
+                    .email("lodge@jenincultural.ps")
+                    .coverImageUrl("https://example.com/hotels/jenin1.jpg")
+                    .managerId(5L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Tulkarm Garden Hotel")
+                    .description("A comfortable mid-range hotel surrounded by citrus groves.")
+                    .historicalBackground("Tulkarm is historically known as the Bride of the West Bank for its greenery.")
+                    .address("5 Garden Street, Tulkarm")
+                    .city("Tulkarm")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-9-2671234")
+                    .email("info@tulkarmgarden.ps")
+                    .coverImageUrl("https://example.com/hotels/tulkarm1.jpg")
+                    .managerId(3L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Qalqilya Frontier Hotel")
+                    .description("A welcoming hotel serving the agricultural heartland of Palestine.")
+                    .historicalBackground("A gateway city with deep agricultural roots and a famous zoo.")
+                    .address("1 Main Road, Qalqilya")
+                    .city("Qalqilya")
+                    .region("West Bank")
+                    .starRating(2)
+                    .phoneNumber("+970-9-2941234")
+                    .email("frontier@qalqilyahotel.ps")
+                    .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
+                    .managerId(4L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Salfit Eco Retreat")
+                    .description("A sustainable eco-retreat nestled in the olive-tree-covered hills of Salfit.")
+                    .historicalBackground("Salfit sits amid one of Palestine's oldest olive groves, some trees over 4000 years old.")
+                    .address("Olive Grove Road, Salfit")
+                    .city("Salfit")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-9-2511234")
+                    .email("stay@salfitecoreteat.ps")
+                    .coverImageUrl("https://example.com/hotels/salfit1.jpg")
+                    .managerId(5L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotelRepository.saveAll(hotels);
+            log.info("Loaded {} hotels", hotels.size());
+        };
+    }
 
     @Bean
     CommandLineRunner initDatabase(

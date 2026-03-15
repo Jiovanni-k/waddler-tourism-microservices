@@ -1,43 +1,61 @@
 package org.example.rest.hotel;
 
 import lombok.*;
-import org.example.rest.tablereservation.TableReservation;
+import org.example.rest.amenity.AmenityDto;
+import org.example.rest.roomType.RoomTypeDto;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@ToString
-@EqualsAndHashCode
 public class HotelResponseDto {
 
-    private Long id;
-    private String name;
-    private String description;
-    private Integer stars;
 
-    private String city;
-    private String address;
-    private Double latitude;
-    private Double longitude;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DetailResponse {
 
-    private List<String> photos;
-    private String licenseDocument;
+        private Long id;
+        private String name;
+        private String description;
+        private String historicalBackground;
+        private String address;
+        private String city;
+        private String region;
+        private BigDecimal latitude;
+        private BigDecimal longitude;
+        private Integer starRating;
+        private BigDecimal averageGuestRating;
+        private String phoneNumber;
+        private String email;
+        private String websiteUrl;
+        private String coverImageUrl;
+        private List<String> galleryImageUrls;
+        private HotelStatus status;
+        private Long managerId;
+        private List<AmenityDto.Response> amenities;   // ← owned by amenity package
+        private List<RoomTypeDto.SummaryResponse> roomTypes; // ← owned by hotel package
+        private LocalDateTime createdAt;
+        private LocalDateTime updatedAt;
+    }
 
-    private HotelStatus status;
+    @Data
+    @Builder
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class SummaryResponse {
 
-    private Integer capacityTotal;
-    private Integer capacityAvailable;
-
-    private Double avgRating;
-    private Integer reviewsCount;
-
-    private Long createdBy;
-    private Instant createdAt;
-    private Instant updatedAt;
-
-    private List<TableReservation> tableReservations;
+        private Long id;
+        private String name;
+        private String city;
+        private String region;
+        private Integer starRating;
+        private BigDecimal averageGuestRating;
+        private String coverImageUrl;
+        private HotelStatus status;
+        private BigDecimal lowestRoomPrice;
+    }
 }
