@@ -1,4 +1,4 @@
-package org.example.rest.user;
+package org.example.rest.security.user;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -31,15 +31,9 @@ public class AppUser {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    @NotBlank(message = "Username is required")
-    @Size(min = 3, max = 50, message = "Username must be between 3 and 50 characters")
-    @Column(nullable = false, unique = true, length = 50)
-    private String username;
-
     @NotBlank(message = "Password is required")
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
-
 
     @NotBlank(message = "First name is required")
     @Size(max = 100)
@@ -92,7 +86,6 @@ public class AppUser {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private UserStatus status = UserStatus.ACTIVE;
-
 
     @CreatedDate
     @Column(nullable = false, updatable = false)
