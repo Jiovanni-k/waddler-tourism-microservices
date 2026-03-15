@@ -1,107 +1,130 @@
 package org.example.rest.hotel;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import lombok.*;
-import org.example.rest.tablereservation.TableReservation;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import org.example.rest.amenity.Amenity;
+import org.example.rest.roomType.RoomType;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
-@EntityListeners(AuditingEntityListener.class)
 @Table(name = "hotels")
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@Builder
 public class Hotel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @EqualsAndHashCode.Include
     private Long id;
 
-    @NotBlank(message = "Hotel name is required")
     @Column(nullable = false, length = 150)
     private String name;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Min(value = 1, message = "Stars must be at least 1")
-    @Max(value = 5, message = "Stars cannot exceed 5")
-    @Column(nullable = false)
-    private int stars;
+    @Column(columnDefinition = "TEXT")
+    private String historicalBackground;
 
-    // Location
-    @NotBlank(message = "City is required")
-    @Column(nullable = false, length = 100)
-    private String city;
-
-    @NotBlank(message = "Address is required")
     @Column(nullable = false, length = 255)
     private String address;
 
-    @DecimalMin(value = "-90.0", message = "Latitude must be valid")
-    @DecimalMax(value = "90.0", message = "Latitude must be valid")
-    private Double latitude;
+    @Column(nullable = false, length = 100)
+    private String city;
 
-    @DecimalMin(value = "-180.0", message = "Longitude must be valid")
-    @DecimalMax(value = "180.0", message = "Longitude must be valid")
-    private Double longitude;
+    @Column(length = 100)
+    private String region;
 
-    // Media
+
+    @Column(nullable = false)
+    private Integer starRating;
+
+    // Cached average — updated by Review module via refreshAverageRating()
+    @Column(precision = 3, scale = 2)
+    @Builder.Default
+    private BigDecimal averageGuestRating = BigDecimal.ZERO;
+
+    @Column(length = 20)
+    private String phoneNumber;
+
+    @Column(length = 150)
+    private String email;
+
+    @Column(length = 255)
+    private String websiteUrl;
+
+    @Column(length = 500)
+    private String coverImageUrl;
+
     @ElementCollection
-    @CollectionTable(name = "hotel_photos", joinColumns = @JoinColumn(name = "hotel_id"))
-    @Column(name = "photo")
-    private List<String> photos = new ArrayList<>();
+    @CollectionTable(
+            name = "hotel_gallery",
+            joinColumns = @JoinColumn(name = "hotel_id")
+    )
+    @Column(name = "image_url", length = 500)
+    @Builder.Default
+    private List<String> galleryImageUrls = new ArrayList<>();
 
-    @Column(name = "license_document", length = 255)
-    private String licenseDocument;
-
-    // Status
-    @NotNull(message = "Status is required")
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private HotelStatus status;
+    @Column(nullable = false)
+    @Builder.Default
+    private HotelStatus status = HotelStatus.ACTIVE;
 
-    // Capacity
-    @Min(value = 0, message = "Total capacity cannot be negative")
-    private Integer capacityTotal;
+    // References the User entity (managed externally)
+    @Column(name = "manager_id", nullable = false)
+    private Long managerId;
 
-    @Min(value = 0, message = "Available capacity cannot be negative")
-    private Integer capacityAvailable;
+    // Property-level amenities — Hotel owns the join table
+    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "hotel_amenities",
+            joinColumns = @JoinColumn(name = "hotel_id"),
+            inverseJoinColumns = @JoinColumn(name = "amenity_id")
+    )
+    @Builder.Default
+    private Set<Amenity> amenities = new HashSet<>();
 
-    // Ratings
-    @DecimalMin(value = "0.0")
-    @DecimalMax(value = "5.0")
-    private Double avgRating;
+    // All room types offered by this hotel
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<RoomType> roomTypes = new ArrayList<>();
 
-    @Min(0)
-    private Integer reviewsCount;
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
 
-    // Ownership
-    @Column(name = "created_by")
-    private Long createdBy;
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
 
-    // Auditing
-    @CreatedDate
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+    // ── helpers ───────────────────────────────────────────────────────────────
 
-    @LastModifiedDate
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
+    public void addRoomType(RoomType roomType) {
+        roomTypes.add(roomType);
+        roomType.setHotel(this);
+    }
 
-    @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private List<TableReservation> tableReservations = new ArrayList<>();
+    public void removeRoomType(RoomType roomType) {
+        roomTypes.remove(roomType);
+        roomType.setHotel(null);
+    }
+
+    public void addAmenity(Amenity amenity) {
+        amenities.add(amenity);
+        amenity.getHotels().add(this);
+    }
+
+    public void removeAmenity(Amenity amenity) {
+        amenities.remove(amenity);
+        amenity.getHotels().remove(this);
+    }
 }

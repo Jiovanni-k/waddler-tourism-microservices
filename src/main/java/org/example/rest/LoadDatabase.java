@@ -1,14 +1,25 @@
 package org.example.rest;
 
+import org.example.rest.booking.Booking;
+import org.example.rest.booking.BookingRepository;
+import org.example.rest.booking.BookingStatus;
+import org.example.rest.booking.CancellationPolicyName;
 import org.example.rest.event.*;
+import org.example.rest.hotel.Hotel;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.hotel.HotelStatus;
 import org.example.rest.review.*;
+import org.example.rest.tablereservation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Configuration
@@ -17,7 +28,177 @@ class LoadDatabase {
     private static final Logger log = LoggerFactory.getLogger(LoadDatabase.class);
 
     @Bean
-    CommandLineRunner initDatabase(EventRepository eventRepository, ReviewRepository reviewRepository) {
+    CommandLineRunner initHotels(HotelRepository hotelRepository) {
+        return args -> {
+
+            if (hotelRepository.count() > 0) {
+                log.info("Database already initialized (hotels exist), skipping hotels load");
+                return;
+            }
+
+            List<Hotel> hotels = new ArrayList<>();
+
+            hotels.add(Hotel.builder()
+                    .name("Grand Palace Nablus")
+                    .description("A luxury hotel in the heart of Nablus with stunning mountain views.")
+                    .historicalBackground("Built on the site of an ancient caravanserai dating back to the Ottoman era.")
+                    .address("1 Al-Najah Street, Nablus")
+                    .city("Nablus")
+                    .region("West Bank")
+                    .starRating(5)
+                    .phoneNumber("+970-9-2341234")
+                    .email("info@grandpalacenablus.ps")
+                    .websiteUrl("https://grandpalacenablus.ps")
+                    .coverImageUrl("https://example.com/hotels/nablus1.jpg")
+                    .managerId(1L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Ramallah City Hotel")
+                    .description("A modern hotel in central Ramallah, perfect for business and leisure travelers.")
+                    .historicalBackground("Located in the modern downtown district, close to cultural landmarks.")
+                    .address("15 Al-Manara Square, Ramallah")
+                    .city("Ramallah")
+                    .region("West Bank")
+                    .starRating(4)
+                    .phoneNumber("+970-2-2981234")
+                    .email("stay@ramallahcityhotel.ps")
+                    .coverImageUrl("https://example.com/hotels/ramallah1.jpg")
+                    .managerId(2L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Bethlehem Star Inn")
+                    .description("A charming boutique hotel steps away from the Church of the Nativity.")
+                    .historicalBackground("The building dates back to the early 1900s, originally a merchant's house.")
+                    .address("Manger Square, Bethlehem")
+                    .city("Bethlehem")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-2-2741234")
+                    .email("info@bethlehemstarinn.ps")
+                    .coverImageUrl("https://example.com/hotels/bethlehem1.jpg")
+                    .managerId(3L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Jerusalem Heritage Hotel")
+                    .description("Experience the magic of Jerusalem with a stay in our heritage property.")
+                    .historicalBackground("A restored 19th-century Ottoman-era building in the heart of the Old City.")
+                    .address("12 Christian Quarter Road, Jerusalem")
+                    .city("Jerusalem")
+                    .region("West Bank")
+                    .starRating(4)
+                    .phoneNumber("+970-2-6271234")
+                    .email("heritage@jerusalemhotel.ps")
+                    .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
+                    .managerId(1L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Hebron Hills Resort")
+                    .description("Escape to the tranquil hills of Hebron — ideal for nature lovers.")
+                    .historicalBackground("Surrounded by centuries-old olive groves with breathtaking valley views.")
+                    .address("Old City Road, Hebron")
+                    .city("Hebron")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-2-2221234")
+                    .email("info@hebronhillsresort.ps")
+                    .coverImageUrl("https://example.com/hotels/hebron1.jpg")
+                    .managerId(4L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Jericho Oasis Hotel")
+                    .description("A serene retreat in the world's oldest city, featuring lush gardens and a large pool.")
+                    .historicalBackground("Jericho has been continuously inhabited for over 10,000 years.")
+                    .address("Ein Al-Sultan Road, Jericho")
+                    .city("Jericho")
+                    .region("West Bank")
+                    .starRating(4)
+                    .phoneNumber("+970-2-2321234")
+                    .email("oasis@jerichohotel.ps")
+                    .coverImageUrl("https://example.com/hotels/jericho1.jpg")
+                    .managerId(2L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Jenin Cultural Lodge")
+                    .description("A cozy lodge celebrating Jenin's rich cultural and artistic heritage.")
+                    .historicalBackground("Jenin is known for its famous Freedom Theatre and vibrant arts scene.")
+                    .address("22 Freedom Theatre Street, Jenin")
+                    .city("Jenin")
+                    .region("West Bank")
+                    .starRating(2)
+                    .phoneNumber("+970-4-2501234")
+                    .email("lodge@jenincultural.ps")
+                    .coverImageUrl("https://example.com/hotels/jenin1.jpg")
+                    .managerId(5L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Tulkarm Garden Hotel")
+                    .description("A comfortable mid-range hotel surrounded by citrus groves.")
+                    .historicalBackground("Tulkarm is historically known as the Bride of the West Bank for its greenery.")
+                    .address("5 Garden Street, Tulkarm")
+                    .city("Tulkarm")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-9-2671234")
+                    .email("info@tulkarmgarden.ps")
+                    .coverImageUrl("https://example.com/hotels/tulkarm1.jpg")
+                    .managerId(3L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Qalqilya Frontier Hotel")
+                    .description("A welcoming hotel serving the agricultural heartland of Palestine.")
+                    .historicalBackground("A gateway city with deep agricultural roots and a famous zoo.")
+                    .address("1 Main Road, Qalqilya")
+                    .city("Qalqilya")
+                    .region("West Bank")
+                    .starRating(2)
+                    .phoneNumber("+970-9-2941234")
+                    .email("frontier@qalqilyahotel.ps")
+                    .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
+                    .managerId(4L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotels.add(Hotel.builder()
+                    .name("Salfit Eco Retreat")
+                    .description("A sustainable eco-retreat nestled in the olive-tree-covered hills of Salfit.")
+                    .historicalBackground("Salfit sits amid one of Palestine's oldest olive groves, some trees over 4000 years old.")
+                    .address("Olive Grove Road, Salfit")
+                    .city("Salfit")
+                    .region("West Bank")
+                    .starRating(3)
+                    .phoneNumber("+970-9-2511234")
+                    .email("stay@salfitecoreteat.ps")
+                    .coverImageUrl("https://example.com/hotels/salfit1.jpg")
+                    .managerId(5L)
+                    .status(HotelStatus.ACTIVE)
+                    .build());
+
+            hotelRepository.saveAll(hotels);
+            log.info("Loaded {} hotels", hotels.size());
+        };
+    }
+
+    @Bean
+    CommandLineRunner initDatabase(
+            EventRepository eventRepository,
+            ReviewRepository reviewRepository,
+            BookingRepository bookingRepository) {
         return args -> {
 
             // ── Events ────────────────────────────────────────────────────────
@@ -83,7 +264,7 @@ class LoadDatabase {
                 Review r1 = new Review();
                 r1.setReviewerUserId(100L);
                 r1.setTargetType(ReviewTargetType.HOTEL);
-                r1.setTargetId(1L);  // HOTEL review — no FK constraint to events table
+                r1.setTargetId(1L);
                 r1.setRating(5);
                 r1.setComment("Amazing hotel, very clean and great service!");
                 r1.setStatus(ReviewStatus.PUBLISHED);
@@ -100,7 +281,7 @@ class LoadDatabase {
                 Review r3 = new Review();
                 r3.setReviewerUserId(102L);
                 r3.setTargetType(ReviewTargetType.HOTEL);
-                r3.setTargetId(2L);  // HOTEL review — no FK constraint to events table
+                r3.setTargetId(2L);
                 r3.setRating(2);
                 r3.setComment("Not great, noisy room.");
                 r3.setStatus(ReviewStatus.HIDDEN);
@@ -111,6 +292,183 @@ class LoadDatabase {
             } else {
                 log.info("Reviews already exist, skipping review seed");
             }
+
+            // ── Bookings ──────────────────────────────────────────────────────
+
+            if (bookingRepository.count() == 0) {
+
+                Booking b1 = new Booking();
+                b1.setUserId(100L);
+                b1.setHotelId(1L);
+                b1.setRoomTypeId(1L);
+                b1.setNumberOfGuests(2);
+                b1.setTotalPrice(300.00);
+                b1.setCheckInDate(LocalDate.now().plusDays(14));
+                b1.setCheckOutDate(LocalDate.now().plusDays(17));
+                b1.setBookingDate(LocalDateTime.now().minusDays(2));
+                b1.setStatus(BookingStatus.CONFIRMED);
+                b1.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b1.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b1.setCancellationDaysBeforeCheckin(7);
+                b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b2 = new Booking();
+                b2.setUserId(101L);
+                b2.setHotelId(2L);
+                b2.setRoomTypeId(3L);
+                b2.setNumberOfGuests(1);
+                b2.setTotalPrice(150.00);
+                b2.setCheckInDate(LocalDate.now().plusDays(10));
+                b2.setCheckOutDate(LocalDate.now().plusDays(12));
+                b2.setBookingDate(LocalDateTime.now().minusDays(1));
+                b2.setStatus(BookingStatus.PENDING);
+                b2.setCancellationPolicyName(CancellationPolicyName.MODERATE);
+                b2.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
+                b2.setCancellationDaysBeforeCheckin(5);
+                b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
+
+                Booking b3 = new Booking();
+                b3.setUserId(102L);
+                b3.setHotelId(1L);
+                b3.setRoomTypeId(2L);
+                b3.setNumberOfGuests(3);
+                b3.setTotalPrice(500.00);
+                b3.setCheckInDate(LocalDate.now().plusDays(2));
+                b3.setCheckOutDate(LocalDate.now().plusDays(5));
+                b3.setBookingDate(LocalDateTime.now().minusDays(5));
+                b3.setStatus(BookingStatus.CANCELLED);
+                b3.setCancellationPolicyName(CancellationPolicyName.STRICT);
+                b3.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
+                b3.setCancellationDaysBeforeCheckin(10);
+                b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
+                b3.setRefundAmount(new BigDecimal("0.00"));
+
+                Booking b4 = new Booking();
+                b4.setUserId(103L);
+                b4.setHotelId(2L);
+                b4.setRoomTypeId(4L);
+                b4.setNumberOfGuests(2);
+                b4.setTotalPrice(200.00);
+                b4.setCheckInDate(LocalDate.now().plusDays(20));
+                b4.setCheckOutDate(LocalDate.now().plusDays(22));
+                b4.setBookingDate(LocalDateTime.now().minusHours(3));
+                b4.setStatus(BookingStatus.CONFIRMED);
+                b4.setCancellationPolicyName(CancellationPolicyName.NON_REFUNDABLE);
+                b4.setCancellationPolicyDescription("No refund under any circumstances.");
+                b4.setCancellationDaysBeforeCheckin(0);
+                b4.setCancellationRefundPercentage(new BigDecimal("0.00"));
+
+                bookingRepository.saveAll(List.of(b1, b2, b3, b4));
+                log.info("Loaded 4 bookings");
+
+            } else {
+                log.info("Bookings already exist, skipping booking seed");
+            }
+        };
+    }
+
+    @Bean
+    CommandLineRunner initTableReservations(
+            TableReservationRepository tableReservationRepository,
+            HotelRepository hotelRepository) {
+        return args -> {
+
+            if (tableReservationRepository.count() > 0) {
+                log.info("Database already initialized (table reservations exist), skipping load");
+                return;
+            }
+
+            // fetch saved hotels by name so we have real managed entities with IDs
+            Hotel grandPalace = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Grand Palace Nablus"))
+                    .findFirst().orElse(null);
+
+            Hotel ramallahCity = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Ramallah City Hotel"))
+                    .findFirst().orElse(null);
+
+            Hotel bethlehemStar = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Bethlehem Star Inn"))
+                    .findFirst().orElse(null);
+
+            if (grandPalace == null || ramallahCity == null || bethlehemStar == null) {
+                log.warn("Hotels not found — skipping table reservations seed");
+                return;
+            }
+
+            List<TableReservation> reservations = new ArrayList<>();
+
+            // TR1 — CONFIRMED, birthday dinner, premium table at Grand Palace Nablus
+            TableReservation tr1 = new TableReservation();
+            tr1.setReservationCode("TR-A1B2C3D4");
+            tr1.setGuestCount(4);
+            tr1.setReservationDateTime(LocalDateTime.now().plusDays(2).withHour(19).withMinute(0).withSecond(0).withNano(0));
+            tr1.setDurationMinutes(120);
+            tr1.setSpecialOccasion(SpecialOccasion.BIRTHDAY);
+            tr1.setTableNumber("T5");
+            tr1.setTableType(TableType.PREMIUM);
+            tr1.setPreOrderItems("Birthday cake, champagne");
+            tr1.setDietaryRestrictions("One guest is vegetarian");
+            tr1.setStatus(TableReservationStatus.CONFIRMED);
+            tr1.setHotel(grandPalace);
+            reservations.add(tr1);
+
+            // TR2 — PENDING, business lunch, standard table at Ramallah City Hotel
+            TableReservation tr2 = new TableReservation();
+            tr2.setReservationCode("TR-E5F6G7H8");
+            tr2.setGuestCount(2);
+            tr2.setReservationDateTime(LocalDateTime.now().plusDays(1).withHour(13).withMinute(0).withSecond(0).withNano(0));
+            tr2.setDurationMinutes(90);
+            tr2.setSpecialOccasion(SpecialOccasion.BUSINESS);
+            tr2.setTableNumber("T2");
+            tr2.setTableType(TableType.STANDARD);
+            tr2.setStatus(TableReservationStatus.PENDING);
+            tr2.setHotel(ramallahCity);
+            reservations.add(tr2);
+
+            // TR3 — CONFIRMED, anniversary dinner, outdoor table at Bethlehem Star Inn
+            TableReservation tr3 = new TableReservation();
+            tr3.setReservationCode("TR-I9J0K1L2");
+            tr3.setGuestCount(2);
+            tr3.setReservationDateTime(LocalDateTime.now().plusDays(5).withHour(20).withMinute(30).withSecond(0).withNano(0));
+            tr3.setDurationMinutes(150);
+            tr3.setSpecialOccasion(SpecialOccasion.ANNIVERSARY);
+            tr3.setTableNumber("T8");
+            tr3.setTableType(TableType.OUTDOOR);
+            tr3.setPreOrderItems("Rose bouquet, wine");
+            tr3.setStatus(TableReservationStatus.CONFIRMED);
+            tr3.setHotel(bethlehemStar);
+            reservations.add(tr3);
+
+            // TR4 — CANCELLED, family lunch at Grand Palace Nablus
+            TableReservation tr4 = new TableReservation();
+            tr4.setReservationCode("TR-M3N4O5P6");
+            tr4.setGuestCount(6);
+            tr4.setReservationDateTime(LocalDateTime.now().plusDays(3).withHour(14).withMinute(0).withSecond(0).withNano(0));
+            tr4.setDurationMinutes(120);
+            tr4.setSpecialOccasion(SpecialOccasion.FAMILY);
+            tr4.setTableNumber("T10");
+            tr4.setTableType(TableType.STANDARD);
+            tr4.setDietaryRestrictions("Two guests are gluten-free");
+            tr4.setStatus(TableReservationStatus.CANCELLED);
+            tr4.setCancelledAt(LocalDateTime.now().minusHours(5));
+            tr4.setHotel(grandPalace);
+            reservations.add(tr4);
+
+            // TR5 — PENDING, no special occasion, standard table at Ramallah City Hotel
+            TableReservation tr5 = new TableReservation();
+            tr5.setReservationCode("TR-Q7R8S9T0");
+            tr5.setGuestCount(3);
+            tr5.setReservationDateTime(LocalDateTime.now().plusDays(4).withHour(12).withMinute(30).withSecond(0).withNano(0));
+            tr5.setDurationMinutes(60);
+            tr5.setTableNumber("T3");
+            tr5.setTableType(TableType.STANDARD);
+            tr5.setStatus(TableReservationStatus.PENDING);
+            tr5.setHotel(ramallahCity);
+            reservations.add(tr5);
+
+            tableReservationRepository.saveAll(reservations);
+            log.info("Loaded {} table reservations", reservations.size());
         };
     }
 }

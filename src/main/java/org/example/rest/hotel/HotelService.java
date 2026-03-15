@@ -1,12 +1,29 @@
 package org.example.rest.hotel;
 
-import org.example.rest.PagedResponse;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 public interface HotelService {
-    PagedResponse<HotelSummaryDto> list(String city, String q, HotelStatus status, Boolean hasReservations, Pageable pageable);
-    HotelResponseDto getById(Long id);
-    HotelResponseDto createHotel(Long createdBy, HotelRequestDto dto);
-    HotelResponseDto updateHotel(Long id, HotelRequestDto dto);
-    void delete(Long id);
+
+    HotelResponseDto.DetailResponse createHotel(HotelRequestDto.CreateRequest request, Long managerId);
+
+    HotelResponseDto.DetailResponse updateHotel(Long hotelId, HotelRequestDto.UpdateRequest request, Long managerId);
+
+    void deleteHotel(Long hotelId, Long managerId);
+
+    HotelResponseDto.DetailResponse getHotelById(Long hotelId);
+
+    Page<HotelResponseDto.SummaryResponse> listHotels(String city, Integer minStars,
+                                                      BigDecimal minRating, Pageable pageable);
+
+    Page<HotelResponseDto.SummaryResponse> searchHotels(String query, Pageable pageable);
+
+    List<HotelResponseDto.SummaryResponse> findNearbyHotels(double lat, double lng, double radiusKm);
+
+    List<HotelResponseDto.SummaryResponse> getHotelsByManager(Long managerId);
+
+    void refreshAverageRating(Long hotelId);
 }
