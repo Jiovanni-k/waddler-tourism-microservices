@@ -1,5 +1,9 @@
 package org.example.rest;
 
+import org.example.rest.booking.Booking;
+import org.example.rest.booking.BookingRepository;
+import org.example.rest.booking.BookingStatus;
+import org.example.rest.booking.CancellationPolicyName;
 import org.example.rest.event.*;
 import org.example.rest.review.*;
 import org.slf4j.Logger;
@@ -8,6 +12,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -17,7 +23,10 @@ class LoadDatabase {
     private static final Logger log = LoggerFactory.getLogger(LoadDatabase.class);
 
     @Bean
-    CommandLineRunner initDatabase(EventRepository eventRepository, ReviewRepository reviewRepository) {
+    CommandLineRunner initDatabase(
+            EventRepository eventRepository,
+            ReviewRepository reviewRepository,
+            BookingRepository bookingRepository) {
         return args -> {
 
             // ── Events ────────────────────────────────────────────────────────
@@ -83,7 +92,7 @@ class LoadDatabase {
                 Review r1 = new Review();
                 r1.setReviewerUserId(100L);
                 r1.setTargetType(ReviewTargetType.HOTEL);
-                r1.setTargetId(1L);  // HOTEL review — no FK constraint to events table
+                r1.setTargetId(1L);
                 r1.setRating(5);
                 r1.setComment("Amazing hotel, very clean and great service!");
                 r1.setStatus(ReviewStatus.PUBLISHED);
@@ -100,7 +109,7 @@ class LoadDatabase {
                 Review r3 = new Review();
                 r3.setReviewerUserId(102L);
                 r3.setTargetType(ReviewTargetType.HOTEL);
-                r3.setTargetId(2L);  // HOTEL review — no FK constraint to events table
+                r3.setTargetId(2L);
                 r3.setRating(2);
                 r3.setComment("Not great, noisy room.");
                 r3.setStatus(ReviewStatus.HIDDEN);
@@ -110,6 +119,78 @@ class LoadDatabase {
 
             } else {
                 log.info("Reviews already exist, skipping review seed");
+            }
+
+            // ── Bookings ──────────────────────────────────────────────────────
+
+            if (bookingRepository.count() == 0) {
+
+                Booking b1 = new Booking();
+                b1.setUserId(100L);
+                b1.setHotelId(1L);
+                b1.setRoomTypeId(1L);
+                b1.setNumberOfGuests(2);
+                b1.setTotalPrice(300.00);
+                b1.setCheckInDate(LocalDate.now().plusDays(14));
+                b1.setCheckOutDate(LocalDate.now().plusDays(17));
+                b1.setBookingDate(LocalDateTime.now().minusDays(2));
+                b1.setStatus(BookingStatus.CONFIRMED);
+                b1.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b1.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b1.setCancellationDaysBeforeCheckin(7);
+                b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b2 = new Booking();
+                b2.setUserId(101L);
+                b2.setHotelId(2L);
+                b2.setRoomTypeId(3L);
+                b2.setNumberOfGuests(1);
+                b2.setTotalPrice(150.00);
+                b2.setCheckInDate(LocalDate.now().plusDays(10));
+                b2.setCheckOutDate(LocalDate.now().plusDays(12));
+                b2.setBookingDate(LocalDateTime.now().minusDays(1));
+                b2.setStatus(BookingStatus.PENDING);
+                b2.setCancellationPolicyName(CancellationPolicyName.MODERATE);
+                b2.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
+                b2.setCancellationDaysBeforeCheckin(5);
+                b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
+
+                Booking b3 = new Booking();
+                b3.setUserId(102L);
+                b3.setHotelId(1L);
+                b3.setRoomTypeId(2L);
+                b3.setNumberOfGuests(3);
+                b3.setTotalPrice(500.00);
+                b3.setCheckInDate(LocalDate.now().plusDays(2));
+                b3.setCheckOutDate(LocalDate.now().plusDays(5));
+                b3.setBookingDate(LocalDateTime.now().minusDays(5));
+                b3.setStatus(BookingStatus.CANCELLED);
+                b3.setCancellationPolicyName(CancellationPolicyName.STRICT);
+                b3.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
+                b3.setCancellationDaysBeforeCheckin(10);
+                b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
+                b3.setRefundAmount(new BigDecimal("0.00"));
+
+                Booking b4 = new Booking();
+                b4.setUserId(103L);
+                b4.setHotelId(2L);
+                b4.setRoomTypeId(4L);
+                b4.setNumberOfGuests(2);
+                b4.setTotalPrice(200.00);
+                b4.setCheckInDate(LocalDate.now().plusDays(20));
+                b4.setCheckOutDate(LocalDate.now().plusDays(22));
+                b4.setBookingDate(LocalDateTime.now().minusHours(3));
+                b4.setStatus(BookingStatus.CONFIRMED);
+                b4.setCancellationPolicyName(CancellationPolicyName.NON_REFUNDABLE);
+                b4.setCancellationPolicyDescription("No refund under any circumstances.");
+                b4.setCancellationDaysBeforeCheckin(0);
+                b4.setCancellationRefundPercentage(new BigDecimal("0.00"));
+
+                bookingRepository.saveAll(List.of(b1, b2, b3, b4));
+                log.info("Loaded 4 bookings");
+
+            } else {
+                log.info("Bookings already exist, skipping booking seed");
             }
         };
     }
