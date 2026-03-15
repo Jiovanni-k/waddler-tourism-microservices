@@ -1,5 +1,5 @@
 package org.example.rest.eventreservation;
-// i do not think i will use all the fields here, i will remove whatever i do not use later on.
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString (exclude = {"event"})
+@ToString(exclude = {"event"})
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class EventReservation {
 
@@ -27,14 +27,8 @@ public class EventReservation {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @NotBlank(message = "Reservation code is required")
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode;
-
-    @NotNull(message = "Event type is required")
-    @Enumerated(EnumType.STRING)
-    @Column(name = "event_type", nullable = false, length = 20)
-    private EventType eventType;
 
     @NotNull(message = "Participants count is required")
     @Min(value = 1, message = "Participants count must be at least 1")
@@ -70,30 +64,6 @@ public class EventReservation {
 
     @Column(name = "meeting_point", length = 255)
     private String meetingPoint;
-
-    @Column(name = "what_to_bring", columnDefinition = "TEXT")
-    private String whatToBring;
-
-    @Column(name = "included_services", columnDefinition = "TEXT")
-    private String includedServices;
-
-    @Column(name = "excluded_services", columnDefinition = "TEXT")
-    private String excludedServices;
-
-    @Column(name = "weather_dependent")
-    private Boolean weatherDependent = false;
-
-    @Column(name = "insurance_required")
-    private Boolean insuranceRequired = false;
-
-    @Column(name = "guide_name", length = 100)
-    private String guideName;
-
-    @Column(name = "guide_phone", length = 20)
-    private String guidePhone;
-
-    @Column(name = "emergency_contact", length = 20)
-    private String emergencyContact;
 
     @Column(name = "special_requests", columnDefinition = "TEXT")
     private String specialRequests;

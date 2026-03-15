@@ -1,6 +1,7 @@
 package org.example.rest.eventreservation;
 
-import org.springframework.data.domain.Page;
+import org.example.rest.PagedResponse;
+import org.example.rest.event.EventCategory;
 import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
@@ -11,19 +12,16 @@ public interface EventReservationService {
 
     EventReservationResponseDto getById(Long eventId, Long id);
 
-    Page<EventReservationResponseDto> getAll(
+    PagedResponse<EventReservationResponseDto> list(
             Long eventId,
             EventReservationStatus status,
-            EventType eventType,
+            EventCategory eventCategory,
             DifficultyLevel difficultyLevel,
             AgeRestriction ageRestriction,
             Integer minParticipants,
             Integer maxParticipants,
             BigDecimal minAmount,
             BigDecimal maxAmount,
-            Boolean weatherDependent,
-            Boolean insuranceRequired,
-            String keyword,
             Pageable pageable
     );
 

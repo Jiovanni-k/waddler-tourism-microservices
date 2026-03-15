@@ -1,6 +1,7 @@
 package org.example.rest.eventreservation;
 
 import lombok.*;
+import org.example.rest.event.EventCategory;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -18,8 +19,8 @@ public class EventReservationResponseDto {
     // event info
     private Long eventId;
     private String eventTitle;
+    private EventCategory eventCategory;
 
-    private EventType eventType;
     private Integer participantsCount;
     private BigDecimal totalAmount;
     private String currency;
@@ -30,16 +31,6 @@ public class EventReservationResponseDto {
     private Integer minAge;
 
     private String meetingPoint;
-    private String whatToBring;
-    private String includedServices;
-    private String excludedServices;
-
-    private Boolean weatherDependent;
-    private Boolean insuranceRequired;
-
-    private String guideName;
-    private String guidePhone;
-    private String emergencyContact;
     private String specialRequests;
 
     private EventReservationStatus status;

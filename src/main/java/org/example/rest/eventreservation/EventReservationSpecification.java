@@ -1,12 +1,12 @@
 package org.example.rest.eventreservation;
 
+import org.example.rest.event.EventCategory;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 
 public class EventReservationSpecification {
 
-    // always applied since we are nested under /events/{eventId}
     public static Specification<EventReservation> hasEventId(Long eventId) {
         return (root, query, cb) -> eventId == null ? null
                 : cb.equal(root.get("event").get("id"), eventId);
@@ -17,9 +17,10 @@ public class EventReservationSpecification {
                 : cb.equal(root.get("status"), status);
     }
 
-    public static Specification<EventReservation> hasEventType(EventType eventType) {
-        return (root, query, cb) -> eventType == null ? null
-                : cb.equal(root.get("eventType"), eventType);
+    // filters reservations by the parent event's category — inherited, not stored on reservation
+    public static Specification<EventReservation> hasEventCategory(EventCategory category) {
+        return (root, query, cb) -> category == null ? null
+                : cb.equal(root.get("event").get("category"), category);
     }
 
     public static Specification<EventReservation> hasDifficultyLevel(DifficultyLevel difficultyLevel) {
@@ -51,15 +52,4 @@ public class EventReservationSpecification {
         return (root, query, cb) -> maxAmount == null ? null
                 : cb.lessThanOrEqualTo(root.get("totalAmount"), maxAmount);
     }
-
-    public static Specification<EventReservation> isWeatherDependent(Boolean weatherDependent) {
-        return (root, query, cb) -> weatherDependent == null ? null
-                : cb.equal(root.get("weatherDependent"), weatherDependent);
-    }
-
-    public static Specification<EventReservation> isInsuranceRequired(Boolean insuranceRequired) {
-        return (root, query, cb) -> insuranceRequired == null ? null
-                : cb.equal(root.get("insuranceRequired"), insuranceRequired);
-    }
-
 }

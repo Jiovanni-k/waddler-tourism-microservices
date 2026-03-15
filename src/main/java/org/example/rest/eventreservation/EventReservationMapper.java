@@ -12,11 +12,9 @@ public class EventReservationMapper {
         EventReservation reservation = new EventReservation();
         reservation.setReservationCode(generateCode());
         reservation.setEvent(event);
-        reservation.setEventType(dto.getEventType());
         reservation.setParticipantsCount(dto.getParticipantsCount() != null ? dto.getParticipantsCount() : 1);
         reservation.setTotalAmount(dto.getTotalAmount());
         reservation.setCurrency(dto.getCurrency() != null ? dto.getCurrency() : "USD");
-        reservation.setDiscountPercentage(dto.getDiscountPercentage());
         reservation.setAgeRestriction(dto.getAgeRestriction() != null ? dto.getAgeRestriction() : AgeRestriction.ALL_AGES);
         reservation.setMinAge(dto.getMinAge());
         reservation.setMeetingPoint(dto.getMeetingPoint());
@@ -31,7 +29,7 @@ public class EventReservationMapper {
         dto.setReservationCode(reservation.getReservationCode());
         dto.setEventId(reservation.getEvent().getId());
         dto.setEventTitle(reservation.getEvent().getTitle());
-        dto.setEventType(reservation.getEventType());
+        dto.setEventCategory(reservation.getEvent().getCategory()); // inherited from event
         dto.setParticipantsCount(reservation.getParticipantsCount());
         dto.setTotalAmount(reservation.getTotalAmount());
         dto.setCurrency(reservation.getCurrency());
@@ -40,14 +38,6 @@ public class EventReservationMapper {
         dto.setAgeRestriction(reservation.getAgeRestriction());
         dto.setMinAge(reservation.getMinAge());
         dto.setMeetingPoint(reservation.getMeetingPoint());
-        dto.setWhatToBring(reservation.getWhatToBring());
-        dto.setIncludedServices(reservation.getIncludedServices());
-        dto.setExcludedServices(reservation.getExcludedServices());
-        dto.setWeatherDependent(reservation.getWeatherDependent());
-        dto.setInsuranceRequired(reservation.getInsuranceRequired());
-        dto.setGuideName(reservation.getGuideName());
-        dto.setGuidePhone(reservation.getGuidePhone());
-        dto.setEmergencyContact(reservation.getEmergencyContact());
         dto.setSpecialRequests(reservation.getSpecialRequests());
         dto.setStatus(reservation.getStatus());
         dto.setCheckedInAt(reservation.getCheckedInAt());
@@ -58,7 +48,6 @@ public class EventReservationMapper {
         return dto;
     }
 
-    // auto-generate a short unique reservation code e.g. "ER-A1B2C3D4"
     private String generateCode() {
         return "ER-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }
