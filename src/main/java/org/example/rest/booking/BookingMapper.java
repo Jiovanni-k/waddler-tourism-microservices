@@ -1,27 +1,24 @@
 package org.example.rest.booking;
 
-
-import org.example.rest.cancellationpolicy.CancellationPolicy;
-import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.springframework.stereotype.Component;
+
 import java.time.LocalDateTime;
 
 @Component
 public class BookingMapper {
 
-
-    public Booking toEntity(BookingRequestDto dto, CancellationPolicy cancellationPolicy) {
+    public Booking toEntity(BookingRequestDto dto) {
         Booking booking = new Booking();
         booking.setUserId(dto.getUserId());
         booking.setHotelId(dto.getHotelId());
         booking.setRoomTypeId(dto.getRoomTypeId());
+        booking.setCheckInDate(dto.getCheckInDate());
+        booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
         booking.setStatus(BookingStatus.PENDING);
-        booking.setCancellationPolicy(cancellationPolicy);
-
-
+        // cancellation policy is NOT set here — admin sets it later via PATCH /bookings/{id}/policy
         return booking;
     }
 
@@ -31,19 +28,26 @@ public class BookingMapper {
         dto.setUserId(booking.getUserId());
         dto.setHotelId(booking.getHotelId());
         dto.setRoomTypeId(booking.getRoomTypeId());
+        dto.setCheckInDate(booking.getCheckInDate());
+        dto.setCheckOutDate(booking.getCheckOutDate());
         dto.setNumberOfGuests(booking.getNumberOfGuests());
         dto.setBookingDate(booking.getBookingDate());
         dto.setStatus(booking.getStatus());
         dto.setTotalPrice(booking.getTotalPrice());
+
+        dto.setCancellationPolicyName(booking.getCancellationPolicyName());
+        dto.setCancellationPolicyDisplayName(
+                booking.getCancellationPolicyName() != null
+                        ? booking.getCancellationPolicyName().getDisplayName()
+                        : null
+        );
+        dto.setCancellationPolicyDescription(booking.getCancellationPolicyDescription());
+        dto.setCancellationDaysBeforeCheckin(booking.getCancellationDaysBeforeCheckin());
+        dto.setCancellationRefundPercentage(booking.getCancellationRefundPercentage());
+        dto.setRefundAmount(booking.getRefundAmount());
+
         dto.setCreatedAt(booking.getCreatedAt());
         dto.setUpdatedAt(booking.getUpdatedAt());
-
-        if (booking.getCancellationPolicy() != null) {
-            CancellationPolicy policy = booking.getCancellationPolicy();
-            dto.setCancellationPolicyId(policy.getId());
-            dto.setCancellationPolicyName(policy.getName().getDisplayName()); // e.g. "Flexible"
-            dto.setCancellationRefundPercentage(policy.getRefundPercentage()); // e.g. 100.00
-        }
         return dto;
     }
 }
