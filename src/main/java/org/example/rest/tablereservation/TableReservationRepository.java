@@ -1,5 +1,6 @@
 package org.example.rest.tablereservation;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -8,7 +9,8 @@ import java.util.Optional;
 
 // i have added extra methods ,if we do not use them i can remove them later 3adi
 @Repository
-public interface TableReservationRepository extends JpaRepository<TableReservation, Long> {
+public interface TableReservationRepository extends JpaRepository<TableReservation, Long>,
+        JpaSpecificationExecutor<TableReservation> {
 
     Optional<TableReservation> findByReservationCode(String reservationCode);
     List<TableReservation> findByHotelId(Long hotelId);
@@ -17,4 +19,7 @@ public interface TableReservationRepository extends JpaRepository<TableReservati
     boolean existsByHotelIdAndReservationDateTimeAndTableNumberAndStatusNot(Long hotelId, LocalDateTime reservationDateTime, String tableNumber, TableReservationStatus status);
     List<TableReservation> findBySpecialOccasionIsNotNull();
     List<TableReservation> findByHotelIdAndSpecialOccasion(Long hotelId, SpecialOccasion specialOccasion);
+    boolean existsByHotelIdAndReservationDateTimeAndTableNumberAndStatusNotAndIdNot(
+            Long hotelId, LocalDateTime reservationDateTime, String tableNumber,
+            TableReservationStatus status, Long id);
 }

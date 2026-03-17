@@ -64,7 +64,7 @@ public class EmailService {
                   font-family: "Pacifico", cursive;
                   font-size: 28px;
                   color: #ffffff;
-                  margin: 0;
+                  margin: 0 0 0 14px;
                   letter-spacing: 1px;
                 }
                 .content {
@@ -366,6 +366,122 @@ public class EmailService {
         sendEmail(EmailDetails.builder()
                 .recipient(toEmail)
                 .subject("Waddler - Booking #" + booking.getId() + " Cancelled")
+                .messageBody(body)
+                .build());
+    }
+
+    public void sendContactConfirmation(String toEmail, String senderName,
+                                        org.example.rest.contact.Contact contact) throws MessagingException {
+        String body = """
+                <h2>We've Received Your Message!</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>Thank you for reaching out to us. We've received your message and will get back to you as soon as possible.</p>
+                <table style="width:100%%;border-collapse:collapse;margin:20px 0;">
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Subject</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Category</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Submitted</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                </table>
+                <p>Our team typically responds within 24-48 hours.</p>
+                <p>Safe travels,<br/><strong>The Waddler Team</strong></p>
+                """.formatted(
+                senderName,
+                contact.getSubject(),
+                contact.getCategory().getDisplayName(),
+                contact.getCreatedAt() != null ? contact.getCreatedAt().format(DATE_FORMATTER) : "N/A"
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - We received your message!")
+                .messageBody(body)
+                .build());
+    }
+
+    public void sendContactNotificationToAdmin(String toEmail, String adminFirstName,
+                                               org.example.rest.contact.Contact contact) throws MessagingException {
+        String body = """
+                <h2>New Contact Request</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>A new contact request has been submitted and requires your attention.</p>
+                <table style="width:100%%;border-collapse:collapse;margin:20px 0;">
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Reference ID</td>
+                    <td style="padding:10px;">#%d</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">From</td>
+                    <td style="padding:10px;">%s (%s)</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Subject</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Category</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Message</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                </table>
+                <p>Please log in to the Waddler dashboard to review and respond to this request.</p>
+                <p><strong>The Waddler Team</strong></p>
+                """.formatted(
+                adminFirstName,
+                contact.getId(),
+                contact.getSenderName(), contact.getSenderEmail(),
+                contact.getSubject(),
+                contact.getCategory().getDisplayName(),
+                contact.getMessage()
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - New Contact Request [" + contact.getCategory().getDisplayName() + "]")
+                .messageBody(body)
+                .build());
+    }
+
+    public void sendContactResolution(String toEmail, String senderName,
+                                      org.example.rest.contact.Contact contact) throws MessagingException {
+        String body = """
+                <h2>Your Request Has Been Resolved</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>We've reviewed your contact request and have a response for you.</p>
+                <table style="width:100%%;border-collapse:collapse;margin:20px 0;">
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Your Subject</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Resolved On</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                </table>
+                <h3 style="color:#6b5ce7;">Our Response:</h3>
+                <p>%s</p>
+                <p>If you have further questions, feel free to reach out again.</p>
+                <p>Safe travels,<br/><strong>The Waddler Team</strong></p>
+                """.formatted(
+                senderName,
+                contact.getSubject(),
+                contact.getResolvedAt() != null ? contact.getResolvedAt().format(DATE_FORMATTER) : "N/A",
+                contact.getResolutionMessage()
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - We've responded to your request")
                 .messageBody(body)
                 .build());
     }

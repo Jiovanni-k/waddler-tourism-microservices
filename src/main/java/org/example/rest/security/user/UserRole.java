@@ -14,11 +14,13 @@ public enum UserRole {
                     UserAuthority.CREATE_BOOKING,
                     UserAuthority.VIEW_BOOKING,
                     UserAuthority.CANCEL_BOOKING,
+                    UserAuthority.REQUEST_BOOKING_CANCELLATION,
                     UserAuthority.CREATE_REVIEW,
                     UserAuthority.UPDATE_REVIEW,
                     UserAuthority.VIEW_EVENT_RESERVATION,
                     UserAuthority.CREATE_EVENT_RESERVATION,
-                    UserAuthority.CANCEL_EVENT_RESERVATION
+                    UserAuthority.CANCEL_EVENT_RESERVATION,
+                    UserAuthority.VIEW_CONTACT
             );
         }
     },
@@ -37,6 +39,9 @@ public enum UserRole {
                     UserAuthority.VIEW_BOOKING,
                     UserAuthority.CONFIRM_BOOKING,
                     UserAuthority.CANCEL_BOOKING,
+                    UserAuthority.APPROVE_BOOKING_CANCELLATION,
+                    UserAuthority.DENY_BOOKING_CANCELLATION,
+                    UserAuthority.MANAGE_BOOKING_POLICY,
                     UserAuthority.VIEW_REVIEW,
                     UserAuthority.DELETE_REVIEW,
                     UserAuthority.VIEW_EVENT_RESERVATION,

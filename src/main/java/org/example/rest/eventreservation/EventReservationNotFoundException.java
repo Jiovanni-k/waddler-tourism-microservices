@@ -1,9 +1,7 @@
-package org.example.rest.event;
-
-import org.example.rest.ErrorMessages;
+package org.example.rest.eventreservation;
 
 public class EventReservationNotFoundException extends RuntimeException {
     public EventReservationNotFoundException(Long id) {
-        super(ErrorMessages.eventReservationNotFound(id));
+        super("Event reservation with id " + id + " not found");
     }
 }
