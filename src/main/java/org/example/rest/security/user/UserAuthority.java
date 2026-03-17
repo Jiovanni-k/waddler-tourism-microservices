@@ -13,8 +13,10 @@ public enum UserAuthority {
     DELETE_BOOKING,
     CONFIRM_BOOKING,
     CANCEL_BOOKING,
-    MANAGE_BOOKING_POLICY, // I (jio) have added this here to allow the endpoint that i have added
-    // in the cancelation
+    MANAGE_BOOKING_POLICY,
+    REQUEST_BOOKING_CANCELLATION,
+    APPROVE_BOOKING_CANCELLATION,
+    DENY_BOOKING_CANCELLATION,
 
     VIEW_EVENT,
     CREATE_EVENT,
@@ -39,5 +41,8 @@ public enum UserAuthority {
     VIEW_USER,
     UPDATE_USER,
     DELETE_USER,
-    SUSPEND_USER
+    SUSPEND_USER,
+
+    VIEW_CONTACT,
+    MANAGE_CONTACT
 }

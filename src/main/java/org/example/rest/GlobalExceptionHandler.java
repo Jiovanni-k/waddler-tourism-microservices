@@ -12,6 +12,7 @@ import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.booking.CancellationNotAllowedException;
 import org.example.rest.booking.CancellationPolicyNotFoundException;
+import org.example.rest.contact.ContactNotFoundException;
 import org.example.rest.event.EventForbiddenActionException;
 import org.example.rest.event.EventNotFoundException;
 import org.example.rest.eventreservation.EventReservationForbiddenActionException;
@@ -51,7 +52,8 @@ public class GlobalExceptionHandler {
             AmenityNotFoundException.class,
             CancellationPolicyNotFoundException.class,
             InventoryNotFoundException.class,
-            TableReservationNotFoundException.class
+            TableReservationNotFoundException.class,
+            ContactNotFoundException.class
     })
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex, HttpServletRequest request) {
         logger.warn("Not found at {}: {}", request.getRequestURI(), ex.getMessage());
