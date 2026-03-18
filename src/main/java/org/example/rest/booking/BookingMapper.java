@@ -1,5 +1,6 @@
 package org.example.rest.booking;
 
+import org.example.rest.roomType.RoomType;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -7,18 +8,17 @@ import java.time.LocalDateTime;
 @Component
 public class BookingMapper {
 
-    public Booking toEntity(BookingRequestDto dto) {
+    public Booking toEntity(BookingRequestDto dto, RoomType roomType) {
         Booking booking = new Booking();
         booking.setUserId(dto.getUserId());
-        booking.setHotelId(dto.getHotelId());
-        booking.setRoomTypeId(dto.getRoomTypeId());
+        booking.setRoomType(roomType);
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
         booking.setStatus(BookingStatus.PENDING);
-        // cancellation policy is NOT set here — admin sets it later via PATCH /bookings/{id}/policy
+        // cancellation policy is copied in BookingServiceImpl.create() after validation
         return booking;
     }
 
@@ -26,8 +26,15 @@ public class BookingMapper {
         BookingResponseDto dto = new BookingResponseDto();
         dto.setId(booking.getId());
         dto.setUserId(booking.getUserId());
-        dto.setHotelId(booking.getHotelId());
-        dto.setRoomTypeId(booking.getRoomTypeId());
+
+        // room type info
+        dto.setRoomTypeId(booking.getRoomType().getId());
+        dto.setRoomTypeName(booking.getRoomType().getName());
+
+        // hotel info — via roomType
+        dto.setHotelId(booking.getRoomType().getHotel().getId());
+        dto.setHotelName(booking.getRoomType().getHotel().getName());
+
         dto.setCheckInDate(booking.getCheckInDate());
         dto.setCheckOutDate(booking.getCheckOutDate());
         dto.setNumberOfGuests(booking.getNumberOfGuests());

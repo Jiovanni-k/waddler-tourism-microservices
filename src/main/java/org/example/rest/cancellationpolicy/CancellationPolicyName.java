@@ -1,7 +1,7 @@
-package org.example.rest.booking;
-
+package org.example.rest.cancellationpolicy;
 
 public enum CancellationPolicyName {
+
     FLEXIBLE("Flexible"),
     MODERATE("Moderate"),
     STRICT("Strict"),

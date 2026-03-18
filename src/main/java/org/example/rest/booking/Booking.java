@@ -3,7 +3,8 @@ package org.example.rest.booking;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.example.rest.booking.CancellationPolicyName;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.roomType.RoomType;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -26,9 +27,10 @@ public class Booking {
 
     private Long userId;
 
-    private Long hotelId;
-
-    private Long roomTypeId;
+    // proper relationship — hotel is accessible via booking.getRoomType().getHotel()
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "room_type_id", nullable = false)
+    private RoomType roomType;
 
     private Integer numberOfGuests;
 
@@ -45,7 +47,9 @@ public class Booking {
     @Column(name = "check_out_date")
     private LocalDate checkOutDate;
 
-    //  Embedded cancellation policy API
+    // ── Embedded cancellation policy snapshot ─────────────────────────────────
+    // Copied from the chosen CancellationPolicy at booking creation time.
+    // Locked in forever — changes to the hotel's policy do not affect this booking.
 
     @Enumerated(EnumType.STRING)
     @Column(name = "cancellation_policy_name", length = 50)
@@ -54,11 +58,9 @@ public class Booking {
     @Column(name = "cancellation_policy_description", columnDefinition = "TEXT")
     private String cancellationPolicyDescription;
 
-    // how many days before check-in the guest must cancel to get a refund
     @Column(name = "cancellation_days_before_checkin")
     private Integer cancellationDaysBeforeCheckin;
 
-    // percentage of totalPrice to refund if cancelled in time (0.00 - 100.00)
     @Column(name = "cancellation_refund_percentage", precision = 5, scale = 2)
     private BigDecimal cancellationRefundPercentage;
 
@@ -71,6 +73,4 @@ public class Booking {
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
-
-
 }

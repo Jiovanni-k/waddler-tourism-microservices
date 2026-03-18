@@ -9,9 +9,9 @@ import java.util.List;
 @Repository
 public interface RoomTypeRepository extends JpaRepository<RoomType, Long>, JpaSpecificationExecutor<RoomType> {
 
-    List<RoomType> findByHotelId(Long hotelId);
+    List<RoomType> findByHotel_Id(Long hotelId);
 
-    List<RoomType> findByHotelIdAndActiveTrue(Long hotelId);
+    List<RoomType> findByHotel_IdAndActiveTrue(Long hotelId);
 
-    boolean existsByHotelIdAndName(Long hotelId, String name);
+    boolean existsByHotel_IdAndName(Long hotelId, String name);
 }

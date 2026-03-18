@@ -2,6 +2,7 @@ package org.example.rest.roomType;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.rest.booking.Booking;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.inventory.Inventory;
 import org.example.rest.pricingRule.PricingRule;
@@ -69,6 +70,13 @@ public class RoomType {
     @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<PricingRule> pricingRules = new ArrayList<>();
+
+    // All bookings made for this room type
+    // FetchType.LAZY — never load all bookings unless explicitly needed
+    // No cascade, no orphanRemoval — bookings have their own lifecycle
+    @OneToMany(mappedBy = "roomType", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Booking> bookings = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)

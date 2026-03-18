@@ -3,6 +3,7 @@ package org.example.rest.hotel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.rest.amenity.Amenity;
+import org.example.rest.cancellationpolicy.CancellationPolicy;
 import org.example.rest.roomType.RoomType;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -98,6 +99,12 @@ public class Hotel {
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<RoomType> roomTypes = new ArrayList<>();
+
+    // Cancellation policies defined by this hotel
+// No orphanRemoval — deleting a policy does not affect existing bookings (they have snapshots)
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<CancellationPolicy> cancellationPolicies = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)

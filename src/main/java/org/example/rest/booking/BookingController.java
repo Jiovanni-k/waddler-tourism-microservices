@@ -3,6 +3,7 @@ package org.example.rest.booking;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -68,15 +69,6 @@ public class BookingController {
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<BookingResponseDto> cancel(@PathVariable Long id) {
         return ResponseEntity.ok(service.cancel(id));
-    }
-
-    // admin/manager endpoint — sets the cancellation policy terms on a booking
-    @PreAuthorize("hasAuthority('MANAGE_BOOKING_POLICY')")
-    @PatchMapping("/{id}/policy")
-    public ResponseEntity<BookingResponseDto> setPolicy(
-            @PathVariable Long id,
-            @Valid @RequestBody BookingPolicyRequestDto dto) {
-        return ResponseEntity.ok(service.setPolicy(id, dto));
     }
 
     @PreAuthorize("hasAuthority('DELETE_BOOKING')")
