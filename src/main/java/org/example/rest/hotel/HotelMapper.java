@@ -1,8 +1,8 @@
 package org.example.rest.hotel;
 
 import org.example.rest.amenity.AmenityDto;
-import org.example.rest.roomType.RoomType;
-import org.example.rest.roomType.RoomTypeDto;
+import org.example.rest.room.Room;
+import org.example.rest.room.RoomDto;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -67,8 +67,8 @@ public class HotelMapper {
                         .build())
                 .collect(Collectors.toList());
 
-        List<RoomTypeDto.SummaryResponse> roomTypes = hotel.getRoomTypes().stream()
-                .map(rt -> RoomTypeDto.SummaryResponse.builder()
+        List<RoomDto.SummaryResponse> rooms = hotel.getRooms().stream()
+                .map(rt -> RoomDto.SummaryResponse.builder()
                         .id(rt.getId())
                         .name(rt.getName())
                         .maxCapacity(rt.getMaxCapacity())
@@ -97,7 +97,7 @@ public class HotelMapper {
                 .status(hotel.getStatus())
                 .managerId(hotel.getManagerId())
                 .amenities(amenities)
-                .roomTypes(roomTypes)
+                .rooms(rooms)
                 .createdAt(hotel.getCreatedAt())
                 .updatedAt(hotel.getUpdatedAt())
                 .build();
@@ -108,9 +108,9 @@ public class HotelMapper {
     public static HotelResponseDto.SummaryResponse toSummaryResponse(Hotel hotel) {
         if (hotel == null) return null;
 
-        BigDecimal lowestPrice = hotel.getRoomTypes().stream()
+        BigDecimal lowestPrice = hotel.getRooms().stream()
                 .filter(rt -> Boolean.TRUE.equals(rt.getActive()))
-                .map(RoomType::getBasePrice)
+                .map(Room::getBasePrice)
                 .min(BigDecimal::compareTo)
                 .orElse(null);
 

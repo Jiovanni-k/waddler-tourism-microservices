@@ -29,24 +29,24 @@ public class InventoryController {
         return ResponseEntity.ok(inventoryService.getById(id));
     }
 
-    @GetMapping("/room-types/{roomTypeId}")
-    public ResponseEntity<List<InventoryResponseDto>> getByRoomType(
-            @PathVariable Long roomTypeId,
+    @GetMapping("/rooms/{roomId}")
+    public ResponseEntity<List<InventoryResponseDto>> getByRoom(
+            @PathVariable Long roomId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateTo
     ) {
         if (dateFrom != null && dateTo != null) {
-            return ResponseEntity.ok(inventoryService.getByRoomTypeAndDateRange(roomTypeId, dateFrom, dateTo));
+            return ResponseEntity.ok(inventoryService.getByRoomAndDateRange(roomId, dateFrom, dateTo));
         }
-        return ResponseEntity.ok(inventoryService.getByRoomType(roomTypeId));
+        return ResponseEntity.ok(inventoryService.getByRoom(roomId));
     }
 
-    @GetMapping("/room-types/{roomTypeId}/date/{date}")
-    public ResponseEntity<InventoryResponseDto> getByRoomTypeAndDate(
-            @PathVariable Long roomTypeId,
+    @GetMapping("/rooms/{roomId}/date/{date}")
+    public ResponseEntity<InventoryResponseDto> getByRoomAndDate(
+            @PathVariable Long roomId,
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
     ) {
-        return ResponseEntity.ok(inventoryService.getByRoomTypeAndDate(roomTypeId, date));
+        return ResponseEntity.ok(inventoryService.getByRoomAndDate(roomId, date));
     }
 
     @PutMapping("/{id}")
@@ -57,22 +57,22 @@ public class InventoryController {
         return ResponseEntity.ok(inventoryService.update(id, dto));
     }
 
-    @PatchMapping("/room-types/{roomTypeId}/date/{date}/reserve")
+    @PatchMapping("/rooms/{roomId}/date/{date}/reserve")
     public ResponseEntity<InventoryResponseDto> reserve(
-            @PathVariable Long roomTypeId,
+            @PathVariable Long roomId,
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam int count
     ) {
-        return ResponseEntity.ok(inventoryService.reserve(roomTypeId, date, count));
+        return ResponseEntity.ok(inventoryService.reserve(roomId, date, count));
     }
 
-    @PatchMapping("/room-types/{roomTypeId}/date/{date}/release")
+    @PatchMapping("/rooms/{roomId}/date/{date}/release")
     public ResponseEntity<InventoryResponseDto> release(
-            @PathVariable Long roomTypeId,
+            @PathVariable Long roomId,
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam int count
     ) {
-        return ResponseEntity.ok(inventoryService.release(roomTypeId, date, count));
+        return ResponseEntity.ok(inventoryService.release(roomId, date, count));
     }
 
     @DeleteMapping("/{id}")

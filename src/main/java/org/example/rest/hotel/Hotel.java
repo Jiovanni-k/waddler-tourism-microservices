@@ -3,7 +3,8 @@ package org.example.rest.hotel;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.rest.amenity.Amenity;
-import org.example.rest.roomType.RoomType;
+import org.example.rest.cancellationpolicy.CancellationPolicy;
+import org.example.rest.room.Room;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -97,7 +98,13 @@ public class Hotel {
     // All room types offered by this hotel
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<RoomType> roomTypes = new ArrayList<>();
+    private List<Room> rooms = new ArrayList<>();
+
+    // Cancellation policies defined by this hotel
+// No orphanRemoval — deleting a policy does not affect existing bookings (they have snapshots)
+    @OneToMany(mappedBy = "hotel", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<CancellationPolicy> cancellationPolicies = new ArrayList<>();
 
     @CreationTimestamp
     @Column(updatable = false)
@@ -108,14 +115,14 @@ public class Hotel {
 
     // ── helpers ───────────────────────────────────────────────────────────────
 
-    public void addRoomType(RoomType roomType) {
-        roomTypes.add(roomType);
-        roomType.setHotel(this);
+    public void addRoom(Room room) {
+        rooms.add(room);
+        room.setHotel(this);
     }
 
-    public void removeRoomType(RoomType roomType) {
-        roomTypes.remove(roomType);
-        roomType.setHotel(null);
+    public void removeRoom(Room room) {
+        rooms.remove(room);
+        room.setHotel(null);
     }
 
     public void addAmenity(Amenity amenity) {

@@ -2,7 +2,7 @@ package org.example.rest.inventory;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.rest.roomType.RoomType;
+import org.example.rest.room.Room;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @Table(
         name = "inventory",
         uniqueConstraints = @UniqueConstraint(
-                name = "uq_inventory_roomtype_date",
+                name = "uq_inventory_room_date",
                 columnNames = {"room_type_id", "date"}
         )
 )
@@ -28,8 +28,8 @@ public class Inventory {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "room_type_id", nullable = false)
-    private RoomType roomType;
+    @JoinColumn(name = "room_id", nullable = false)
+    private Room room;
 
     // One row per date — e.g. 2026-07-15
     @Column(nullable = false)

@@ -1,6 +1,7 @@
 package org.example.rest.booking;
 
 import org.example.rest.PagedResponse;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.domain.Pageable;
 
 public interface BookingService {
@@ -22,9 +23,6 @@ public interface BookingService {
     BookingResponseDto update(Long id, BookingRequestDto dto);
 
     BookingResponseDto confirm(Long id);
-
-    // admin/manager sets the cancellation policy on an existing booking
-    BookingResponseDto setPolicy(Long id, BookingPolicyRequestDto dto);
 
     // calculates refund based on the embedded policy and days until check-in, then cancels
     // if no policy is set, cancels with refundAmount = 0

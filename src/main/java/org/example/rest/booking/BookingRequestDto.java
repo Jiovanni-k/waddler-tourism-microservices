@@ -14,11 +14,8 @@ public class BookingRequestDto {
     @NotNull(message = "User ID is required")
     private Long userId;
 
-    @NotNull(message = "Hotel ID is required")
-    private Long hotelId;
-
-    @NotNull(message = "Room type ID is required")
-    private Long roomTypeId;
+    @NotNull(message = "Room ID is required")
+    private Long roomId;
 
     @NotNull(message = "Check-in date is required")
     private LocalDate checkInDate;

@@ -168,7 +168,7 @@ src/main/java/com/tourism/booking/
 - Amenity assignment
 - Location management
 
-**Entities**: [`Hotel`](src/main/java/com/tourism/booking/catalog/entity/Hotel.java), [`RoomType`](src/main/java/com/tourism/booking/catalog/entity/RoomType.java), [`Amenity`](src/main/java/com/tourism/booking/catalog/entity/Amenity.java), [`Location`](src/main/java/com/tourism/booking/catalog/entity/Location.java)
+**Entities**: [`Hotel`](src/main/java/com/tourism/booking/catalog/entity/Hotel.java), [`Room`](src/main/java/com/tourism/booking/catalog/entity/Room.java), [`Amenity`](src/main/java/com/tourism/booking/catalog/entity/Amenity.java), [`Location`](src/main/java/com/tourism/booking/catalog/entity/Location.java)
 
 **APIs**:
 - `GET /hotels`
@@ -290,7 +290,7 @@ The system consists of the following primary entities and their relationships:
 - Location
 - Place (base entity for Hotel, Restaurant, Trip, Event)
 - Hotel
-- RoomType
+- Room
 - Amenity
 - HotelAmenity (junction table)
 
@@ -328,13 +328,13 @@ The system consists of the following primary entities and their relationships:
 
 1. **User → Hotel**: One-to-Many (Hotel.createdByUserId)
 2. **Hotel → Location**: Many-to-One (Hotel.locationId)
-3. **Hotel → RoomType**: One-to-Many
+3. **Hotel → Room**: One-to-Many
 4. **Hotel → Amenity**: Many-to-Many (via HotelAmenity)
-5. **RoomType → Inventory**: One-to-Many
-6. **RoomType → PricingRule**: One-to-Many
+5. **Room → Inventory**: One-to-Many
+6. **Room → PricingRule**: One-to-Many
 7. **User → Booking**: One-to-Many
 8. **Booking → BookingItem**: One-to-Many
-9. **BookingItem → RoomType**: Many-to-One
+9. **BookingItem → Room**: Many-to-One
 10. **Booking → Payment**: One-to-Many
 11. **User → Review**: One-to-Many
 12. **Hotel → Review**: One-to-Many (via targetType + targetId)
@@ -1386,7 +1386,7 @@ The system consists of the following primary entities and their relationships:
 - **Endpoint**: `GET /availability/check`
 - **Authentication**: Optional
 - **Query Parameters**:
-    - `roomTypeId` (Long, required)
+    - `roomId` (Long, required)
     - `startDate` (Date, required, format: YYYY-MM-DD)
     - `endDate` (Date, required)
     - `quantity` (Integer, default: 1)
@@ -1399,7 +1399,7 @@ The system consists of the following primary entities and their relationships:
 - **Endpoint**: `POST /pricing/calculate`
 - **Authentication**: Optional
 - **Request Body**:
-    - `roomTypeId` (Long, required)
+    - `roomId` (Long, required)
     - `checkInDate` (Date, required)
     - `checkOutDate` (Date, required)
     - `promoCode` (String, optional)
@@ -1414,7 +1414,7 @@ The system consists of the following primary entities and their relationships:
 - **Endpoint**: `POST /inventory/lock`
 - **Authentication**: Required (USER)
 - **Request Body**:
-    - `roomTypeId` (Long, required)
+    - `roomId` (Long, required)
     - `startDate` (Date, required)
     - `endDate` (Date, required)
     - `quantity` (Integer, required)
@@ -1429,7 +1429,7 @@ The system consists of the following primary entities and their relationships:
 - **Authentication**: Required (USER)
 - **Request Body**:
     - `hotelId` (Long, required)
-    - `roomTypeId` (Long, required)
+    - `roomId` (Long, required)
     - `checkInDate` (Date, required)
     - `checkOutDate` (Date, required)
     - `numberOfAdults` (Integer, required)

@@ -2,8 +2,8 @@ package org.example.rest.inventory;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.example.rest.roomType.RoomType;
-import org.example.rest.roomType.RoomTypeRepository;
+import org.example.rest.room.Room;
+import org.example.rest.room.RoomRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,14 +16,14 @@ import java.util.List;
 public class InventoryServiceImpl implements InventoryService {
 
     private final InventoryRepository inventoryRepository;
-    private final RoomTypeRepository roomTypeRepository;
+    private final RoomRepository roomRepository;
 
     @Override
     @Transactional
     public InventoryResponseDto create(InventoryRequestDto dto) {
-        if (inventoryRepository.existsByRoomTypeIdAndDate(dto.getRoomTypeId(), dto.getDate())) {
+        if (inventoryRepository.existsByRoomIdAndDate(dto.getRoomId(), dto.getDate())) {
             throw new IllegalArgumentException(
-                    "Inventory already exists for roomTypeId: " + dto.getRoomTypeId()
+                    "Inventory already exists for roomId: " + dto.getRoomId()
                             + " on date: " + dto.getDate());
         }
 
@@ -31,12 +31,12 @@ public class InventoryServiceImpl implements InventoryService {
             throw new IllegalArgumentException("Available rooms cannot exceed total rooms");
         }
 
-        RoomType roomType = findRoomTypeOrThrow(dto.getRoomTypeId());
-        Inventory inventory = InventoryMapper.toEntity(dto, roomType);
+        Room room = findRoomOrThrow(dto.getRoomId());
+        Inventory inventory = InventoryMapper.toEntity(dto, room);
         Inventory saved = inventoryRepository.save(inventory);
 
-        log.info("Created inventory id={} for roomTypeId={} on date={}",
-                saved.getId(), dto.getRoomTypeId(), dto.getDate());
+        log.info("Created inventory id={} for roomId={} on date={}",
+                saved.getId(), dto.getRoomId(), dto.getDate());
         return InventoryMapper.toDto(saved);
     }
 
@@ -46,28 +46,28 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    public InventoryResponseDto getByRoomTypeAndDate(Long roomTypeId, LocalDate date) {
-        Inventory inventory = inventoryRepository.findByRoomTypeIdAndDate(roomTypeId, date)
-                .orElseThrow(() -> new InventoryNotFoundException(roomTypeId, date));
+    public InventoryResponseDto getByRoomAndDate(Long roomId, LocalDate date) {
+        Inventory inventory = inventoryRepository.findByRoomIdAndDate(roomId, date)
+                .orElseThrow(() -> new InventoryNotFoundException(roomId, date));
         return InventoryMapper.toDto(inventory);
     }
 
     @Override
-    public List<InventoryResponseDto> getByRoomType(Long roomTypeId) {
-        return inventoryRepository.findByRoomTypeId(roomTypeId)
+    public List<InventoryResponseDto> getByRoom(Long roomId) {
+        return inventoryRepository.findByRoomId(roomId)
                 .stream()
                 .map(InventoryMapper::toDto)
                 .toList();
     }
 
     @Override
-    public List<InventoryResponseDto> getByRoomTypeAndDateRange(Long roomTypeId,
+    public List<InventoryResponseDto> getByRoomAndDateRange(Long roomId,
                                                                 LocalDate dateFrom,
                                                                 LocalDate dateTo) {
         if (dateFrom != null && dateTo != null && dateTo.isBefore(dateFrom)) {
             throw new IllegalArgumentException("dateTo must not be before dateFrom");
         }
-        return inventoryRepository.findByRoomTypeIdAndDateBetween(roomTypeId, dateFrom, dateTo)
+        return inventoryRepository.findByRoomIdAndDateBetween(roomId, dateFrom, dateTo)
                 .stream()
                 .map(InventoryMapper::toDto)
                 .toList();
@@ -92,27 +92,27 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     @Transactional
-    public InventoryResponseDto reserve(Long roomTypeId, LocalDate date, int count) {
-        Inventory inventory = inventoryRepository.findByRoomTypeIdAndDate(roomTypeId, date)
-                .orElseThrow(() -> new InventoryNotFoundException(roomTypeId, date));
+    public InventoryResponseDto reserve(Long roomId, LocalDate date, int count) {
+        Inventory inventory = inventoryRepository.findByRoomIdAndDate(roomId, date)
+                .orElseThrow(() -> new InventoryNotFoundException(roomId, date));
 
         inventory.reserve(count);   // throws IllegalStateException if not enough rooms
         Inventory saved = inventoryRepository.save(inventory);
 
-        log.info("Reserved {} room(s) for roomTypeId={} on date={}", count, roomTypeId, date);
+        log.info("Reserved {} room(s) for roomId={} on date={}", count, roomId, date);
         return InventoryMapper.toDto(saved);
     }
 
     @Override
     @Transactional
-    public InventoryResponseDto release(Long roomTypeId, LocalDate date, int count) {
-        Inventory inventory = inventoryRepository.findByRoomTypeIdAndDate(roomTypeId, date)
-                .orElseThrow(() -> new InventoryNotFoundException(roomTypeId, date));
+    public InventoryResponseDto release(Long roomId, LocalDate date, int count) {
+        Inventory inventory = inventoryRepository.findByRoomIdAndDate(roomId, date)
+                .orElseThrow(() -> new InventoryNotFoundException(roomId, date));
 
         inventory.release(count);
         Inventory saved = inventoryRepository.save(inventory);
 
-        log.info("Released {} room(s) for roomTypeId={} on date={}", count, roomTypeId, date);
+        log.info("Released {} room(s) for roomId={} on date={}", count, roomId, date);
         return InventoryMapper.toDto(saved);
     }
 
@@ -131,8 +131,8 @@ public class InventoryServiceImpl implements InventoryService {
                 .orElseThrow(() -> new InventoryNotFoundException(id));
     }
 
-    private RoomType findRoomTypeOrThrow(Long roomTypeId) {
-        return roomTypeRepository.findById(roomTypeId)
-                .orElseThrow(() -> new IllegalArgumentException("RoomType not found with id: " + roomTypeId));
+    private Room findRoomOrThrow(Long roomId) {
+        return roomRepository.findById(roomId)
+                .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + roomId));
     }
 }

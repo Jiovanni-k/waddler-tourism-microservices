@@ -2,8 +2,11 @@ package org.example.rest.booking;
 
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
-import org.example.rest.hotel.HotelRepository;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.example.rest.notification.EmailService;
+import org.example.rest.room.Room;
+import org.example.rest.room.RoomRepository;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserRole;
 import org.slf4j.Logger;
@@ -27,20 +30,39 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository repository;
     private final BookingMapper mapper;
     private final UserRepository userRepository;
-    private final HotelRepository hotelRepository;
     private final EmailService emailService;
+    private final RoomRepository roomRepository;
+    private final CancellationPolicyRepository cancellationPolicyRepository;
 
     @Override
     public BookingResponseDto create(BookingRequestDto dto) {
-        Booking booking = mapper.toEntity(dto);
+        // fetch the room — gives us access to the hotel and the assigned policy ID
+        Room room = roomRepository.findById(dto.getRoomId())
+                .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
+
+        Booking booking = mapper.toEntity(dto, room);
+
+        // ── Copy cancellation policy snapshot ─────────────────────────────────
+        // The room holds a cancellationPolicyId referencing one of the hotel's policies.
+        // We fetch that policy and copy its terms into the booking as a snapshot.
+        // After this point the snapshot is locked in forever — hotel policy changes
+        // do not affect existing bookings.
+        if (room.getCancellationPolicyId() != null) {
+            cancellationPolicyRepository.findById(room.getCancellationPolicyId())
+                    .ifPresent(policy -> {
+                        booking.setCancellationPolicyName(policy.getName());
+                        booking.setCancellationPolicyDescription(policy.getDescription());
+                        booking.setCancellationDaysBeforeCheckin(policy.getDaysBeforeCheckin());
+                        booking.setCancellationRefundPercentage(policy.getRefundPercentage());
+                    });
+        }
+
         Booking saved = repository.save(booking);
-        log.info("Created booking id={} for hotelId={}", saved.getId(), saved.getHotelId());
+        log.info("Created booking id={} for hotelId={}", saved.getId(), room.getHotel().getId());
 
-        String hotelName = hotelRepository.findById(saved.getHotelId())
-                .map(h -> h.getName())
-                .orElse("Hotel #" + saved.getHotelId());
+        String hotelName = room.getHotel().getName();
 
-        // Email to the guest: booking received, pending confirmation
+        // Email to the guest
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
                 emailService.sendBookingPendingToUser(user.getEmail(), user.getFirstName(), saved, hotelName);
@@ -49,7 +71,7 @@ public class BookingServiceImpl implements BookingService {
             }
         });
 
-        // Email to all hotel managers: new booking needs confirmation
+        // Email to all hotel managers
         userRepository.findAllByRole(UserRole.HOTEL_MANAGER).forEach(manager -> {
             try {
                 String guestName = userRepository.findById(saved.getUserId())
@@ -119,9 +141,7 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = hotelRepository.findById(saved.getHotelId())
-                        .map(h -> h.getName())
-                        .orElse("Hotel #" + saved.getHotelId());
+                String hotelName = saved.getRoom().getHotel().getName();
                 emailService.sendBookingConfirmation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking confirmation email could not be sent — {}", e.getMessage());
@@ -129,26 +149,6 @@ public class BookingServiceImpl implements BookingService {
         });
 
         return mapper.toResponseDto(saved);
-    }
-
-    @Override
-    public BookingResponseDto setPolicy(Long id, BookingPolicyRequestDto dto) {
-        Booking booking = repository.findById(id)
-                .orElseThrow(() -> new BookingNotFoundException(id));
-
-        if (booking.getStatus() == BookingStatus.CANCELLED
-                || booking.getStatus() == BookingStatus.COMPLETED)
-            throw new BookingForbiddenActionException(
-                    "Cannot set a cancellation policy on a booking with status: " + booking.getStatus()
-            );
-
-        booking.setCancellationPolicyName(dto.getCancellationPolicyName());
-        booking.setCancellationPolicyDescription(dto.getCancellationPolicyDescription());
-        booking.setCancellationDaysBeforeCheckin(dto.getCancellationDaysBeforeCheckin());
-        booking.setCancellationRefundPercentage(dto.getCancellationRefundPercentage());
-
-        log.info("Set cancellation policy '{}' on booking id={}", dto.getCancellationPolicyName(), id);
-        return mapper.toResponseDto(repository.save(booking));
     }
 
     @Override
@@ -161,7 +161,7 @@ public class BookingServiceImpl implements BookingService {
         if (booking.getStatus() == BookingStatus.COMPLETED)
             throw new BookingForbiddenActionException("Cannot cancel a completed booking");
 
-        // ── Smart refund calculation ──────────────────────────────────────────
+        // ── Smart refund calculation using the snapshot ───────────────────────
         if (booking.getCancellationPolicyName() != null
                 && booking.getCancellationDaysBeforeCheckin() != null
                 && booking.getCancellationRefundPercentage() != null
@@ -181,7 +181,6 @@ public class BookingServiceImpl implements BookingService {
                 log.info("Booking id={} cancelled past deadline — no refund", id);
             }
         } else {
-            // no policy set — cancel with no refund
             booking.setRefundAmount(BigDecimal.ZERO);
             log.info("Booking id={} cancelled with no policy — refundAmount=0", id);
         }
@@ -191,9 +190,7 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = hotelRepository.findById(saved.getHotelId())
-                        .map(h -> h.getName())
-                        .orElse("Hotel #" + saved.getHotelId());
+                String hotelName = saved.getRoom().getHotel().getName();
                 emailService.sendBookingCancellation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking cancellation email could not be sent — {}", e.getMessage());
@@ -211,16 +208,18 @@ public class BookingServiceImpl implements BookingService {
         if (booking.getStatus() == BookingStatus.CANCELLED
                 || booking.getStatus() == BookingStatus.COMPLETED)
             throw new BookingForbiddenActionException(
-                    "Cannot update a booking with status: " + booking.getStatus()
-            );
+                    "Cannot update a booking with status: " + booking.getStatus());
 
-        booking.setHotelId(dto.getHotelId());
-        booking.setRoomTypeId(dto.getRoomTypeId());
+        if (!booking.getRoom().getId().equals(dto.getRoomId())) {
+            Room room = roomRepository.findById(dto.getRoomId())
+                    .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
+            booking.setRoom(room);
+        }
+
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
-        // cancellation policy is intentionally not updated here — admin sets it separately via PATCH /bookings/{id}/policy
 
         log.info("Updated booking id={}", id);
         return mapper.toResponseDto(repository.save(booking));

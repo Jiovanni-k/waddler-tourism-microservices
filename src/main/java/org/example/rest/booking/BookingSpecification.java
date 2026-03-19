@@ -1,5 +1,6 @@
 package org.example.rest.booking;
 
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.jpa.domain.Specification;
 
 public class BookingSpecification {
@@ -14,9 +15,10 @@ public class BookingSpecification {
                 : cb.equal(root.get("status"), status);
     }
 
+    // hotel is now accessed via room
     public static Specification<Booking> hasHotelId(Long hotelId) {
         return (root, query, cb) -> hotelId == null ? null
-                : cb.equal(root.get("hotelId"), hotelId);
+                : cb.equal(root.get("room").get("hotel").get("id"), hotelId);
     }
 
     public static Specification<Booking> minPrice(Double minPrice) {
@@ -29,7 +31,6 @@ public class BookingSpecification {
                 : cb.lessThanOrEqualTo(root.get("totalPrice"), maxPrice);
     }
 
-    // filter by the embedded policy name (FLEXIBLE, MODERATE, STRICT, NON_REFUNDABLE)
     public static Specification<Booking> hasCancellationPolicyName(CancellationPolicyName policyName) {
         return (root, query, cb) -> policyName == null ? null
                 : cb.equal(root.get("cancellationPolicyName"), policyName);

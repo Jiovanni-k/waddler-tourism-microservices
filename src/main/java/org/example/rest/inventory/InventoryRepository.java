@@ -11,13 +11,13 @@ import java.util.Optional;
 @Repository
 public interface InventoryRepository extends JpaRepository<Inventory, Long>, JpaSpecificationExecutor<Inventory> {
 
-    Optional<Inventory> findByRoomTypeIdAndDate(Long roomTypeId, LocalDate date);
+    Optional<Inventory> findByRoomIdAndDate(Long roomId, LocalDate date);
 
-    List<Inventory> findByRoomTypeId(Long roomTypeId);
+    List<Inventory> findByRoomId(Long roomId);
 
-    List<Inventory> findByRoomTypeIdAndDateBetween(Long roomTypeId, LocalDate dateFrom, LocalDate dateTo);
+    List<Inventory> findByRoomIdAndDateBetween(Long roomId, LocalDate dateFrom, LocalDate dateTo);
 
-    boolean existsByRoomTypeIdAndDate(Long roomTypeId, LocalDate date);
+    boolean existsByRoomIdAndDate(Long roomId, LocalDate date);
 
-    List<Inventory> findByRoomTypeIdAndAvailableRoomsGreaterThan(Long roomTypeId, int minAvailable);
+    List<Inventory> findByRoomIdAndAvailableRoomsGreaterThan(Long roomId, int minAvailable);
 }
