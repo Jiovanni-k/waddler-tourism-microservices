@@ -67,7 +67,7 @@ public class HotelMapper {
                         .build())
                 .collect(Collectors.toList());
 
-        List<RoomDto.SummaryResponse> roomTypes = hotel.getRooms().stream()
+        List<RoomDto.SummaryResponse> rooms = hotel.getRooms().stream()
                 .map(rt -> RoomDto.SummaryResponse.builder()
                         .id(rt.getId())
                         .name(rt.getName())
@@ -97,7 +97,7 @@ public class HotelMapper {
                 .status(hotel.getStatus())
                 .managerId(hotel.getManagerId())
                 .amenities(amenities)
-                .roomTypes(roomTypes)
+                .rooms(rooms)
                 .createdAt(hotel.getCreatedAt())
                 .updatedAt(hotel.getUpdatedAt())
                 .build();

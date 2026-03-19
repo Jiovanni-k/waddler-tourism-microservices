@@ -4,7 +4,7 @@ import lombok.*;
 import java.math.BigDecimal;
 
 /**
- * STUB — Full implementation owned by the RoomType module team.
+ * STUB — Full implementation owned by the Room module team.
  */
 public class RoomDto {
 

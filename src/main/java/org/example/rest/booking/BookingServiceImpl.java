@@ -2,12 +2,8 @@ package org.example.rest.booking;
 
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
-import org.example.rest.cancellationpolicy.CancellationPolicy;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
-import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
 import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
-import org.example.rest.cancellationpolicy.CancellationPolicyNotBelongToHotelException;
-import org.example.rest.hotel.HotelRepository;
 import org.example.rest.notification.EmailService;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
@@ -34,34 +30,31 @@ public class BookingServiceImpl implements BookingService {
     private final BookingRepository repository;
     private final BookingMapper mapper;
     private final UserRepository userRepository;
-    private final HotelRepository hotelRepository;
     private final EmailService emailService;
-    private final CancellationPolicyRepository cancellationPolicyRepository;
     private final RoomRepository roomRepository;
+    private final CancellationPolicyRepository cancellationPolicyRepository;
 
     @Override
     public BookingResponseDto create(BookingRequestDto dto) {
-        // fetch the room type — this gives us access to the hotel as well
-        Room room = roomRepository.findById(dto.getRoomTypeId())
-                .orElseThrow(() -> new IllegalArgumentException("Room type not found with id: " + dto.getRoomTypeId()));
+        // fetch the room — gives us access to the hotel and the assigned policy ID
+        Room room = roomRepository.findById(dto.getRoomId())
+                .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
 
         Booking booking = mapper.toEntity(dto, room);
 
-        // ── Copy cancellation policy snapshot if provided ─────────────────────
-        if (dto.getCancellationPolicyId() != null) {
-            CancellationPolicy policy = cancellationPolicyRepository
-                    .findById(dto.getCancellationPolicyId())
-                    .orElseThrow(() -> new CancellationPolicyNotFoundException(dto.getCancellationPolicyId()));
-
-            // verify the policy belongs to the same hotel as the room type
-            Long hotelId = room.getHotel().getId();
-            if (!policy.getHotel().getId().equals(hotelId))
-                throw new CancellationPolicyNotBelongToHotelException(dto.getCancellationPolicyId(), hotelId);
-
-            booking.setCancellationPolicyName(policy.getName());
-            booking.setCancellationPolicyDescription(policy.getDescription());
-            booking.setCancellationDaysBeforeCheckin(policy.getDaysBeforeCheckin());
-            booking.setCancellationRefundPercentage(policy.getRefundPercentage());
+        // ── Copy cancellation policy snapshot ─────────────────────────────────
+        // The room holds a cancellationPolicyId referencing one of the hotel's policies.
+        // We fetch that policy and copy its terms into the booking as a snapshot.
+        // After this point the snapshot is locked in forever — hotel policy changes
+        // do not affect existing bookings.
+        if (room.getCancellationPolicyId() != null) {
+            cancellationPolicyRepository.findById(room.getCancellationPolicyId())
+                    .ifPresent(policy -> {
+                        booking.setCancellationPolicyName(policy.getName());
+                        booking.setCancellationPolicyDescription(policy.getDescription());
+                        booking.setCancellationDaysBeforeCheckin(policy.getDaysBeforeCheckin());
+                        booking.setCancellationRefundPercentage(policy.getRefundPercentage());
+                    });
         }
 
         Booking saved = repository.save(booking);
@@ -168,7 +161,7 @@ public class BookingServiceImpl implements BookingService {
         if (booking.getStatus() == BookingStatus.COMPLETED)
             throw new BookingForbiddenActionException("Cannot cancel a completed booking");
 
-        // ── Smart refund calculation ──────────────────────────────────────────
+        // ── Smart refund calculation using the snapshot ───────────────────────
         if (booking.getCancellationPolicyName() != null
                 && booking.getCancellationDaysBeforeCheckin() != null
                 && booking.getCancellationRefundPercentage() != null
@@ -217,10 +210,9 @@ public class BookingServiceImpl implements BookingService {
             throw new BookingForbiddenActionException(
                     "Cannot update a booking with status: " + booking.getStatus());
 
-        // if roomType is changing, fetch the new one
-        if (!booking.getRoom().getId().equals(dto.getRoomTypeId())) {
-            Room room = roomRepository.findById(dto.getRoomTypeId())
-                    .orElseThrow(() -> new IllegalArgumentException("Room type not found with id: " + dto.getRoomTypeId()));
+        if (!booking.getRoom().getId().equals(dto.getRoomId())) {
+            Room room = roomRepository.findById(dto.getRoomId())
+                    .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
             booking.setRoom(room);
         }
 
@@ -228,7 +220,6 @@ public class BookingServiceImpl implements BookingService {
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
         booking.setTotalPrice(dto.getTotalPrice());
-        // cancellation policy is locked in at creation — cannot be changed
 
         log.info("Updated booking id={}", id);
         return mapper.toResponseDto(repository.save(booking));

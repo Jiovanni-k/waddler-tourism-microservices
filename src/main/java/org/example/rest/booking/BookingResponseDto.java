@@ -16,11 +16,11 @@ public class BookingResponseDto {
     private Long id;
     private Long userId;
 
-    // room type info
-    private Long roomTypeId;
-    private String roomTypeName;
+    // room info
+    private Long roomId;
+    private String roomName;
 
-    // hotel info — accessible via roomType
+    // hotel info — accessible via room
     private Long hotelId;
     private String hotelName;
 

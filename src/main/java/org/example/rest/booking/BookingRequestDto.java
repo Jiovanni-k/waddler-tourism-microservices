@@ -14,8 +14,8 @@ public class BookingRequestDto {
     @NotNull(message = "User ID is required")
     private Long userId;
 
-    @NotNull(message = "Room type ID is required")
-    private Long roomTypeId;
+    @NotNull(message = "Room ID is required")
+    private Long roomId;
 
     @NotNull(message = "Check-in date is required")
     private LocalDate checkInDate;
@@ -28,7 +28,4 @@ public class BookingRequestDto {
 
     @Positive(message = "Total price must be positive")
     private Double totalPrice;
-
-    // optional — guest picks a cancellation policy from the hotel's available ones
-    private Long cancellationPolicyId;
 }

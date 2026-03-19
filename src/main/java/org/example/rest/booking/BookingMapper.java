@@ -28,10 +28,10 @@ public class BookingMapper {
         dto.setUserId(booking.getUserId());
 
         // room type info
-        dto.setRoomTypeId(booking.getRoom().getId());
-        dto.setRoomTypeName(booking.getRoom().getName());
+        dto.setRoomId(booking.getRoom().getId());
+        dto.setRoomName(booking.getRoom().getName());
 
-        // hotel info — via roomType
+        // hotel info — via room
         dto.setHotelId(booking.getRoom().getHotel().getId());
         dto.setHotelName(booking.getRoom().getHotel().getName());
 

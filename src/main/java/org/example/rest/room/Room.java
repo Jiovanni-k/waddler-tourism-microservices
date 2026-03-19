@@ -38,42 +38,42 @@ public class Room {
     @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
 
+    // The cancellation policy assigned to this room — stored as a plain ID.
+    // No JPA relationship — the policy belongs to the hotel, not the room.
+    // The booking service reads the hotel's policy list and matches by this ID.
+    @Column(name = "cancellation_policy_id")
+    private Long cancellationPolicyId;
+
     @Column(nullable = false, length = 100)
-    private String name;              // e.g. "Deluxe King", "Standard Twin"
+    private String name;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
     @Column(nullable = false)
-    private Integer maxCapacity;      // max number of guests
+    private Integer maxCapacity;
 
     @Column(nullable = false)
-    private Integer totalRooms;       // physical rooms of this type in the hotel
+    private Integer totalRooms;
 
-    // Base price per night — used when no PricingRule applies
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal basePrice;
 
     @Column(length = 50)
-    private String bedType;           // e.g. "King", "Twin", "Double"
+    private String bedType;
 
     @Column(nullable = false)
     @Builder.Default
-    private Boolean active = true;    // soft-disable a room type without deleting
+    private Boolean active = true;
 
-    // Inventory entries (one per date)
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Inventory> inventories = new ArrayList<>();
 
-    // Pricing rules for this room type
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<PricingRule> pricingRules = new ArrayList<>();
 
-    // All bookings made for this room type
-    // FetchType.LAZY — never load all bookings unless explicitly needed
-    // No cascade, no orphanRemoval — bookings have their own lifecycle
     @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Booking> bookings = new ArrayList<>();
@@ -84,8 +84,6 @@ public class Room {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
-    // ── helpers ───────────────────────────────────────────────���───────────────
 
     public void addInventory(Inventory inventory) {
         inventories.add(inventory);

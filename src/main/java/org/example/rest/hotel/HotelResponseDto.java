@@ -36,7 +36,7 @@ public class HotelResponseDto {
         private HotelStatus status;
         private Long managerId;
         private List<AmenityDto.Response> amenities;   // ← owned by amenity package
-        private List<RoomDto.SummaryResponse> roomTypes; // ← owned by hotel package
+        private List<RoomDto.SummaryResponse> rooms; // ← owned by hotel package
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
     }
