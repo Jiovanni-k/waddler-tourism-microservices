@@ -1,4 +1,4 @@
-package org.example.rest.roomType;
+package org.example.rest.room;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,9 +16,9 @@ import java.util.List;
 
 @Entity
 @Table(
-        name = "room_types",
+        name = "rooms",
         uniqueConstraints = @UniqueConstraint(
-                name = "uq_roomtype_hotel_name",
+                name = "uq_room_hotel_name",
                 columnNames = {"hotel_id", "name"}
         )
 )
@@ -27,7 +27,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class RoomType {
+public class Room {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -62,19 +62,19 @@ public class RoomType {
     private Boolean active = true;    // soft-disable a room type without deleting
 
     // Inventory entries (one per date)
-    @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Inventory> inventories = new ArrayList<>();
 
     // Pricing rules for this room type
-    @OneToMany(mappedBy = "roomType", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<PricingRule> pricingRules = new ArrayList<>();
 
     // All bookings made for this room type
     // FetchType.LAZY — never load all bookings unless explicitly needed
     // No cascade, no orphanRemoval — bookings have their own lifecycle
-    @OneToMany(mappedBy = "roomType", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Booking> bookings = new ArrayList<>();
 
@@ -89,21 +89,21 @@ public class RoomType {
 
     public void addInventory(Inventory inventory) {
         inventories.add(inventory);
-        inventory.setRoomType(this);
+        inventory.setRoom(this);
     }
 
     public void removeInventory(Inventory inventory) {
         inventories.remove(inventory);
-        inventory.setRoomType(null);
+        inventory.setRoom(null);
     }
 
     public void addPricingRule(PricingRule rule) {
         pricingRules.add(rule);
-        rule.setRoomType(this);
+        rule.setRoom(this);
     }
 
     public void removePricingRule(PricingRule rule) {
         pricingRules.remove(rule);
-        rule.setRoomType(null);
+        rule.setRoom(null);
     }
 }

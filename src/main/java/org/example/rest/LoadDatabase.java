@@ -280,9 +280,9 @@ class LoadDatabase {
             // ── Bookings ──────────────────────────────────────────────────────
 
             // ── Bookings ──────────────────────────────────────────────────────
-            // TODO: booking seed will be added once RoomType seeding is in place
-            // Bookings now require a proper RoomType entity reference (not a plain Long)
-            log.info("Skipping booking seed — requires RoomType seed to be implemented first");
+            // TODO: booking seed will be added once Room seeding is in place
+            // Bookings now require a proper Room entity reference (not a plain Long)
+            log.info("Skipping booking seed — requires Room seed to be implemented first");
         };
     }
 

@@ -2,7 +2,7 @@ package org.example.rest.bookingItem;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.rest.roomType.RoomType;
+import org.example.rest.room.Room;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -28,7 +28,7 @@ public class BookingItem {
     // Which room type was booked
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "room_type_id", nullable = false)
-    private RoomType roomType;
+    private Room room;
 
     @Column(nullable = false)
     private LocalDate checkIn;

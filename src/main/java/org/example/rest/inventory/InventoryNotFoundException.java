@@ -6,7 +6,7 @@ public class InventoryNotFoundException extends RuntimeException {
         super("Inventory not found with id: " + id);
     }
 
-    public InventoryNotFoundException(Long roomTypeId, java.time.LocalDate date) {
-        super("Inventory not found for roomTypeId: " + roomTypeId + " on date: " + date);
+    public InventoryNotFoundException(Long roomId, java.time.LocalDate date) {
+        super("Inventory not found for roomId: " + roomId + " on date: " + date);
     }
 }

@@ -1,10 +1,9 @@
 package org.example.rest.booking;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import lombok.*;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
-import org.example.rest.roomType.RoomType;
+import org.example.rest.room.Room;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -27,10 +26,10 @@ public class Booking {
 
     private Long userId;
 
-    // proper relationship — hotel is accessible via booking.getRoomType().getHotel()
+    // proper relationship — hotel is accessible via booking.getRoom().getHotel()
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "room_type_id", nullable = false)
-    private RoomType roomType;
+    @JoinColumn(name = "room_id", nullable = false)
+    private Room room;
 
     private Integer numberOfGuests;
 

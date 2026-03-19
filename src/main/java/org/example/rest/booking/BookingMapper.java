@@ -1,6 +1,6 @@
 package org.example.rest.booking;
 
-import org.example.rest.roomType.RoomType;
+import org.example.rest.room.Room;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -8,10 +8,10 @@ import java.time.LocalDateTime;
 @Component
 public class BookingMapper {
 
-    public Booking toEntity(BookingRequestDto dto, RoomType roomType) {
+    public Booking toEntity(BookingRequestDto dto, Room room) {
         Booking booking = new Booking();
         booking.setUserId(dto.getUserId());
-        booking.setRoomType(roomType);
+        booking.setRoom(room);
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
@@ -28,12 +28,12 @@ public class BookingMapper {
         dto.setUserId(booking.getUserId());
 
         // room type info
-        dto.setRoomTypeId(booking.getRoomType().getId());
-        dto.setRoomTypeName(booking.getRoomType().getName());
+        dto.setRoomTypeId(booking.getRoom().getId());
+        dto.setRoomTypeName(booking.getRoom().getName());
 
         // hotel info — via roomType
-        dto.setHotelId(booking.getRoomType().getHotel().getId());
-        dto.setHotelName(booking.getRoomType().getHotel().getName());
+        dto.setHotelId(booking.getRoom().getHotel().getId());
+        dto.setHotelName(booking.getRoom().getHotel().getName());
 
         dto.setCheckInDate(booking.getCheckInDate());
         dto.setCheckOutDate(booking.getCheckOutDate());

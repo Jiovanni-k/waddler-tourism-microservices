@@ -2,7 +2,7 @@ package org.example.rest.pricingRule;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.rest.roomType.RoomType;
+import org.example.rest.room.Room;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -25,7 +25,7 @@ public class PricingRule {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "room_type_id", nullable = false)
-    private RoomType roomType;
+    private Room room;
 
     @Column(nullable = false, length = 100)
     private String name;               // e.g. "Eid Holiday Rate", "Weekend Surcharge"

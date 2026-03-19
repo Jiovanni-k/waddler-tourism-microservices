@@ -15,10 +15,10 @@ public class BookingSpecification {
                 : cb.equal(root.get("status"), status);
     }
 
-    // hotel is now accessed via roomType
+    // hotel is now accessed via room
     public static Specification<Booking> hasHotelId(Long hotelId) {
         return (root, query, cb) -> hotelId == null ? null
-                : cb.equal(root.get("roomType").get("hotel").get("id"), hotelId);
+                : cb.equal(root.get("room").get("hotel").get("id"), hotelId);
     }
 
     public static Specification<Booking> minPrice(Double minPrice) {

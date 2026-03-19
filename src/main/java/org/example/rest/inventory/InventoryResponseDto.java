@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 public class InventoryResponseDto {
 
     private Long id;
-    private Long roomTypeId;
-    private String roomTypeName;
+    private Long roomId;
+    private String roomName;
     private LocalDate date;
     private Integer totalRooms;
     private Integer availableRooms;

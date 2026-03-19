@@ -9,8 +9,8 @@ import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotBelongToHotelException;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.notification.EmailService;
-import org.example.rest.roomType.RoomType;
-import org.example.rest.roomType.RoomTypeRepository;
+import org.example.rest.room.Room;
+import org.example.rest.room.RoomRepository;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserRole;
 import org.slf4j.Logger;
@@ -37,15 +37,15 @@ public class BookingServiceImpl implements BookingService {
     private final HotelRepository hotelRepository;
     private final EmailService emailService;
     private final CancellationPolicyRepository cancellationPolicyRepository;
-    private final RoomTypeRepository roomTypeRepository;
+    private final RoomRepository roomRepository;
 
     @Override
     public BookingResponseDto create(BookingRequestDto dto) {
         // fetch the room type — this gives us access to the hotel as well
-        RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId())
+        Room room = roomRepository.findById(dto.getRoomTypeId())
                 .orElseThrow(() -> new IllegalArgumentException("Room type not found with id: " + dto.getRoomTypeId()));
 
-        Booking booking = mapper.toEntity(dto, roomType);
+        Booking booking = mapper.toEntity(dto, room);
 
         // ── Copy cancellation policy snapshot if provided ─────────────────────
         if (dto.getCancellationPolicyId() != null) {
@@ -54,7 +54,7 @@ public class BookingServiceImpl implements BookingService {
                     .orElseThrow(() -> new CancellationPolicyNotFoundException(dto.getCancellationPolicyId()));
 
             // verify the policy belongs to the same hotel as the room type
-            Long hotelId = roomType.getHotel().getId();
+            Long hotelId = room.getHotel().getId();
             if (!policy.getHotel().getId().equals(hotelId))
                 throw new CancellationPolicyNotBelongToHotelException(dto.getCancellationPolicyId(), hotelId);
 
@@ -65,9 +65,9 @@ public class BookingServiceImpl implements BookingService {
         }
 
         Booking saved = repository.save(booking);
-        log.info("Created booking id={} for hotelId={}", saved.getId(), roomType.getHotel().getId());
+        log.info("Created booking id={} for hotelId={}", saved.getId(), room.getHotel().getId());
 
-        String hotelName = roomType.getHotel().getName();
+        String hotelName = room.getHotel().getName();
 
         // Email to the guest
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
@@ -148,7 +148,7 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = saved.getRoomType().getHotel().getName();
+                String hotelName = saved.getRoom().getHotel().getName();
                 emailService.sendBookingConfirmation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking confirmation email could not be sent — {}", e.getMessage());
@@ -197,7 +197,7 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = saved.getRoomType().getHotel().getName();
+                String hotelName = saved.getRoom().getHotel().getName();
                 emailService.sendBookingCancellation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking cancellation email could not be sent — {}", e.getMessage());
@@ -218,10 +218,10 @@ public class BookingServiceImpl implements BookingService {
                     "Cannot update a booking with status: " + booking.getStatus());
 
         // if roomType is changing, fetch the new one
-        if (!booking.getRoomType().getId().equals(dto.getRoomTypeId())) {
-            RoomType roomType = roomTypeRepository.findById(dto.getRoomTypeId())
+        if (!booking.getRoom().getId().equals(dto.getRoomTypeId())) {
+            Room room = roomRepository.findById(dto.getRoomTypeId())
                     .orElseThrow(() -> new IllegalArgumentException("Room type not found with id: " + dto.getRoomTypeId()));
-            booking.setRoomType(roomType);
+            booking.setRoom(room);
         }
 
         booking.setCheckInDate(dto.getCheckInDate());

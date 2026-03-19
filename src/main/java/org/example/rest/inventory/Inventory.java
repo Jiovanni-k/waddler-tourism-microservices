@@ -2,7 +2,7 @@ package org.example.rest.inventory;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.rest.roomType.RoomType;
+import org.example.rest.room.Room;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDate;
@@ -29,7 +29,7 @@ public class Inventory {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "room_type_id", nullable = false)
-    private RoomType roomType;
+    private Room room;
 
     // One row per date — e.g. 2026-07-15
     @Column(nullable = false)

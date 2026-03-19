@@ -1,4 +1,4 @@
-package org.example.rest.roomType;
+package org.example.rest.room;
 
 import lombok.*;
 import java.math.BigDecimal;
@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 /**
  * STUB — Full implementation owned by the RoomType module team.
  */
-public class RoomTypeDto {
+public class RoomDto {
 
     @Data @Builder @NoArgsConstructor @AllArgsConstructor
     public static class SummaryResponse {

@@ -9,17 +9,17 @@ public interface InventoryService {
 
     InventoryResponseDto getById(Long id);
 
-    InventoryResponseDto getByRoomTypeAndDate(Long roomTypeId, LocalDate date);
+    InventoryResponseDto getByRoomAndDate(Long roomId, LocalDate date);
 
-    List<InventoryResponseDto> getByRoomType(Long roomTypeId);
+    List<InventoryResponseDto> getByRoom(Long roomId);
 
-    List<InventoryResponseDto> getByRoomTypeAndDateRange(Long roomTypeId, LocalDate dateFrom, LocalDate dateTo);
+    List<InventoryResponseDto> getByRoomAndDateRange(Long roomId, LocalDate dateFrom, LocalDate dateTo);
 
     InventoryResponseDto update(Long id, InventoryRequestDto dto);
 
-    InventoryResponseDto reserve(Long roomTypeId, LocalDate date, int count);
+    InventoryResponseDto reserve(Long roomId, LocalDate date, int count);
 
-    InventoryResponseDto release(Long roomTypeId, LocalDate date, int count);
+    InventoryResponseDto release(Long roomId, LocalDate date, int count);
 
     void delete(Long id);
 }
