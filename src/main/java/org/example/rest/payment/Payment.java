@@ -1,9 +1,9 @@
-
 package org.example.rest.payment;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.rest.booking.Booking;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = "booking")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Payment {
 
@@ -35,12 +35,13 @@ public class Payment {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @NotNull(message = "Booking ID is required")
-    @Column(name = "booking_id", nullable = false)
-    private Long bookingId;
+    // relation to booking — no cascade, payment has its own lifecycle
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "booking_id", nullable = false)
+    private Booking booking;
 
     @NotNull(message = "Amount is required")
-    @Min(value = 0, message = "Amount must be 0 or greater")
+    @DecimalMin(value = "0.00", message = "Amount must be 0 or greater")
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal amount;
 
@@ -56,7 +57,7 @@ public class Payment {
 
     @NotNull(message = "Payment status is required")
     @Enumerated(EnumType.STRING)
-    @Column(name = "payment_status", nullable = false, length = 20)
+    @Column(name = "payment_status", nullable = false, length = 30)
     private PaymentStatus paymentStatus = PaymentStatus.PENDING;
 
     @Column(name = "payment_intent_id", length = 100)
@@ -65,6 +66,8 @@ public class Payment {
     @Column(name = "transaction_id", length = 100)
     private String transactionId;
 
+    // JSON array of split payment info: [{"userId": 1, "amount": 50.00}, ...]
+    // only populated when paymentMethod = SPLIT
     @Column(name = "split_between_users", columnDefinition = "TEXT")
     private String splitBetweenUsers;
 

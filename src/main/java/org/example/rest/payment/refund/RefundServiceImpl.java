@@ -1,7 +1,9 @@
-
 package org.example.rest.payment.refund;
 
+import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.booking.Booking;
+import org.example.rest.booking.BookingStatus;
 import org.example.rest.payment.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,13 +15,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class RefundServiceImpl implements RefundService {
 
     private static final Logger log = LoggerFactory.getLogger(RefundServiceImpl.class);
@@ -28,30 +33,71 @@ public class RefundServiceImpl implements RefundService {
     private final RefundRepository refundRepository;
     private final PaymentRepository paymentRepository;
     private final RefundMapper refundMapper;
-    private final PaymentMapper paymentMapper;
-
-    public RefundServiceImpl(RefundRepository refundRepository,
-                             PaymentRepository paymentRepository,
-                             RefundMapper refundMapper,
-                             PaymentMapper paymentMapper) {
-        this.refundRepository = refundRepository;
-        this.paymentRepository = paymentRepository;
-        this.refundMapper = refundMapper;
-        this.paymentMapper = paymentMapper;
-    }
 
     @Override
     @Transactional
     public RefundResponseDto createRefund(Long requestedByUserId, RefundRequestDto request) {
+        // fetch the payment
         Payment payment = paymentRepository.findById(request.getPaymentId())
                 .orElseThrow(() -> new PaymentNotFoundException(request.getPaymentId()));
 
+        // payment must be SUCCEEDED or PARTIALLY_REFUNDED to allow refund
         if (payment.getPaymentStatus() != PaymentStatus.SUCCEEDED &&
                 payment.getPaymentStatus() != PaymentStatus.PARTIALLY_REFUNDED) {
-            throw new PaymentForbiddenActionException(
+            throw new RefundNotAllowedException(
                     "Payment cannot be refunded. Current status: " + payment.getPaymentStatus());
         }
 
+        // get the booking from the payment
+        Booking booking = payment.getBooking();
+
+        // booking must be CANCELLED to allow refund
+        if (booking.getStatus() != BookingStatus.CANCELLED) {
+            throw new RefundNotAllowedException(
+                    "Refund is only allowed for cancelled bookings. Booking status: " + booking.getStatus());
+        }
+
+        // ── Calculate refund amount from booking's cancellation policy snapshot ──
+        // Read the policy terms that were locked in at booking creation time.
+        // This is the correct amount regardless of what the hotel's current policy is.
+        BigDecimal refundAmount;
+        BigDecimal refundPercentage;
+
+        if (booking.getCancellationPolicyName() != null
+                && booking.getCancellationDaysBeforeCheckin() != null
+                && booking.getCancellationRefundPercentage() != null
+                && booking.getCheckInDate() != null
+                && booking.getTotalPrice() != null) {
+
+            // check if cancellation was done within the allowed window
+            // we use createdAt of the payment as the reference cancellation date
+            long daysUntilCheckIn = ChronoUnit.DAYS.between(
+                    LocalDate.now(), booking.getCheckInDate());
+
+            if (daysUntilCheckIn >= booking.getCancellationDaysBeforeCheckin()) {
+                // within the refund window — apply the refund percentage
+                refundPercentage = booking.getCancellationRefundPercentage();
+                refundAmount = BigDecimal.valueOf(booking.getTotalPrice())
+                        .multiply(refundPercentage)
+                        .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+                log.info("Refund eligible — {}% of {} = {}",
+                        refundPercentage, booking.getTotalPrice(), refundAmount);
+            } else {
+                // outside the refund window — no refund
+                throw new RefundNotAllowedException(
+                        "Cancellation deadline has passed. Policy: " +
+                                booking.getCancellationPolicyName().getDisplayName() +
+                                " requires cancellation at least " +
+                                booking.getCancellationDaysBeforeCheckin() +
+                                " days before check-in. Days remaining: " + daysUntilCheckIn);
+            }
+        } else {
+            // no policy on the booking — no refund
+            throw new RefundNotAllowedException(
+                    "This booking has no cancellation policy. No refund is applicable.");
+        }
+
+        // check if refund amount exceeds what has already been refunded
         BigDecimal alreadyRefunded = refundRepository.findByPaymentId(payment.getId()).stream()
                 .filter(r -> r.getStatus() == RefundStatus.COMPLETED)
                 .map(Refund::getAmount)
@@ -59,26 +105,25 @@ public class RefundServiceImpl implements RefundService {
 
         BigDecimal availableForRefund = payment.getAmount().subtract(alreadyRefunded);
 
-        if (request.getAmount().compareTo(availableForRefund) > 0) {
-            throw new IllegalArgumentException(
-                    String.format("Refund amount (%.2f) exceeds available amount (%.2f)",
-                            request.getAmount(), availableForRefund));
+        if (refundAmount.compareTo(availableForRefund) > 0) {
+            refundAmount = availableForRefund; // cap at available amount
         }
 
-        BigDecimal percentage = request.getAmount()
-                .multiply(new BigDecimal("100"))
-                .divide(payment.getAmount(), 2, RoundingMode.HALF_UP);
+        if (refundAmount.compareTo(BigDecimal.ZERO) == 0) {
+            throw new RefundNotAllowedException("No refundable amount remaining for this payment.");
+        }
 
+        // create and save the refund
         String refundCode = generateRefundCode();
-        Refund refund = refundMapper.toEntity(request, payment.getId(), refundCode, percentage);
+        Refund refund = refundMapper.toEntity(request, payment.getId(), refundCode, refundPercentage);
+        refund.setAmount(refundAmount);
         refund.setCurrency(payment.getCurrency());
-
         refund.setStatus(RefundStatus.COMPLETED);
         refund.setProcessedAt(LocalDateTime.now());
-
         refund = refundRepository.save(refund);
 
-        BigDecimal totalRefunded = alreadyRefunded.add(request.getAmount());
+        // update payment status
+        BigDecimal totalRefunded = alreadyRefunded.add(refundAmount);
         if (totalRefunded.compareTo(payment.getAmount()) >= 0) {
             payment.setPaymentStatus(PaymentStatus.REFUNDED);
         } else {
@@ -86,7 +131,8 @@ public class RefundServiceImpl implements RefundService {
         }
         paymentRepository.save(payment);
 
-        log.info("Created refund id={} code={} for paymentId={}", refund.getId(), refundCode, payment.getId());
+        log.info("Created refund id={} code={} amount={} for paymentId={}",
+                refund.getId(), refundCode, refundAmount, payment.getId());
         return refundMapper.toDto(refund);
     }
 

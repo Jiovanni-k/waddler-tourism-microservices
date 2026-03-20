@@ -12,7 +12,6 @@ public class RefundMapper {
         Refund refund = new Refund();
         refund.setPaymentId(paymentId);
         refund.setRefundCode(refundCode);
-        refund.setAmount(dto.getAmount());
         refund.setCurrency("USD"); // Will be updated from payment in service
         refund.setRefundPercentage(percentage);
         refund.setReason(dto.getReason());

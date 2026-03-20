@@ -1,4 +1,3 @@
-
 package org.example.rest.payment;
 
 import org.springframework.data.jpa.domain.Specification;
@@ -17,7 +16,7 @@ public final class PaymentSpecifications {
 
     public static Specification<Payment> hasBookingId(Long bookingId) {
         return (root, query, cb) ->
-                bookingId == null ? null : cb.equal(root.get("bookingId"), bookingId);
+                bookingId == null ? null : cb.equal(root.get("booking").get("id"), bookingId);
     }
 
     public static Specification<Payment> hasStatus(PaymentStatus status) {

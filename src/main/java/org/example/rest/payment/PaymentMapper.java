@@ -1,17 +1,18 @@
-
 package org.example.rest.payment;
 
+import org.example.rest.booking.Booking;
 import org.springframework.stereotype.Component;
 
 @Component
 public class PaymentMapper {
 
-    public Payment toEntity(PaymentRequestDto dto, Long userId, String paymentCode) {
+    public Payment toEntity(PaymentRequestDto dto, Long userId, String paymentCode, Booking booking) {
         if (dto == null) return null;
 
         Payment payment = new Payment();
         payment.setPaymentCode(paymentCode);
         payment.setUserId(userId);
+        payment.setBooking(booking);
         payment.setAmount(dto.getAmount());
         payment.setCurrency(dto.getCurrency() != null ? dto.getCurrency() : "USD");
         payment.setPaymentMethod(dto.getPaymentMethod());
@@ -29,7 +30,7 @@ public class PaymentMapper {
         dto.setId(payment.getId());
         dto.setPaymentCode(payment.getPaymentCode());
         dto.setUserId(payment.getUserId());
-        dto.setBookingId(payment.getBookingId());
+        dto.setBookingId(payment.getBooking().getId());
         dto.setAmount(payment.getAmount());
         dto.setCurrency(payment.getCurrency());
         dto.setPaymentMethod(payment.getPaymentMethod());

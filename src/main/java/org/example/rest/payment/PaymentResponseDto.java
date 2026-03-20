@@ -1,4 +1,3 @@
-
 package org.example.rest.payment;
 
 import lombok.*;
@@ -24,7 +23,7 @@ public class PaymentResponseDto {
     private PaymentStatus paymentStatus;
     private String paymentIntentId;
     private String transactionId;
-    private String splitBetweenUsers; // JSON string or null
+    private String splitBetweenUsers;
     private Boolean fraudDetectionFlag;
     private LocalDateTime processedAt;
     private LocalDateTime failedAt;

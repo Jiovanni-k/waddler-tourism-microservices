@@ -1,4 +1,3 @@
-
 package org.example.rest.payment;
 
 import org.example.rest.PagedResponse;
@@ -30,8 +29,6 @@ public interface PaymentService {
     );
 
     PagedResponse<PaymentResponseDto> getUserPaymentHistory(Long userId, Pageable pageable);
-
-    PaymentResponseDto simulatePaymentResult(Long paymentId, boolean success);
 
     void flagForFraudDetection(Long paymentId);
 

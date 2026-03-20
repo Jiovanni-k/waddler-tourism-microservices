@@ -1,4 +1,3 @@
-
 package org.example.rest.payment;
 
 import org.springframework.data.domain.Page;
@@ -15,11 +14,11 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
 
     Page<Payment> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
 
-    List<Payment> findByBookingId(Long bookingId);
+    List<Payment> findByBooking_Id(Long bookingId);
 
     List<Payment> findByPaymentStatus(PaymentStatus status);
 
     List<Payment> findByFraudDetectionFlag(Boolean fraudDetectionFlag);
 
-    boolean existsByBookingIdAndPaymentStatusIn(Long bookingId, List<PaymentStatus> statuses);
+    boolean existsByBooking_IdAndPaymentStatusIn(Long bookingId, List<PaymentStatus> statuses);
 }
