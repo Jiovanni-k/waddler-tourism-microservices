@@ -21,7 +21,11 @@ public enum UserRole {
                     UserAuthority.VIEW_EVENT_RESERVATION,
                     UserAuthority.CREATE_EVENT_RESERVATION,
                     UserAuthority.CANCEL_EVENT_RESERVATION,
-                    UserAuthority.VIEW_CONTACT
+                    UserAuthority.VIEW_CONTACT,
+                    UserAuthority.CREATE_PAYMENT,
+                    UserAuthority.VIEW_PAYMENT,
+                    UserAuthority.CREATE_REFUND,
+                    UserAuthority.VIEW_REFUND
             );
         }
     },
@@ -50,7 +54,10 @@ public enum UserRole {
                     UserAuthority.DELETE_REVIEW,
                     UserAuthority.VIEW_EVENT_RESERVATION,
                     UserAuthority.CONFIRM_EVENT_RESERVATION,
-                    UserAuthority.CANCEL_EVENT_RESERVATION
+                    UserAuthority.CANCEL_EVENT_RESERVATION,
+                    UserAuthority.VIEW_PAYMENT,
+                    UserAuthority.MANAGE_PAYMENT,
+                    UserAuthority.VIEW_REFUND
             );
         }
     },

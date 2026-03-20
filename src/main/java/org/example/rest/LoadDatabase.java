@@ -9,6 +9,13 @@ import org.example.rest.eventreservation.*;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.hotel.HotelStatus;
+import org.example.rest.payment.Payment;
+import org.example.rest.payment.PaymentMethod;
+import org.example.rest.payment.PaymentRepository;
+import org.example.rest.payment.PaymentStatus;
+import org.example.rest.payment.refund.Refund;
+import org.example.rest.payment.refund.RefundRepository;
+import org.example.rest.payment.refund.RefundStatus;
 import org.example.rest.review.*;
 import org.example.rest.tablereservation.*;
 import org.slf4j.Logger;
@@ -493,4 +500,109 @@ class LoadDatabase {
             log.info("Loaded {} event reservations", reservations.size());
         };
     }
+
+    @Bean
+    CommandLineRunner initPayments(
+            PaymentRepository paymentRepository,
+            RefundRepository refundRepository,
+            BookingRepository bookingRepository) {
+        return args -> {
+
+            if (paymentRepository.count() > 0) {
+                log.info("Database already initialized (payments exist), skipping load");
+                return;
+            }
+
+            // payments require bookings — skip if no bookings exist yet
+            List<Booking> bookings = bookingRepository.findAll();
+            if (bookings.isEmpty()) {
+                log.warn("No bookings found — skipping payment and refund seed");
+                return;
+            }
+
+            // seed payments for first 2 bookings
+            Booking booking1 = bookings.get(0);
+            Booking booking2 = bookings.size() > 1 ? bookings.get(1) : booking1;
+
+            List<Payment> payments = new ArrayList<>();
+
+            // P1 — SUCCEEDED payment for booking1 — credit card
+            Payment p1 = new Payment();
+            p1.setPaymentCode("PAY-2026-000001");
+            p1.setUserId(booking1.getUserId());
+            p1.setBooking(booking1);
+            p1.setAmount(BigDecimal.valueOf(booking1.getTotalPrice()));
+            p1.setCurrency("USD");
+            p1.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+            p1.setPaymentStatus(PaymentStatus.SUCCEEDED);
+            p1.setPaymentIntentId("PI_000000000001");
+            p1.setTransactionId("TXN-00000001");
+            p1.setFraudDetectionFlag(false);
+            p1.setProcessedAt(LocalDateTime.now().minusDays(2));
+            payments.add(p1);
+
+            // P2 — FAILED payment for booking2 — debit card
+            Payment p2 = new Payment();
+            p2.setPaymentCode("PAY-2026-000002");
+            p2.setUserId(booking2.getUserId());
+            p2.setBooking(booking2);
+            p2.setAmount(BigDecimal.valueOf(booking2.getTotalPrice()));
+            p2.setCurrency("USD");
+            p2.setPaymentMethod(PaymentMethod.DEBIT_CARD);
+            p2.setPaymentStatus(PaymentStatus.FAILED);
+            p2.setPaymentIntentId("PI_000000000002");
+            p2.setFraudDetectionFlag(false);
+            p2.setFailedAt(LocalDateTime.now().minusDays(1));
+            p2.setFailureReason("Card declined by issuer");
+            payments.add(p2);
+
+            // P3 — SUCCEEDED split payment for booking2
+            Payment p3 = new Payment();
+            p3.setPaymentCode("PAY-2026-000003");
+            p3.setUserId(booking2.getUserId());
+            p3.setBooking(booking2);
+            p3.setAmount(BigDecimal.valueOf(booking2.getTotalPrice()));
+            p3.setCurrency("USD");
+            p3.setPaymentMethod(PaymentMethod.SPLIT);
+            p3.setSplitBetweenUsers("[{\"userId\": 1, \"amount\": " +
+                    booking2.getTotalPrice() / 2 + "}, {\"userId\": 2, \"amount\": " +
+                    booking2.getTotalPrice() / 2 + "}]");
+            p3.setPaymentStatus(PaymentStatus.SUCCEEDED);
+            p3.setPaymentIntentId("PI_000000000003");
+            p3.setTransactionId("TXN-00000003");
+            p3.setFraudDetectionFlag(false);
+            p3.setProcessedAt(LocalDateTime.now().minusHours(12));
+            payments.add(p3);
+
+            List<Payment> savedPayments = paymentRepository.saveAll(payments);
+            log.info("Loaded {} payments", savedPayments.size());
+
+            // ── Refunds ───────────────────────────────────────────────────────
+            // seed a refund for p1 if booking1 is CANCELLED and has a policy
+            if (booking1.getStatus() == BookingStatus.CANCELLED
+                    && booking1.getCancellationRefundPercentage() != null
+                    && booking1.getCancellationRefundPercentage().compareTo(BigDecimal.ZERO) > 0) {
+
+                Refund refund1 = new Refund();
+                refund1.setPaymentId(savedPayments.get(0).getId());
+                refund1.setRefundCode("REF-2026-000001");
+                refund1.setAmount(booking1.getRefundAmount() != null
+                        ? booking1.getRefundAmount()
+                        : BigDecimal.valueOf(booking1.getTotalPrice())
+                        .multiply(booking1.getCancellationRefundPercentage())
+                        .divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP));
+                refund1.setCurrency("USD");
+                refund1.setRefundPercentage(booking1.getCancellationRefundPercentage());
+                refund1.setReason("Guest cancelled within the allowed window");
+                refund1.setStatus(RefundStatus.COMPLETED);
+                refund1.setProcessedAt(LocalDateTime.now().minusDays(1));
+
+                refundRepository.save(refund1);
+                log.info("Loaded 1 refund");
+            } else {
+                log.info("Booking1 not eligible for refund seed — skipping refund seed");
+            }
+        };
+    }
+
 }

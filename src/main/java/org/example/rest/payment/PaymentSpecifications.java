@@ -1,0 +1,56 @@
+package org.example.rest.payment;
+
+import org.springframework.data.jpa.domain.Specification;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public final class PaymentSpecifications {
+
+    private PaymentSpecifications() {}
+
+    public static Specification<Payment> hasUserId(Long userId) {
+        return (root, query, cb) ->
+                userId == null ? null : cb.equal(root.get("userId"), userId);
+    }
+
+    public static Specification<Payment> hasBookingId(Long bookingId) {
+        return (root, query, cb) ->
+                bookingId == null ? null : cb.equal(root.get("booking").get("id"), bookingId);
+    }
+
+    public static Specification<Payment> hasStatus(PaymentStatus status) {
+        return (root, query, cb) ->
+                status == null ? null : cb.equal(root.get("paymentStatus"), status);
+    }
+
+    public static Specification<Payment> hasPaymentMethod(PaymentMethod method) {
+        return (root, query, cb) ->
+                method == null ? null : cb.equal(root.get("paymentMethod"), method);
+    }
+
+    public static Specification<Payment> isFlagged(Boolean flagged) {
+        return (root, query, cb) ->
+                flagged == null ? null : cb.equal(root.get("fraudDetectionFlag"), flagged);
+    }
+
+    public static Specification<Payment> createdAfter(LocalDateTime dateFrom) {
+        return (root, query, cb) ->
+                dateFrom == null ? null : cb.greaterThanOrEqualTo(root.get("createdAt"), dateFrom);
+    }
+
+    public static Specification<Payment> createdBefore(LocalDateTime dateTo) {
+        return (root, query, cb) ->
+                dateTo == null ? null : cb.lessThanOrEqualTo(root.get("createdAt"), dateTo);
+    }
+
+    public static Specification<Payment> minAmount(BigDecimal minAmount) {
+        return (root, query, cb) ->
+                minAmount == null ? null : cb.greaterThanOrEqualTo(root.get("amount"), minAmount);
+    }
+
+    public static Specification<Payment> maxAmount(BigDecimal maxAmount) {
+        return (root, query, cb) ->
+                maxAmount == null ? null : cb.lessThanOrEqualTo(root.get("amount"), maxAmount);
+    }
+}
