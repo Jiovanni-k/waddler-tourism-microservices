@@ -1,9 +1,11 @@
 package org.example.rest.cancellationpolicy;
 
 public enum CancellationPolicyName {
+
     FLEXIBLE("Flexible"),
     MODERATE("Moderate"),
-    STRICT("Strict");
+    STRICT("Strict"),
+    NON_REFUNDABLE("Non-Refundable");
 
     private final String displayName;
 

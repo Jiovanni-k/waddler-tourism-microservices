@@ -1,8 +1,10 @@
 package org.example.rest.booking;
 
 import lombok.*;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -13,16 +15,32 @@ public class BookingResponseDto {
 
     private Long id;
     private Long userId;
+
+    // room info
+    private Long roomId;
+    private String roomName;
+
+    // hotel info — accessible via room
     private Long hotelId;
-    private Long roomTypeId;
+    private String hotelName;
+
     private Integer numberOfGuests;
+    private LocalDate checkInDate;
+    private LocalDate checkOutDate;
     private LocalDateTime bookingDate;
     private BookingStatus status;
     private Double totalPrice;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
-    private Long cancellationPolicyId;
-    private String cancellationPolicyName;
+
+    // embedded cancellation policy snapshot
+    private CancellationPolicyName cancellationPolicyName;
+    private String cancellationPolicyDisplayName;
+    private String cancellationPolicyDescription;
+    private Integer cancellationDaysBeforeCheckin;
     private BigDecimal cancellationRefundPercentage;
 
+    // populated only after cancellation
+    private BigDecimal refundAmount;
+
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

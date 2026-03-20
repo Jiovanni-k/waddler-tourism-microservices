@@ -1,0 +1,107 @@
+package org.example.rest.room;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.example.rest.booking.Booking;
+import org.example.rest.hotel.Hotel;
+import org.example.rest.inventory.Inventory;
+import org.example.rest.pricingRule.PricingRule;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(
+        name = "rooms",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_room_hotel_name",
+                columnNames = {"hotel_id", "name"}
+        )
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Room {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    // Owning hotel
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "hotel_id", nullable = false)
+    private Hotel hotel;
+
+    // The cancellation policy assigned to this room — stored as a plain ID.
+    // No JPA relationship — the policy belongs to the hotel, not the room.
+    // The booking service reads the hotel's policy list and matches by this ID.
+    @Column(name = "cancellation_policy_id")
+    private Long cancellationPolicyId;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
+
+    @Column(nullable = false)
+    private Integer maxCapacity;
+
+    @Column(nullable = false)
+    private Integer totalRooms;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal basePrice;
+
+    @Column(length = 50)
+    private String bedType;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean active = true;
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Inventory> inventories = new ArrayList<>();
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<PricingRule> pricingRules = new ArrayList<>();
+
+    @OneToMany(mappedBy = "room", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Booking> bookings = new ArrayList<>();
+
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+
+    public void addInventory(Inventory inventory) {
+        inventories.add(inventory);
+        inventory.setRoom(this);
+    }
+
+    public void removeInventory(Inventory inventory) {
+        inventories.remove(inventory);
+        inventory.setRoom(null);
+    }
+
+    public void addPricingRule(PricingRule rule) {
+        pricingRules.add(rule);
+        rule.setRoom(this);
+    }
+
+    public void removePricingRule(PricingRule rule) {
+        pricingRules.remove(rule);
+        rule.setRoom(null);
+    }
+}

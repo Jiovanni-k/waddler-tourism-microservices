@@ -1,10 +1,9 @@
 package org.example.rest.booking;
 
 import jakarta.validation.constraints.*;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
+import lombok.*;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -12,20 +11,21 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class BookingRequestDto {
 
-    @NotNull
+    @NotNull(message = "User ID is required")
     private Long userId;
 
-    @NotNull
-    private Long hotelId;
+    @NotNull(message = "Room ID is required")
+    private Long roomId;
 
-    @NotBlank
-    private Long roomTypeId;
+    @NotNull(message = "Check-in date is required")
+    private LocalDate checkInDate;
 
-    @Min(1)
+    @NotNull(message = "Check-out date is required")
+    private LocalDate checkOutDate;
+
+    @Min(value = 1, message = "Number of guests must be at least 1")
     private Integer numberOfGuests;
 
-    @Positive
+    @Positive(message = "Total price must be positive")
     private Double totalPrice;
-
-    private Long cancellationPolicyId; // this can be null becasue not every booking needs a cancelationpolicy
 }

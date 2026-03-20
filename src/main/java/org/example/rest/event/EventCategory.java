@@ -8,7 +8,16 @@ public enum EventCategory {
     WORKSHOP("Workshop"),
     KIDS("Kids"),
     FOOD("Food & Drinks"),
-    CULTURE("Culture");
+    FOOD_TASTING("Food Tasting"),
+    CULTURE("Culture"),
+    CULTURAL("Cultural"),
+    PARTY("Party"),
+    ADVENTURE("Adventure"),
+    SPORTS("Sports"),
+    WEDDING("Wedding"),
+    CONFERENCE("Conference"),
+    FAMILY("Family"),
+    OTHER("Other");
 
     private final String displayName;
 

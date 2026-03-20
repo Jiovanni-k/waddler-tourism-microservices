@@ -1,21 +1,23 @@
 package org.example.rest.booking;
 
 import jakarta.persistence.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.NoArgsConstructor;
-import org.example.rest.cancellationpolicy.CancellationPolicy;
+import lombok.*;
+import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.room.Room;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @Entity
-@EntityListeners(AuditingEntityListener.class)  // acts like  a trigger to automatically set createdAt and updatedAt)
+@EntityListeners(AuditingEntityListener.class)
+@Table(name = "bookings")
 public class Booking {
 
     @Id
@@ -24,9 +26,10 @@ public class Booking {
 
     private Long userId;
 
-    private Long hotelId;
-
-    private Long roomTypeId;
+    // proper relationship — hotel is accessible via booking.getRoom().getHotel()
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "room_id", nullable = false)
+    private Room room;
 
     private Integer numberOfGuests;
 
@@ -37,13 +40,36 @@ public class Booking {
 
     private LocalDateTime bookingDate;
 
+    @Column(name = "check_in_date")
+    private LocalDate checkInDate;
+
+    @Column(name = "check_out_date")
+    private LocalDate checkOutDate;
+
+    // ── Embedded cancellation policy snapshot ─────────────────────────────────
+    // Copied from the chosen CancellationPolicy at booking creation time.
+    // Locked in forever — changes to the hotel's policy do not affect this booking.
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cancellation_policy_name", length = 50)
+    private CancellationPolicyName cancellationPolicyName;
+
+    @Column(name = "cancellation_policy_description", columnDefinition = "TEXT")
+    private String cancellationPolicyDescription;
+
+    @Column(name = "cancellation_days_before_checkin")
+    private Integer cancellationDaysBeforeCheckin;
+
+    @Column(name = "cancellation_refund_percentage", precision = 5, scale = 2)
+    private BigDecimal cancellationRefundPercentage;
+
+    // calculated and stored when cancel() is called
+    @Column(name = "refund_amount", precision = 10, scale = 2)
+    private BigDecimal refundAmount;
+
     @CreatedDate
     private LocalDateTime createdAt;
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cancellation_policy_id")
-    private CancellationPolicy cancellationPolicy;
 }
