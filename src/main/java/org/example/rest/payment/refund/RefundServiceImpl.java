@@ -5,6 +5,7 @@ import org.example.rest.PagedResponse;
 import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingStatus;
 import org.example.rest.payment.*;
+import org.example.rest.security.SecurityUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -36,7 +37,12 @@ public class RefundServiceImpl implements RefundService {
 
     @Override
     @Transactional
-    public RefundResponseDto createRefund(Long requestedByUserId, RefundRequestDto request) {
+    public RefundResponseDto createRefund(RefundRequestDto request) {
+        // resolve the authenticated user from the JWT — never trust the client to send this
+        Long requestedByUserId = SecurityUtil.getCurrentUserId();
+        if (requestedByUserId == null)
+            throw new IllegalArgumentException("Could not resolve authenticated user");
+
         // fetch the payment
         Payment payment = paymentRepository.findById(request.getPaymentId())
                 .orElseThrow(() -> new PaymentNotFoundException(request.getPaymentId()));
@@ -70,7 +76,6 @@ public class RefundServiceImpl implements RefundService {
                 && booking.getTotalPrice() != null) {
 
             // check if cancellation was done within the allowed window
-            // we use createdAt of the payment as the reference cancellation date
             long daysUntilCheckIn = ChronoUnit.DAYS.between(
                     LocalDate.now(), booking.getCheckInDate());
 
@@ -131,8 +136,8 @@ public class RefundServiceImpl implements RefundService {
         }
         paymentRepository.save(payment);
 
-        log.info("Created refund id={} code={} amount={} for paymentId={}",
-                refund.getId(), refundCode, refundAmount, payment.getId());
+        log.info("Created refund id={} code={} amount={} for paymentId={} requestedBy={}",
+                refund.getId(), refundCode, refundAmount, payment.getId(), requestedByUserId);
         return refundMapper.toDto(refund);
     }
 

@@ -71,6 +71,8 @@ public class HotelMapper {
                 .map(rt -> RoomDto.SummaryResponse.builder()
                         .id(rt.getId())
                         .name(rt.getName())
+                        .roomType(rt.getRoomType())
+                        .roomTypeDisplayName(rt.getRoomType() != null ? rt.getRoomType().getDisplayName() : null)
                         .maxCapacity(rt.getMaxCapacity())
                         .totalRooms(rt.getTotalRooms())
                         .basePrice(rt.getBasePrice())

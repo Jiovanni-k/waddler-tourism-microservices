@@ -8,9 +8,9 @@ import java.time.LocalDateTime;
 @Component
 public class BookingMapper {
 
-    public Booking toEntity(BookingRequestDto dto, Room room) {
+    public Booking toEntity(BookingRequestDto dto, Long userId, Room room) {
         Booking booking = new Booking();
-        booking.setUserId(dto.getUserId());
+        booking.setUserId(userId);
         booking.setRoom(room);
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
@@ -18,7 +18,6 @@ public class BookingMapper {
         booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
         booking.setStatus(BookingStatus.PENDING);
-        // cancellation policy is copied in BookingServiceImpl.create() after validation
         return booking;
     }
 
@@ -27,13 +26,14 @@ public class BookingMapper {
         dto.setId(booking.getId());
         dto.setUserId(booking.getUserId());
 
-        // room type info
-        dto.setRoomId(booking.getRoom().getId());
-        dto.setRoomName(booking.getRoom().getName());
-
-        // hotel info — via room
-        dto.setHotelId(booking.getRoom().getHotel().getId());
-        dto.setHotelName(booking.getRoom().getHotel().getName());
+        // room info — may be null if the room was deleted
+        Room room = booking.getRoom();
+        if (room != null) {
+            dto.setRoomId(room.getId());
+            dto.setRoomName(room.getName());
+            dto.setHotelId(room.getHotel() != null ? room.getHotel().getId() : null);
+            dto.setHotelName(room.getHotel() != null ? room.getHotel().getName() : null);
+        }
 
         dto.setCheckInDate(booking.getCheckInDate());
         dto.setCheckOutDate(booking.getCheckOutDate());

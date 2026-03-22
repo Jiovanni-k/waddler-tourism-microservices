@@ -12,6 +12,7 @@ public enum UserRole {
                     UserAuthority.VIEW_EVENT,
                     UserAuthority.VIEW_REVIEW,
                     UserAuthority.VIEW_CANCELLATION_POLICY,
+                    UserAuthority.VIEW_ROOM,
                     UserAuthority.CREATE_BOOKING,
                     UserAuthority.VIEW_BOOKING,
                     UserAuthority.CANCEL_BOOKING,
@@ -38,6 +39,11 @@ public enum UserRole {
                     UserAuthority.CREATE_HOTEL,
                     UserAuthority.UPDATE_HOTEL,
                     UserAuthority.VIEW_CANCELLATION_POLICY,
+                    UserAuthority.VIEW_ROOM,
+                    UserAuthority.CREATE_ROOM,
+                    UserAuthority.UPDATE_ROOM,
+                    // DELETE_ROOM intentionally removed — rooms are never hard deleted.
+                    // Use deactivate to retire a room and preserve booking history.
                     UserAuthority.CREATE_CANCELLATION_POLICY,
                     UserAuthority.UPDATE_CANCELLATION_POLICY,
                     UserAuthority.DELETE_CANCELLATION_POLICY,

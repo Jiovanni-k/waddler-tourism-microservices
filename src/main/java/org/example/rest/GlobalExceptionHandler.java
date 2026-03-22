@@ -20,6 +20,10 @@ import org.example.rest.eventreservation.EventReservationForbiddenActionExceptio
 import org.example.rest.eventreservation.EventReservationNotFoundException;
 import org.example.rest.hotel.HotelNotFoundException;
 import org.example.rest.inventory.InventoryNotFoundException;
+import org.example.rest.room.RoomNotFoundException;
+import org.example.rest.room.RoomNotBelongToHotelException;
+import org.example.rest.room.DuplicateRoomException;
+import org.example.rest.room.RoomHasActiveBookingsException;
 import org.example.rest.payment.PaymentNotFoundException;
 import org.example.rest.payment.PaymentForbiddenActionException;
 import org.example.rest.payment.DuplicatePaymentException;
@@ -62,7 +66,8 @@ public class GlobalExceptionHandler {
             TableReservationNotFoundException.class,
             ContactNotFoundException.class,
             PaymentNotFoundException.class,
-            RefundNotFoundException.class
+            RefundNotFoundException.class,
+            RoomNotFoundException.class
     })
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex, HttpServletRequest request) {
         logger.warn("Not found at {}: {}", request.getRequestURI(), ex.getMessage());
@@ -79,8 +84,9 @@ public class GlobalExceptionHandler {
             TableReservationForbiddenActionException.class,
             CancellationPolicyNotBelongToHotelException.class,
             PaymentForbiddenActionException.class,
-            RefundNotAllowedException.class
-
+            RefundNotAllowedException.class,
+            RoomNotBelongToHotelException.class,
+            RoomHasActiveBookingsException.class
     })
     public ResponseEntity<ApiError> handleForbiddenAction(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
@@ -92,7 +98,8 @@ public class GlobalExceptionHandler {
             AlreadyReviewedException.class,
             DuplicateAmenityException.class,
             DuplicateCancellationPolicyException.class,
-            DuplicatePaymentException.class
+            DuplicatePaymentException.class,
+            DuplicateRoomException.class
     })
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);

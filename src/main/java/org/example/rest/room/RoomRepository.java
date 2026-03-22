@@ -14,4 +14,6 @@ public interface RoomRepository extends JpaRepository<Room, Long>, JpaSpecificat
     List<Room> findByHotel_IdAndActiveTrue(Long hotelId);
 
     boolean existsByHotel_IdAndName(Long hotelId, String name);
+
+    boolean existsByHotel_IdAndRoomType(Long hotelId, RoomType roomType);
 }

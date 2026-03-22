@@ -12,13 +12,11 @@ public interface PaymentRepository extends JpaRepository<Payment, Long>, JpaSpec
 
     Optional<Payment> findByPaymentCode(String paymentCode);
 
-    Page<Payment> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+    Page<Payment> findByUserId(Long userId, Pageable pageable);
 
     List<Payment> findByBooking_Id(Long bookingId);
 
     List<Payment> findByPaymentStatus(PaymentStatus status);
-
-    List<Payment> findByFraudDetectionFlag(Boolean fraudDetectionFlag);
 
     boolean existsByBooking_IdAndPaymentStatusIn(Long bookingId, List<PaymentStatus> statuses);
 }

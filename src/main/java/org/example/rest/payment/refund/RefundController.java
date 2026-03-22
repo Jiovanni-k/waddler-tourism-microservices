@@ -25,14 +25,13 @@ public class RefundController {
 
     private final RefundService refundService;
 
-    // guest requests a refund for a cancelled booking
+    // requestedBy is no longer accepted from the client — it is read from the JWT in the service
     @PreAuthorize("hasAuthority('CREATE_REFUND')")
     @PostMapping
     public ResponseEntity<RefundResponseDto> createRefund(
-            @RequestParam Long requestedBy,
             @Valid @RequestBody RefundRequestDto dto
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(refundService.createRefund(requestedBy, dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(refundService.createRefund(dto));
     }
 
     @PreAuthorize("hasAuthority('VIEW_REFUND')")

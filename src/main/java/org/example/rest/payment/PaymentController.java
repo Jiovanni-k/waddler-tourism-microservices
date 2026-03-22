@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/payments")
@@ -25,14 +25,28 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-    // guest creates a payment for their booking — mock gateway decides success/failure automatically
+    private static final Set<String> LIST_SORT_FIELDS = Set.of(
+            "id", "amount", "paymentStatus", "paymentMethod", "currency",
+            "createdAt", "updatedAt", "processedAt", "failedAt"
+    );
+
+    private static final Set<String> HISTORY_SORT_FIELDS = Set.of(
+            "id", "amount", "paymentStatus", "paymentMethod",
+            "createdAt", "updatedAt", "processedAt"
+    );
+
+    private static final Set<String> FLAGGED_SORT_FIELDS = Set.of(
+            "id", "amount", "paymentStatus", "paymentMethod",
+            "createdAt", "updatedAt", "processedAt", "failedAt"
+    );
+
+    // userId is no longer accepted from the client — it is read from the JWT in the service
     @PreAuthorize("hasAuthority('CREATE_PAYMENT')")
     @PostMapping
     public ResponseEntity<PaymentResponseDto> createPayment(
-            @RequestParam Long userId,
             @Valid @RequestBody PaymentRequestDto dto
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.createPayment(userId, dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(paymentService.createPayment(dto));
     }
 
     @PreAuthorize("hasAuthority('VIEW_PAYMENT')")
@@ -64,7 +78,7 @@ public class PaymentController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
-        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir, LIST_SORT_FIELDS);
         return ResponseEntity.ok(paymentService.list(
                 userId, bookingId, status, paymentMethod, fraudFlag,
                 dateFrom, dateTo, minAmount, maxAmount, pageable));
@@ -75,9 +89,11 @@ public class PaymentController {
     public ResponseEntity<PagedResponse<PaymentResponseDto>> getUserPaymentHistory(
             @PathVariable Long userId,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir
     ) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir, HISTORY_SORT_FIELDS);
         return ResponseEntity.ok(paymentService.getUserPaymentHistory(userId, pageable));
     }
 
@@ -92,13 +108,22 @@ public class PaymentController {
     // manager/admin only — view all flagged payments
     @PreAuthorize("hasAuthority('MANAGE_PAYMENT')")
     @GetMapping("/flagged")
-    public ResponseEntity<List<PaymentResponseDto>> getFlaggedPayments(
-            @RequestParam(required = false) PaymentStatus status
+    public ResponseEntity<PagedResponse<PaymentResponseDto>> getFlaggedPayments(
+            @RequestParam(required = false) PaymentStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir
     ) {
-        return ResponseEntity.ok(paymentService.getFlaggedPayments(status));
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir, FLAGGED_SORT_FIELDS);
+        return ResponseEntity.ok(paymentService.getFlaggedPayments(status, pageable));
     }
 
-    private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
+    private Pageable buildPageable(int page, int size, String sortBy, String sortDir, Set<String> allowedFields) {
+        if (!allowedFields.contains(sortBy)) {
+            throw new IllegalArgumentException(
+                    "Invalid sortBy field: '" + sortBy + "'. Allowed fields: " + allowedFields);
+        }
         Sort sort = sortDir.equalsIgnoreCase("desc")
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();

@@ -6,6 +6,7 @@ import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
+import org.example.rest.security.SecurityUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -19,7 +20,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -34,7 +34,12 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     @Transactional
-    public PaymentResponseDto createPayment(Long userId, PaymentRequestDto request) {
+    public PaymentResponseDto createPayment(PaymentRequestDto request) {
+        // resolve the authenticated user from the JWT — never trust the client to send this
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null)
+            throw new IllegalArgumentException("Could not resolve authenticated user");
+
         // fetch the booking
         Booking booking = bookingRepository.findById(request.getBookingId())
                 .orElseThrow(() -> new BookingNotFoundException(request.getBookingId()));
@@ -72,8 +77,8 @@ public class PaymentServiceImpl implements PaymentService {
             log.info("Booking id={} auto-confirmed after successful payment", booking.getId());
         }
 
-        log.info("Created payment id={} code={} status={} for bookingId={}",
-                payment.getId(), paymentCode, payment.getPaymentStatus(), booking.getId());
+        log.info("Created payment id={} code={} status={} for bookingId={} userId={}",
+                payment.getId(), paymentCode, payment.getPaymentStatus(), booking.getId(), userId);
         return paymentMapper.toDto(payment);
     }
 
@@ -127,7 +132,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PagedResponse<PaymentResponseDto> getUserPaymentHistory(Long userId, Pageable pageable) {
-        Page<Payment> page = paymentRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
+        Page<Payment> page = paymentRepository.findByUserId(userId, pageable);
 
         return new PagedResponse<>(
                 page.map(paymentMapper::toDto).getContent(),
@@ -149,18 +154,21 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public List<PaymentResponseDto> getFlaggedPayments(PaymentStatus status) {
-        List<Payment> flagged = paymentRepository.findByFraudDetectionFlag(true);
+    public PagedResponse<PaymentResponseDto> getFlaggedPayments(PaymentStatus status, Pageable pageable) {
+        Specification<Payment> spec = Specification
+                .where(PaymentSpecifications.isFlagged(true))
+                .and(PaymentSpecifications.hasStatus(status));
 
-        if (status != null) {
-            flagged = flagged.stream()
-                    .filter(p -> p.getPaymentStatus() == status)
-                    .collect(Collectors.toList());
-        }
+        Page<Payment> page = paymentRepository.findAll(spec, pageable);
 
-        return flagged.stream()
-                .map(paymentMapper::toDto)
-                .collect(Collectors.toList());
+        return new PagedResponse<>(
+                page.map(paymentMapper::toDto).getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
+        );
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
