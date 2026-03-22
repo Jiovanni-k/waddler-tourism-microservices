@@ -1,4 +1,3 @@
-
 package org.example.rest.payment.refund;
 
 import org.example.rest.PagedResponse;
@@ -10,7 +9,7 @@ import java.util.List;
 
 public interface RefundService {
 
-    RefundResponseDto createRefund(Long requestedByUserId, RefundRequestDto request);
+    RefundResponseDto createRefund(RefundRequestDto request);
 
     RefundResponseDto getById(Long refundId);
 

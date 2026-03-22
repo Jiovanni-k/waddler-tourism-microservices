@@ -9,13 +9,6 @@ import org.example.rest.eventreservation.*;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.hotel.HotelStatus;
-import org.example.rest.payment.Payment;
-import org.example.rest.payment.PaymentMethod;
-import org.example.rest.payment.PaymentRepository;
-import org.example.rest.payment.PaymentStatus;
-import org.example.rest.payment.refund.Refund;
-import org.example.rest.payment.refund.RefundRepository;
-import org.example.rest.payment.refund.RefundStatus;
 import org.example.rest.review.*;
 import org.example.rest.tablereservation.*;
 import org.slf4j.Logger;
@@ -502,107 +495,231 @@ class LoadDatabase {
     }
 
     @Bean
-    CommandLineRunner initPayments(
-            PaymentRepository paymentRepository,
-            RefundRepository refundRepository,
+    CommandLineRunner initRoomsAndBookings(
+            org.example.rest.room.RoomRepository roomRepository,
+            org.example.rest.hotel.HotelRepository hotelRepository,
+            org.example.rest.amenity.AmenityRepository amenityRepository,
+            org.example.rest.cancellationpolicy.CancellationPolicyRepository cancellationPolicyRepository,
             BookingRepository bookingRepository) {
         return args -> {
 
-            if (paymentRepository.count() > 0) {
-                log.info("Database already initialized (payments exist), skipping load");
+            if (roomRepository.count() > 0) {
+                log.info("Database already initialized (rooms exist), skipping rooms and bookings load");
                 return;
             }
 
-            // payments require bookings — skip if no bookings exist yet
-            List<Booking> bookings = bookingRepository.findAll();
-            if (bookings.isEmpty()) {
-                log.warn("No bookings found — skipping payment and refund seed");
+            // fetch hotels
+            Hotel grandPalace = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Grand Palace Nablus"))
+                    .findFirst().orElse(null);
+
+            Hotel ramallahCity = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Ramallah City Hotel"))
+                    .findFirst().orElse(null);
+
+            if (grandPalace == null || ramallahCity == null) {
+                log.warn("Hotels not found — skipping rooms and bookings seed");
                 return;
             }
 
-            // seed payments for first 2 bookings
-            Booking booking1 = bookings.get(0);
-            Booking booking2 = bookings.size() > 1 ? bookings.get(1) : booking1;
+            // ── Amenities ─────────────────────────────────────────────────────
+            // find existing by name or create new — safe to run multiple times
+            java.util.function.BiFunction<String, org.example.rest.amenity.Amenity, org.example.rest.amenity.Amenity> findOrCreate =
+                    (amenityName, newAmenity) -> amenityRepository.findByName(amenityName)
+                            .orElseGet(() -> amenityRepository.save(newAmenity));
 
-            List<Payment> payments = new ArrayList<>();
+            org.example.rest.amenity.Amenity aWifi = findOrCreate.apply("WiFi",
+                    org.example.rest.amenity.Amenity.builder().name("WiFi").description("High-speed wireless internet").iconCode("wifi").category("Connectivity").build());
+            org.example.rest.amenity.Amenity aTv = findOrCreate.apply("Smart TV",
+                    org.example.rest.amenity.Amenity.builder().name("Smart TV").description("55-inch smart TV with streaming apps").iconCode("tv").category("Entertainment").build());
+            org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar",
+                    org.example.rest.amenity.Amenity.builder().name("Minibar").description("Stocked minibar with beverages and snacks").iconCode("minibar").category("Dining").build());
+            org.example.rest.amenity.Amenity aAc = findOrCreate.apply("Air Conditioning",
+                    org.example.rest.amenity.Amenity.builder().name("Air Conditioning").description("Climate-controlled room").iconCode("ac").category("Comfort").build());
+            org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony",
+                    org.example.rest.amenity.Amenity.builder().name("Balcony").description("Private balcony with mountain views").iconCode("balcony").category("View").build());
+            org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub",
+                    org.example.rest.amenity.Amenity.builder().name("Bathtub").description("Luxury soaking bathtub").iconCode("bathtub").category("Bathroom").build());
 
-            // P1 — SUCCEEDED payment for booking1 — credit card
-            Payment p1 = new Payment();
-            p1.setPaymentCode("PAY-2026-000001");
-            p1.setUserId(booking1.getUserId());
-            p1.setBooking(booking1);
-            p1.setAmount(BigDecimal.valueOf(booking1.getTotalPrice()));
-            p1.setCurrency("USD");
-            p1.setPaymentMethod(PaymentMethod.CREDIT_CARD);
-            p1.setPaymentStatus(PaymentStatus.SUCCEEDED);
-            p1.setPaymentIntentId("PI_000000000001");
-            p1.setTransactionId("TXN-00000001");
-            p1.setFraudDetectionFlag(false);
-            p1.setProcessedAt(LocalDateTime.now().minusDays(2));
-            payments.add(p1);
+            log.info("Amenities ready (created or reused)");
 
-            // P2 — FAILED payment for booking2 — debit card
-            Payment p2 = new Payment();
-            p2.setPaymentCode("PAY-2026-000002");
-            p2.setUserId(booking2.getUserId());
-            p2.setBooking(booking2);
-            p2.setAmount(BigDecimal.valueOf(booking2.getTotalPrice()));
-            p2.setCurrency("USD");
-            p2.setPaymentMethod(PaymentMethod.DEBIT_CARD);
-            p2.setPaymentStatus(PaymentStatus.FAILED);
-            p2.setPaymentIntentId("PI_000000000002");
-            p2.setFraudDetectionFlag(false);
-            p2.setFailedAt(LocalDateTime.now().minusDays(1));
-            p2.setFailureReason("Card declined by issuer");
-            payments.add(p2);
+            // ── Cancellation Policies ─────────────────────────────────────────
+            // find existing by hotel + name or create new — safe to run multiple times
+            org.example.rest.cancellationpolicy.CancellationPolicy policyFlexible =
+                    cancellationPolicyRepository.findByHotel_IdAndName(
+                                    grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE)
+                            .orElseGet(() -> {
+                                org.example.rest.cancellationpolicy.CancellationPolicy p =
+                                        new org.example.rest.cancellationpolicy.CancellationPolicy();
+                                p.setHotel(grandPalace);
+                                p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE);
+                                p.setDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                                p.setDaysBeforeCheckin(7);
+                                p.setRefundPercentage(new BigDecimal("100.00"));
+                                return cancellationPolicyRepository.save(p);
+                            });
 
-            // P3 — SUCCEEDED split payment for booking2
-            Payment p3 = new Payment();
-            p3.setPaymentCode("PAY-2026-000003");
-            p3.setUserId(booking2.getUserId());
-            p3.setBooking(booking2);
-            p3.setAmount(BigDecimal.valueOf(booking2.getTotalPrice()));
-            p3.setCurrency("USD");
-            p3.setPaymentMethod(PaymentMethod.SPLIT);
-            p3.setSplitBetweenUsers("[{\"userId\": 1, \"amount\": " +
-                    booking2.getTotalPrice() / 2 + "}, {\"userId\": 2, \"amount\": " +
-                    booking2.getTotalPrice() / 2 + "}]");
-            p3.setPaymentStatus(PaymentStatus.SUCCEEDED);
-            p3.setPaymentIntentId("PI_000000000003");
-            p3.setTransactionId("TXN-00000003");
-            p3.setFraudDetectionFlag(false);
-            p3.setProcessedAt(LocalDateTime.now().minusHours(12));
-            payments.add(p3);
+            org.example.rest.cancellationpolicy.CancellationPolicy policyStrict =
+                    cancellationPolicyRepository.findByHotel_IdAndName(
+                                    grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT)
+                            .orElseGet(() -> {
+                                org.example.rest.cancellationpolicy.CancellationPolicy p =
+                                        new org.example.rest.cancellationpolicy.CancellationPolicy();
+                                p.setHotel(grandPalace);
+                                p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT);
+                                p.setDescription("No refund if cancelled fewer than 10 days before check-in.");
+                                p.setDaysBeforeCheckin(10);
+                                p.setRefundPercentage(new BigDecimal("0.00"));
+                                return cancellationPolicyRepository.save(p);
+                            });
 
-            List<Payment> savedPayments = paymentRepository.saveAll(payments);
-            log.info("Loaded {} payments", savedPayments.size());
+            org.example.rest.cancellationpolicy.CancellationPolicy policyModerate =
+                    cancellationPolicyRepository.findByHotel_IdAndName(
+                                    ramallahCity.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE)
+                            .orElseGet(() -> {
+                                org.example.rest.cancellationpolicy.CancellationPolicy p =
+                                        new org.example.rest.cancellationpolicy.CancellationPolicy();
+                                p.setHotel(ramallahCity);
+                                p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE);
+                                p.setDescription("50% refund if cancelled 5 or more days before check-in.");
+                                p.setDaysBeforeCheckin(5);
+                                p.setRefundPercentage(new BigDecimal("50.00"));
+                                return cancellationPolicyRepository.save(p);
+                            });
 
-            // ── Refunds ───────────────────────────────────────────────────────
-            // seed a refund for p1 if booking1 is CANCELLED and has a policy
-            if (booking1.getStatus() == BookingStatus.CANCELLED
-                    && booking1.getCancellationRefundPercentage() != null
-                    && booking1.getCancellationRefundPercentage().compareTo(BigDecimal.ZERO) > 0) {
+            log.info("Cancellation policies ready (created or reused)");
 
-                Refund refund1 = new Refund();
-                refund1.setPaymentId(savedPayments.get(0).getId());
-                refund1.setRefundCode("REF-2026-000001");
-                refund1.setAmount(booking1.getRefundAmount() != null
-                        ? booking1.getRefundAmount()
-                        : BigDecimal.valueOf(booking1.getTotalPrice())
-                        .multiply(booking1.getCancellationRefundPercentage())
-                        .divide(BigDecimal.valueOf(100), 2, java.math.RoundingMode.HALF_UP));
-                refund1.setCurrency("USD");
-                refund1.setRefundPercentage(booking1.getCancellationRefundPercentage());
-                refund1.setReason("Guest cancelled within the allowed window");
-                refund1.setStatus(RefundStatus.COMPLETED);
-                refund1.setProcessedAt(LocalDateTime.now().minusDays(1));
+            // ── Rooms ─────────────────────────────────────────────────────────
+            org.example.rest.room.Room deluxeKing = org.example.rest.room.Room.builder()
+                    .hotel(grandPalace)
+                    .name("Deluxe King")
+                    .roomType(org.example.rest.room.RoomType.DELUXE)
+                    .description("Spacious king room with mountain views and luxury amenities.")
+                    .maxCapacity(2)
+                    .totalRooms(10)
+                    .basePrice(new BigDecimal("150.00"))
+                    .bedType("King")
+                    .active(true)
+                    .cancellationPolicyId(policyFlexible.getId())
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBalcony)))
+                    .build();
 
-                refundRepository.save(refund1);
-                log.info("Loaded 1 refund");
+            org.example.rest.room.Room standardTwin = org.example.rest.room.Room.builder()
+                    .hotel(grandPalace)
+                    .name("Standard Twin")
+                    .roomType(org.example.rest.room.RoomType.TWIN)
+                    .description("Comfortable twin room with garden views.")
+                    .maxCapacity(2)
+                    .totalRooms(15)
+                    .basePrice(new BigDecimal("90.00"))
+                    .bedType("Twin")
+                    .active(true)
+                    .cancellationPolicyId(policyStrict.getId())
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
+                    .build();
+
+            org.example.rest.room.Room suite = org.example.rest.room.Room.builder()
+                    .hotel(ramallahCity)
+                    .name("Executive Suite")
+                    .roomType(org.example.rest.room.RoomType.SUITE)
+                    .description("Luxury suite with separate living area, bathtub, and city views.")
+                    .maxCapacity(3)
+                    .totalRooms(5)
+                    .basePrice(new BigDecimal("250.00"))
+                    .bedType("King")
+                    .active(true)
+                    .cancellationPolicyId(policyModerate.getId())
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBathtub)))
+                    .build();
+
+            org.example.rest.room.Room standardDouble = org.example.rest.room.Room.builder()
+                    .hotel(ramallahCity)
+                    .name("Standard Double")
+                    .roomType(org.example.rest.room.RoomType.DOUBLE)
+                    .description("Modern double room in the heart of Ramallah.")
+                    .maxCapacity(2)
+                    .totalRooms(20)
+                    .basePrice(new BigDecimal("80.00"))
+                    .bedType("Double")
+                    .active(true)
+                    .cancellationPolicyId(policyModerate.getId())
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
+                    .build();
+
+            List<org.example.rest.room.Room> savedRooms = roomRepository.saveAll(
+                    List.of(deluxeKing, standardTwin, suite, standardDouble));
+            log.info("Loaded {} rooms", savedRooms.size());
+
+            org.example.rest.room.Room roomDeluxe = savedRooms.get(0);
+            org.example.rest.room.Room roomTwin = savedRooms.get(1);
+            org.example.rest.room.Room roomSuite = savedRooms.get(2);
+            org.example.rest.room.Room roomDouble = savedRooms.get(3);
+
+            // ── Bookings ──────────────────────────────────────────────────────
+            if (bookingRepository.count() == 0) {
+
+                Booking b1 = new Booking();
+                b1.setUserId(100L);
+                b1.setRoom(roomDeluxe);
+                b1.setNumberOfGuests(2);
+                b1.setTotalPrice(300.00);
+                b1.setCheckInDate(LocalDate.now().plusDays(14));
+                b1.setCheckOutDate(LocalDate.now().plusDays(17));
+                b1.setBookingDate(LocalDateTime.now().minusDays(2));
+                b1.setStatus(BookingStatus.CONFIRMED);
+                b1.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE);
+                b1.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b1.setCancellationDaysBeforeCheckin(7);
+                b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b2 = new Booking();
+                b2.setUserId(101L);
+                b2.setRoom(roomSuite);
+                b2.setNumberOfGuests(1);
+                b2.setTotalPrice(500.00);
+                b2.setCheckInDate(LocalDate.now().plusDays(10));
+                b2.setCheckOutDate(LocalDate.now().plusDays(12));
+                b2.setBookingDate(LocalDateTime.now().minusDays(1));
+                b2.setStatus(BookingStatus.PENDING);
+                b2.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE);
+                b2.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
+                b2.setCancellationDaysBeforeCheckin(5);
+                b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
+
+                Booking b3 = new Booking();
+                b3.setUserId(102L);
+                b3.setRoom(roomTwin);
+                b3.setNumberOfGuests(2);
+                b3.setTotalPrice(270.00);
+                b3.setCheckInDate(LocalDate.now().plusDays(2));
+                b3.setCheckOutDate(LocalDate.now().plusDays(5));
+                b3.setBookingDate(LocalDateTime.now().minusDays(5));
+                b3.setStatus(BookingStatus.CANCELLED);
+                b3.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT);
+                b3.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
+                b3.setCancellationDaysBeforeCheckin(10);
+                b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
+                b3.setRefundAmount(new BigDecimal("0.00"));
+
+                Booking b4 = new Booking();
+                b4.setUserId(103L);
+                b4.setRoom(roomDouble);
+                b4.setNumberOfGuests(2);
+                b4.setTotalPrice(160.00);
+                b4.setCheckInDate(LocalDate.now().plusDays(20));
+                b4.setCheckOutDate(LocalDate.now().plusDays(22));
+                b4.setBookingDate(LocalDateTime.now().minusHours(3));
+                b4.setStatus(BookingStatus.CONFIRMED);
+                b4.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE);
+                b4.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
+                b4.setCancellationDaysBeforeCheckin(5);
+                b4.setCancellationRefundPercentage(new BigDecimal("50.00"));
+
+                bookingRepository.saveAll(List.of(b1, b2, b3, b4));
+                log.info("Loaded 4 bookings");
             } else {
-                log.info("Booking1 not eligible for refund seed — skipping refund seed");
+                log.info("Bookings already exist, skipping booking seed");
             }
         };
     }
-
 }

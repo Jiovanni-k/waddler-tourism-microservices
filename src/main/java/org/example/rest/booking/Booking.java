@@ -27,8 +27,8 @@ public class Booking {
     private Long userId;
 
     // proper relationship — hotel is accessible via booking.getRoom().getHotel()
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "room_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "room_id", nullable = true)
     private Room room;
 
     private Integer numberOfGuests;

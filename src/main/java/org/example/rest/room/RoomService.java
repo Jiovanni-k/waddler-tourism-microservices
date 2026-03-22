@@ -1,0 +1,32 @@
+package org.example.rest.room;
+
+import org.example.rest.PagedResponse;
+import org.springframework.data.domain.Pageable;
+
+import java.math.BigDecimal;
+
+public interface RoomService {
+
+    RoomResponseDto create(Long hotelId, RoomRequestDto dto);
+
+    RoomResponseDto getById(Long hotelId, Long id);
+
+    PagedResponse<RoomResponseDto> list(
+            Long hotelId,
+            String name,
+            RoomType roomType,
+            Boolean active,
+            String bedType,
+            Integer minCapacity,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Long cancellationPolicyId,
+            Pageable pageable
+    );
+
+    RoomResponseDto update(Long hotelId, Long id, RoomRequestDto dto);
+
+    RoomResponseDto activate(Long hotelId, Long id);
+
+    RoomResponseDto deactivate(Long hotelId, Long id);
+}

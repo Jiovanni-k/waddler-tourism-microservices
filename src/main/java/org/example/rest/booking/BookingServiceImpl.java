@@ -7,6 +7,7 @@ import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.example.rest.notification.EmailService;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
+import org.example.rest.security.SecurityUtil;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserRole;
 import org.slf4j.Logger;
@@ -36,11 +37,21 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingResponseDto create(BookingRequestDto dto) {
+        // resolve the authenticated user from the JWT — never trust the client to send this
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null)
+            throw new IllegalArgumentException("Could not resolve authenticated user");
+
         // fetch the room — gives us access to the hotel and the assigned policy ID
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
 
-        Booking booking = mapper.toEntity(dto, room);
+        // block booking if the room is inactive — under maintenance, renovation, or retired
+        if (!Boolean.TRUE.equals(room.getActive()))
+            throw new BookingForbiddenActionException(
+                    "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");
+
+        Booking booking = mapper.toEntity(dto, userId, room);
 
         // ── Copy cancellation policy snapshot ─────────────────────────────────
         // The room holds a cancellationPolicyId referencing one of the hotel's policies.
@@ -58,7 +69,7 @@ public class BookingServiceImpl implements BookingService {
         }
 
         Booking saved = repository.save(booking);
-        log.info("Created booking id={} for hotelId={}", saved.getId(), room.getHotel().getId());
+        log.info("Created booking id={} for hotelId={} userId={}", saved.getId(), room.getHotel().getId(), userId);
 
         String hotelName = room.getHotel().getName();
 
@@ -141,7 +152,8 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = saved.getRoom().getHotel().getName();
+                String hotelName = saved.getRoom() != null && saved.getRoom().getHotel() != null
+                        ? saved.getRoom().getHotel().getName() : "the hotel";
                 emailService.sendBookingConfirmation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking confirmation email could not be sent — {}", e.getMessage());
@@ -190,7 +202,8 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = saved.getRoom().getHotel().getName();
+                String hotelName = saved.getRoom() != null && saved.getRoom().getHotel() != null
+                        ? saved.getRoom().getHotel().getName() : "the hotel";
                 emailService.sendBookingCancellation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking cancellation email could not be sent — {}", e.getMessage());
@@ -210,9 +223,15 @@ public class BookingServiceImpl implements BookingService {
             throw new BookingForbiddenActionException(
                     "Cannot update a booking with status: " + booking.getStatus());
 
-        if (!booking.getRoom().getId().equals(dto.getRoomId())) {
+        if (booking.getRoom() == null || !booking.getRoom().getId().equals(dto.getRoomId())) {
             Room room = roomRepository.findById(dto.getRoomId())
                     .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
+
+            // block update if the new room is inactive
+            if (!Boolean.TRUE.equals(room.getActive()))
+                throw new BookingForbiddenActionException(
+                        "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");
+
             booking.setRoom(room);
         }
 

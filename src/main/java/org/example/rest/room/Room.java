@@ -1,7 +1,9 @@
 package org.example.rest.room;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+import org.example.rest.amenity.Amenity;
 import org.example.rest.booking.Booking;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.inventory.Inventory;
@@ -12,40 +14,42 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
-@Table(
-        name = "rooms",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uq_room_hotel_name",
-                columnNames = {"hotel_id", "name"}
-        )
-)
+@Table(name = "rooms")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = {"hotel", "amenities", "inventories", "pricingRules", "bookings"})
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Room {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
-    // Owning hotel
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
 
-    // The cancellation policy assigned to this room — stored as a plain ID.
-    // No JPA relationship — the policy belongs to the hotel, not the room.
-    // The booking service reads the hotel's policy list and matches by this ID.
+    // cancellation policy assigned to this room — plain ID, no JPA relation
+    // policy belongs to the hotel, room just references it by ID
     @Column(name = "cancellation_policy_id")
     private Long cancellationPolicyId;
 
-    @Column(nullable = false, length = 100)
+    @Column(length = 100)
     private String name;
+
+    @NotNull(message = "Room type is required")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "room_type", nullable = false, length = 30)
+    private RoomType roomType;
 
     @Column(columnDefinition = "TEXT")
     private String description;
@@ -66,6 +70,18 @@ public class Room {
     @Builder.Default
     private Boolean active = true;
 
+    // room-level amenities (TV, minibar, AC, balcony, etc.)
+    // separate join table from hotel_amenities
+    // no cascade — amenities have their own lifecycle and already exist
+    @ManyToMany
+    @JoinTable(
+            name = "room_amenities",
+            joinColumns = @JoinColumn(name = "room_id"),
+            inverseJoinColumns = @JoinColumn(name = "amenity_id")
+    )
+    @Builder.Default
+    private Set<Amenity> amenities = new HashSet<>();
+
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Inventory> inventories = new ArrayList<>();
@@ -84,6 +100,16 @@ public class Room {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    // ── helpers ───────────────────────────────────────────────────────────────
+
+    public void addAmenity(Amenity amenity) {
+        amenities.add(amenity);
+    }
+
+    public void removeAmenity(Amenity amenity) {
+        amenities.remove(amenity);
+    }
 
     public void addInventory(Inventory inventory) {
         inventories.add(inventory);

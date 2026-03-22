@@ -5,11 +5,10 @@ import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 
 public interface PaymentService {
 
-    PaymentResponseDto createPayment(Long userId, PaymentRequestDto request);
+    PaymentResponseDto createPayment(PaymentRequestDto request);
 
     PaymentResponseDto getById(Long paymentId);
 
@@ -32,5 +31,5 @@ public interface PaymentService {
 
     void flagForFraudDetection(Long paymentId);
 
-    List<PaymentResponseDto> getFlaggedPayments(PaymentStatus status);
+    PagedResponse<PaymentResponseDto> getFlaggedPayments(PaymentStatus status, Pageable pageable);
 }
