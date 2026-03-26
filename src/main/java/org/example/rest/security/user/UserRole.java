@@ -21,7 +21,8 @@ public enum UserRole {
                     UserAuthority.VIEW_EVENT_RESERVATION,
                     UserAuthority.CREATE_EVENT_RESERVATION,
                     UserAuthority.CANCEL_EVENT_RESERVATION,
-                    UserAuthority.VIEW_CONTACT
+                    UserAuthority.VIEW_CONTACT,
+                    UserAuthority.VIEW_LOYALTY
             );
         }
     },

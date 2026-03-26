@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
+import org.example.rest.loyalty.LoyaltyService;
 import org.example.rest.notification.EmailService;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
@@ -33,20 +34,15 @@ public class BookingServiceImpl implements BookingService {
     private final EmailService emailService;
     private final RoomRepository roomRepository;
     private final CancellationPolicyRepository cancellationPolicyRepository;
+    private final LoyaltyService loyaltyService;
 
     @Override
     public BookingResponseDto create(BookingRequestDto dto) {
-        // fetch the room — gives us access to the hotel and the assigned policy ID
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
 
         Booking booking = mapper.toEntity(dto, room);
 
-        // ── Copy cancellation policy snapshot ─────────────────────────────────
-        // The room holds a cancellationPolicyId referencing one of the hotel's policies.
-        // We fetch that policy and copy its terms into the booking as a snapshot.
-        // After this point the snapshot is locked in forever — hotel policy changes
-        // do not affect existing bookings.
         if (room.getCancellationPolicyId() != null) {
             cancellationPolicyRepository.findById(room.getCancellationPolicyId())
                     .ifPresent(policy -> {
@@ -62,7 +58,6 @@ public class BookingServiceImpl implements BookingService {
 
         String hotelName = room.getHotel().getName();
 
-        // Email to the guest
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
                 emailService.sendBookingPendingToUser(user.getEmail(), user.getFirstName(), saved, hotelName);
@@ -71,7 +66,6 @@ public class BookingServiceImpl implements BookingService {
             }
         });
 
-        // Email to all hotel managers
         userRepository.findAllByRole(UserRole.HOTEL_MANAGER).forEach(manager -> {
             try {
                 String guestName = userRepository.findById(saved.getUserId())
@@ -148,6 +142,16 @@ public class BookingServiceImpl implements BookingService {
             }
         });
 
+        try {
+            loyaltyService.awardBookingPoints(
+                    saved.getUserId(),
+                    saved.getId(),
+                    saved.getNumberOfGuests() != null ? saved.getNumberOfGuests() : 1
+            );
+        } catch (Exception e) {
+            log.warn("Loyalty points could not be awarded — {}", e.getMessage());
+        }
+
         return mapper.toResponseDto(saved);
     }
 
@@ -161,7 +165,6 @@ public class BookingServiceImpl implements BookingService {
         if (booking.getStatus() == BookingStatus.COMPLETED)
             throw new BookingForbiddenActionException("Cannot cancel a completed booking");
 
-        // ── Smart refund calculation using the snapshot ───────────────────────
         if (booking.getCancellationPolicyName() != null
                 && booking.getCancellationDaysBeforeCheckin() != null
                 && booking.getCancellationRefundPercentage() != null

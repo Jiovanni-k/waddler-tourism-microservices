@@ -48,5 +48,8 @@ public enum UserAuthority {
     SUSPEND_USER,
 
     VIEW_CONTACT,
-    MANAGE_CONTACT
+    MANAGE_CONTACT,
+
+    VIEW_LOYALTY,
+    VIEW_ALL_LOYALTY
 }

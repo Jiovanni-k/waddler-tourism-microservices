@@ -10,8 +10,6 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BookingRequestDto {
-
-    @NotNull(message = "User ID is required")
     private Long userId;
 
     @NotNull(message = "Room ID is required")
