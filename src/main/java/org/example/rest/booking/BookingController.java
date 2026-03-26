@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -24,6 +25,9 @@ public class BookingController {
     @PreAuthorize("hasAuthority('CREATE_BOOKING')")
     @PostMapping
     public ResponseEntity<BookingResponseDto> create(@Valid @RequestBody BookingRequestDto dto) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null) throw new IllegalArgumentException("Not authenticated");
+        dto.setUserId(userId);
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
     }
 

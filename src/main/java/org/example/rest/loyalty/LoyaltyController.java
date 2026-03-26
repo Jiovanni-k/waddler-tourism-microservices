@@ -1,0 +1,58 @@
+package org.example.rest.loyalty;
+
+import lombok.RequiredArgsConstructor;
+import org.example.rest.PagedResponse;
+import org.example.rest.security.SecurityUtil;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/loyalty")
+@RequiredArgsConstructor
+public class LoyaltyController {
+
+    private final LoyaltyService service;
+
+
+    @GetMapping("/my")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<LoyaltyResponseDto.AccountView> getMyAccount() {
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.getAccount(userId));
+    }
+
+
+    @GetMapping("/my/transactions")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<PagedResponse<LoyaltyResponseDto.TransactionView>> getMyTransactions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null) throw new IllegalArgumentException("Not authenticated");
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(service.getTransactions(userId, pageable));
+    }
+
+
+    @GetMapping("/user/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<LoyaltyResponseDto.AccountView> getUserAccount(@PathVariable Long userId) {
+        return ResponseEntity.ok(service.getAccount(userId));
+    }
+
+    @GetMapping("/user/{userId}/transactions")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<PagedResponse<LoyaltyResponseDto.TransactionView>> getUserTransactions(
+            @PathVariable Long userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(service.getTransactions(userId, pageable));
+    }
+}
