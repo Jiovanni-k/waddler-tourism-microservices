@@ -28,7 +28,7 @@ public class SecurityUtil {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof Jwt jwt) {
             var roles = jwt.getClaimAsStringList("roles");
-            if (roles != null && !roles.isEmpty()) return roles.getFirst();
+            if (roles != null && !roles.isEmpty()) return roles.get(0);
         }
         return null;
     }

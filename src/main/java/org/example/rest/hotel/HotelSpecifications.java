@@ -2,20 +2,22 @@ package org.example.rest.hotel;
 
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.Objects;
+
 public class HotelSpecifications {
 
     public static Specification<Hotel> hasCity(String city) {
         return (root, query, cb) ->
-                city == null || city.isBlank() ? null : cb.equal(cb.lower(root.get("city")), city.toLowerCase());
+                Objects.isNull(city) || city.isBlank() ? null : cb.equal(cb.lower(root.get("city")), city.toLowerCase());
     }
 
     public static Specification<Hotel> hasStatus(HotelStatus status) {
-        return (root, query, cb) -> status == null ? null : cb.equal(root.get("status"), status);
+        return (root, query, cb) -> Objects.isNull(status) ? null : cb.equal(root.get("status"), status);
     }
 
     public static Specification<Hotel> searchQ(String q) {
         return (root, query, cb) -> {
-            if (q == null || q.isBlank()) return null;
+            if (Objects.isNull(q) || q.isBlank()) return null;
             String like = "%" + q.toLowerCase() + "%";
             return cb.or(
                     cb.like(cb.lower(root.get("name")), like),
@@ -25,10 +27,4 @@ public class HotelSpecifications {
         };
     }
 
-    public static Specification<Hotel> isNotFull() {
-        return (root, query, cb) -> cb.or(
-                cb.isNull(root.get("capacityAvailable")),
-                cb.greaterThan(root.get("capacityAvailable"), 0)
-        );
-    }
 }

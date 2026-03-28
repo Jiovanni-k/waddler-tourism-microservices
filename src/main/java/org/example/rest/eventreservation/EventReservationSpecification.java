@@ -1,15 +1,22 @@
 package org.example.rest.eventreservation;
 
+import jakarta.persistence.criteria.JoinType;
 import org.example.rest.event.EventCategory;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class EventReservationSpecification {
 
     public static Specification<EventReservation> hasEventId(Long eventId) {
         return (root, query, cb) -> eventId == null ? null
-                : cb.equal(root.get("event").get("id"), eventId);
+                : cb.equal(root.join("event", JoinType.INNER).get("id"), eventId);
+    }
+
+    public static Specification<EventReservation> hasUserId(Long userId) {
+        return (root, query, cb) -> userId == null ? null
+                : cb.equal(root.get("userId"), userId);
     }
 
     public static Specification<EventReservation> hasStatus(EventReservationStatus status) {
@@ -17,10 +24,9 @@ public class EventReservationSpecification {
                 : cb.equal(root.get("status"), status);
     }
 
-    // filters reservations by the parent event's category — inherited, not stored on reservation
     public static Specification<EventReservation> hasEventCategory(EventCategory category) {
         return (root, query, cb) -> category == null ? null
-                : cb.equal(root.get("event").get("category"), category);
+                : cb.equal(root.join("event", JoinType.INNER).get("category"), category);
     }
 
     public static Specification<EventReservation> hasDifficultyLevel(DifficultyLevel difficultyLevel) {
@@ -51,5 +57,12 @@ public class EventReservationSpecification {
     public static Specification<EventReservation> maxTotalAmount(BigDecimal maxAmount) {
         return (root, query, cb) -> maxAmount == null ? null
                 : cb.lessThanOrEqualTo(root.get("totalAmount"), maxAmount);
+    }
+
+    public static Specification<EventReservation> hasEventIdIn(List<Long> eventIds) {
+        return (root, query, cb) -> {
+            if (eventIds == null || eventIds.isEmpty()) return cb.disjunction();
+            return root.join("event", JoinType.INNER).get("id").in(eventIds);
+        };
     }
 }

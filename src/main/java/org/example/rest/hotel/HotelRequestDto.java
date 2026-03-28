@@ -33,13 +33,6 @@ public class HotelRequestDto {
 
         @Size(max = 100)
         private String region;
-
-        @DecimalMin("-90") @DecimalMax("90")
-        private BigDecimal latitude;
-
-        @DecimalMin("-180") @DecimalMax("180")
-        private BigDecimal longitude;
-
         @NotNull
         @Min(1) @Max(5)
         private Integer starRating;

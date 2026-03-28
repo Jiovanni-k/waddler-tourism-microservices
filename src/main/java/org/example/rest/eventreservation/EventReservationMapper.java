@@ -26,10 +26,11 @@ public class EventReservationMapper {
     public EventReservationResponseDto toResponseDto(EventReservation reservation) {
         EventReservationResponseDto dto = new EventReservationResponseDto();
         dto.setId(reservation.getId());
+        dto.setUserId(reservation.getUserId());
         dto.setReservationCode(reservation.getReservationCode());
         dto.setEventId(reservation.getEvent().getId());
         dto.setEventTitle(reservation.getEvent().getTitle());
-        dto.setEventCategory(reservation.getEvent().getCategory()); // inherited from event
+        dto.setEventCategory(reservation.getEvent().getCategory());
         dto.setParticipantsCount(reservation.getParticipantsCount());
         dto.setTotalAmount(reservation.getTotalAmount());
         dto.setCurrency(reservation.getCurrency());

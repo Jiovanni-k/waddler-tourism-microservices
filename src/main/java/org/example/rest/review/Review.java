@@ -3,7 +3,7 @@ package org.example.rest.review;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.example.rest.event.Event;
+import org.example.rest.security.user.AppUser;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -19,7 +19,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = {"event", "photos"})
+@ToString(exclude = {"reviewer", "photos"})
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Review {
 
@@ -28,9 +28,10 @@ public class Review {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @NotNull(message = "Reviewer user ID is required")
-    @Column(name = "reviewer_user_id", nullable = false)
-    private Long reviewerUserId;    // TODO: replace with @ManyToOne User when User entity exists
+    @NotNull(message = "Reviewer is required")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reviewer_user_id", nullable = false)
+    private AppUser reviewer;
 
     @NotNull(message = "Target type is required")
     @Enumerated(EnumType.STRING)
@@ -40,10 +41,6 @@ public class Review {
     @NotNull(message = "Target ID is required")
     @Column(name = "target_id", nullable = false)
     private Long targetId;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "target_id", insertable = false, updatable = false)
-    private Event event;
 
     @NotNull(message = "Rating is required")
     @Min(value = 1, message = "Rating must be between 1 and 5")
@@ -81,4 +78,7 @@ public class Review {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    public Long getReviewerUserId() {
+        return reviewer != null ? reviewer.getId() : null;
+    }
 }

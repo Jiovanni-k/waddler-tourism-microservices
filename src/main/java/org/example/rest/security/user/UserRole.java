@@ -19,6 +19,7 @@ public enum UserRole {
                     UserAuthority.REQUEST_BOOKING_CANCELLATION,
                     UserAuthority.CREATE_REVIEW,
                     UserAuthority.UPDATE_REVIEW,
+                    UserAuthority.DELETE_REVIEW,
                     UserAuthority.VIEW_EVENT_RESERVATION,
                     UserAuthority.CREATE_EVENT_RESERVATION,
                     UserAuthority.CANCEL_EVENT_RESERVATION,
@@ -43,6 +44,7 @@ public enum UserRole {
                     UserAuthority.VIEW_ROOM,
                     UserAuthority.CREATE_ROOM,
                     UserAuthority.UPDATE_ROOM,
+                    UserAuthority.DELETE_HOTEL,
                     UserAuthority.CREATE_CANCELLATION_POLICY,
                     UserAuthority.UPDATE_CANCELLATION_POLICY,
                     UserAuthority.DELETE_CANCELLATION_POLICY,
@@ -54,6 +56,7 @@ public enum UserRole {
                     UserAuthority.CONFIRM_BOOKING,
                     UserAuthority.CANCEL_BOOKING,
                     UserAuthority.APPROVE_BOOKING_CANCELLATION,
+                    UserAuthority.MANAGE_BOOKING_POLICY,
                     UserAuthority.DENY_BOOKING_CANCELLATION,
                     UserAuthority.VIEW_REVIEW,
                     UserAuthority.DELETE_REVIEW,
@@ -62,7 +65,8 @@ public enum UserRole {
                     UserAuthority.CANCEL_EVENT_RESERVATION,
                     UserAuthority.VIEW_PAYMENT,
                     UserAuthority.MANAGE_PAYMENT,
-                    UserAuthority.VIEW_REFUND
+                    UserAuthority.VIEW_REFUND,
+                    UserAuthority.VIEW_CONTACT
             );
         }
     },

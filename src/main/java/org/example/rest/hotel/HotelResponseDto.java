@@ -24,8 +24,6 @@ public class HotelResponseDto {
         private String address;
         private String city;
         private String region;
-        private BigDecimal latitude;
-        private BigDecimal longitude;
         private Integer starRating;
         private BigDecimal averageGuestRating;
         private String phoneNumber;
@@ -35,8 +33,8 @@ public class HotelResponseDto {
         private List<String> galleryImageUrls;
         private HotelStatus status;
         private Long managerId;
-        private List<AmenityDto.Response> amenities;   // ← owned by amenity package
-        private List<RoomDto.SummaryResponse> rooms; // ← owned by hotel package
+        private List<AmenityDto> amenities;
+        private List<RoomDto.SummaryResponse> rooms;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;
     }

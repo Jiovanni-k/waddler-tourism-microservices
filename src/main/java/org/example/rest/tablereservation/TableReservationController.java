@@ -3,11 +3,13 @@ package org.example.rest.tablereservation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,13 +24,17 @@ public class TableReservationController {
     private final TableReservationService service;
 
     @PostMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TableReservationResponseDto> create(
             @PathVariable Long hotelId,
             @Valid @RequestBody TableReservationRequestDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(hotelId, dto));
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (userId == null) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(hotelId, userId, dto));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TableReservationResponseDto> getById(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
@@ -36,6 +42,7 @@ public class TableReservationController {
     }
 
     @GetMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<PagedResponse<TableReservationResponseDto>> list(
             @PathVariable Long hotelId,
             @RequestParam(required = false) TableReservationStatus status,
@@ -58,6 +65,7 @@ public class TableReservationController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TableReservationResponseDto> update(
             @PathVariable Long hotelId,
             @PathVariable Long id,
@@ -66,6 +74,7 @@ public class TableReservationController {
     }
 
     @PatchMapping("/{id}/confirm")
+    @PreAuthorize("hasRole('HOTEL_MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<TableReservationResponseDto> confirm(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
@@ -73,6 +82,7 @@ public class TableReservationController {
     }
 
     @PatchMapping("/{id}/cancel")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TableReservationResponseDto> cancel(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
@@ -80,6 +90,7 @@ public class TableReservationController {
     }
 
     @PatchMapping("/{id}/complete")
+    @PreAuthorize("hasRole('HOTEL_MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<TableReservationResponseDto> complete(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
@@ -87,6 +98,7 @@ public class TableReservationController {
     }
 
     @PatchMapping("/{id}/no-show")
+    @PreAuthorize("hasRole('HOTEL_MANAGER') or hasRole('ADMIN')")
     public ResponseEntity<TableReservationResponseDto> noShow(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
@@ -94,6 +106,7 @@ public class TableReservationController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(
             @PathVariable Long hotelId,
             @PathVariable Long id) {

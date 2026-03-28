@@ -5,37 +5,39 @@ import org.example.rest.event.EventCategory;
 import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface EventReservationService {
 
-    EventReservationResponseDto create(Long eventId, EventReservationRequestDto dto);
+    EventReservationResponseDto create(Long eventId, Long userId, EventReservationRequestDto dto);
 
-    EventReservationResponseDto getById(Long eventId, Long id);
+    EventReservationResponseDto getById(Long eventId, Long id, Long currentUserId, String role);
 
     PagedResponse<EventReservationResponseDto> list(
-            Long eventId,
-            EventReservationStatus status,
-            EventCategory eventCategory,
-            DifficultyLevel difficultyLevel,
-            AgeRestriction ageRestriction,
-            Integer minParticipants,
-            Integer maxParticipants,
-            BigDecimal minAmount,
-            BigDecimal maxAmount,
-            Pageable pageable
-    );
+            Long eventId, Long userId,
+            EventReservationStatus status, EventCategory eventCategory,
+            DifficultyLevel difficultyLevel, AgeRestriction ageRestriction,
+            Integer minParticipants, Integer maxParticipants,
+            BigDecimal minAmount, BigDecimal maxAmount, Pageable pageable);
 
-    EventReservationResponseDto update(Long eventId, Long id, EventReservationRequestDto dto);
+    PagedResponse<EventReservationResponseDto> listByHotelIds(
+            Long eventId, List<Long> hotelIds,
+            EventReservationStatus status, EventCategory eventCategory,
+            DifficultyLevel difficultyLevel, AgeRestriction ageRestriction,
+            Integer minParticipants, Integer maxParticipants,
+            BigDecimal minAmount, BigDecimal maxAmount, Pageable pageable);
 
-    EventReservationResponseDto confirm(Long eventId, Long id);
+    EventReservationResponseDto update(Long eventId, Long id, Long managerId, EventReservationRequestDto dto);
 
-    EventReservationResponseDto cancel(Long eventId, Long id, String cancellationReason);
+    EventReservationResponseDto confirm(Long eventId, Long id, Long managerId);
 
-    EventReservationResponseDto complete(Long eventId, Long id);
+    EventReservationResponseDto cancel(Long eventId, Long id, Long currentUserId, String cancellationReason);
 
-    EventReservationResponseDto attend(Long eventId, Long id);
+    EventReservationResponseDto complete(Long eventId, Long id, Long managerId);
 
-    EventReservationResponseDto noShow(Long eventId, Long id);
+    EventReservationResponseDto attend(Long eventId, Long id, Long managerId);
+
+    EventReservationResponseDto noShow(Long eventId, Long id, Long managerId);
 
     void delete(Long eventId, Long id);
 }

@@ -1,12 +1,11 @@
 package org.example.rest.loyalty;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.rest.PagedResponse;
 import org.example.rest.security.user.AppUser;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserStatus;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -14,12 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class LoyaltyServiceImpl implements LoyaltyService {
 
-    private static final Logger log = LoggerFactory.getLogger(LoyaltyServiceImpl.class);
-
     private static final long BASE_POINTS     = 20L;
-    private static final long GROUP_POINTS    = 30L;
+    private static final long GROUP_BONUS     = 10L;
     private static final int  GROUP_THRESHOLD = 3;
 
     private final LoyaltyAccountRepository accountRepository;
@@ -29,7 +27,6 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     @Override
     @Transactional
     public void awardBookingPoints(Long userId, Long bookingId, int numberOfGuests) {
-
         AppUser user = userRepository.findById(userId).orElse(null);
         if (user == null) {
             log.warn("Cannot award points — user id={} not found", userId);
@@ -46,11 +43,15 @@ public class LoyaltyServiceImpl implements LoyaltyService {
             return;
         }
 
-        long points = numberOfGuests >= GROUP_THRESHOLD ? GROUP_POINTS : BASE_POINTS;
-        LoyaltyRewardType rewardType = LoyaltyRewardType.BOOKING_CONFIRMED;
-        String note = numberOfGuests >= GROUP_THRESHOLD
-                ? "Group booking confirmed (" + numberOfGuests + " guests) — bonus points!"
-                : "Booking confirmed — standard points awarded";
+        long totalPoints = BASE_POINTS;
+        String note = "Booking confirmed — " + BASE_POINTS + " base points awarded";
+
+        if (numberOfGuests >= GROUP_THRESHOLD) {
+            totalPoints += GROUP_BONUS;
+            note = "Group booking confirmed (" + numberOfGuests + " guests) — "
+                    + BASE_POINTS + " base + " + GROUP_BONUS + " group bonus = "
+                    + totalPoints + " points";
+        }
 
         LoyaltyAccount account = accountRepository.findByUserId(userId)
                 .orElseGet(() -> {
@@ -60,33 +61,41 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                             .build());
                 });
 
-        account.addPoints(points);
+        account.addPoints(totalPoints);
         accountRepository.save(account);
 
         transactionRepository.save(LoyaltyTransaction.builder()
                 .userId(userId)
-                .points(points)
+                .points(totalPoints)
                 .type(LoyaltyTransactionType.EARN)
-                .rewardType(rewardType)
+                .rewardType(LoyaltyRewardType.BOOKING_CONFIRMED)
                 .relatedId(bookingId)
                 .note(note)
                 .balanceAfter(account.getPointsBalance())
                 .build());
 
-        log.info("Awarded {} points to userId={} for bookingId={}. New balance={}, tier={}",
-                points, userId, bookingId, account.getPointsBalance(), account.getTier());
+        log.info("Awarded {} points to userId={} for bookingId={}. Balance={}, tier={}",
+                totalPoints, userId, bookingId, account.getPointsBalance(), account.getTier());
     }
 
+
     @Override
+    @Transactional(readOnly = true)
     public LoyaltyResponseDto.AccountView getAccount(Long userId) {
         LoyaltyAccount account = accountRepository.findByUserId(userId)
-                .orElseGet(() -> LoyaltyAccount.builder()
-                        .userId(userId)
-                        .pointsBalance(0L)
-                        .lifetimePoints(0L)
-                        .tier(LoyaltyTier.NONE)
-                        .status(LoyaltyStatus.ACTIVE)
-                        .build());
+                .orElse(null);
+
+        if (account == null) {
+            return LoyaltyResponseDto.AccountView.builder()
+                    .pointsBalance(0L)
+                    .lifetimePoints(0L)
+                    .tier(LoyaltyTier.NONE)
+                    .tierDisplayName(LoyaltyTier.NONE.getDisplayName())
+                    .pointsToNextTier(LoyaltyTier.BRONZE.getPointsRequired())
+                    .status(LoyaltyStatus.ACTIVE)
+                    .createdAt(null) // not yet created
+                    .build();
+        }
 
         return LoyaltyResponseDto.AccountView.builder()
                 .pointsBalance(account.getPointsBalance())
@@ -100,6 +109,7 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<LoyaltyResponseDto.TransactionView> getTransactions(Long userId, Pageable pageable) {
         Page<LoyaltyTransaction> page = transactionRepository
                 .findByUserIdOrderByCreatedAtDesc(userId, pageable);

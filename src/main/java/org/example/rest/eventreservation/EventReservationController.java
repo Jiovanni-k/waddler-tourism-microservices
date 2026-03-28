@@ -4,6 +4,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
 import org.example.rest.event.EventCategory;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -14,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/events/{eventId}/reservations")
@@ -22,13 +26,16 @@ import java.math.BigDecimal;
 public class EventReservationController {
 
     private final EventReservationService service;
+    private final HotelRepository hotelRepository;
 
     @PreAuthorize("hasAuthority('CREATE_EVENT_RESERVATION')")
     @PostMapping
     public ResponseEntity<EventReservationResponseDto> create(
             @PathVariable Long eventId,
             @Valid @RequestBody EventReservationRequestDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(eventId, dto));
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(userId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(eventId, userId, dto));
     }
 
     @PreAuthorize("hasAuthority('VIEW_EVENT_RESERVATION')")
@@ -36,7 +43,9 @@ public class EventReservationController {
     public ResponseEntity<EventReservationResponseDto> getById(
             @PathVariable Long eventId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(eventId, id));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        return ResponseEntity.ok(service.getById(eventId, id, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('VIEW_EVENT_RESERVATION')")
@@ -56,10 +65,25 @@ public class EventReservationController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir
     ) {
+        String role = SecurityUtil.getCurrentUserRole();
+        Long currentUserId = SecurityUtil.getCurrentUserId();
         Pageable pageable = buildPageable(page, size, sortBy, sortDir);
-        return ResponseEntity.ok(service.list(
-                eventId, status, eventCategory, difficultyLevel, ageRestriction,
-                minParticipants, maxParticipants, minAmount, maxAmount, pageable));
+
+        if ("ADMIN".equals(role)) {
+            return ResponseEntity.ok(service.list(
+                    eventId, null, status, eventCategory, difficultyLevel,
+                    ageRestriction, minParticipants, maxParticipants, minAmount, maxAmount, pageable));
+        } else if ("HOTEL_MANAGER".equals(role)) {
+            List<Long> myHotelIds = hotelRepository.findByManagerId(currentUserId)
+                    .stream().map(h -> h.getId()).toList();
+            return ResponseEntity.ok(service.listByHotelIds(
+                    eventId, myHotelIds, status, eventCategory, difficultyLevel,
+                    ageRestriction, minParticipants, maxParticipants, minAmount, maxAmount, pageable));
+        } else {
+            return ResponseEntity.ok(service.list(
+                    eventId, currentUserId, status, eventCategory, difficultyLevel,
+                    ageRestriction, minParticipants, maxParticipants, minAmount, maxAmount, pageable));
+        }
     }
 
     @PreAuthorize("hasAuthority('UPDATE_EVENT_RESERVATION')")
@@ -68,7 +92,8 @@ public class EventReservationController {
             @PathVariable Long eventId,
             @PathVariable Long id,
             @Valid @RequestBody EventReservationRequestDto dto) {
-        return ResponseEntity.ok(service.update(eventId, id, dto));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(service.update(eventId, id, managerId, dto));
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_EVENT_RESERVATION')")
@@ -76,7 +101,8 @@ public class EventReservationController {
     public ResponseEntity<EventReservationResponseDto> confirm(
             @PathVariable Long eventId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.confirm(eventId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(service.confirm(eventId, id, managerId));
     }
 
     @PreAuthorize("hasAuthority('CANCEL_EVENT_RESERVATION')")
@@ -85,7 +111,8 @@ public class EventReservationController {
             @PathVariable Long eventId,
             @PathVariable Long id,
             @RequestParam(required = false) String cancellationReason) {
-        return ResponseEntity.ok(service.cancel(eventId, id, cancellationReason));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(service.cancel(eventId, id, currentUserId, cancellationReason));
     }
 
     @PreAuthorize("hasAuthority('COMPLETE_EVENT_RESERVATION')")
@@ -93,7 +120,8 @@ public class EventReservationController {
     public ResponseEntity<EventReservationResponseDto> complete(
             @PathVariable Long eventId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.complete(eventId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(service.complete(eventId, id, managerId));
     }
 
     @PreAuthorize("hasAuthority('ATTEND_EVENT_RESERVATION')")
@@ -101,7 +129,8 @@ public class EventReservationController {
     public ResponseEntity<EventReservationResponseDto> attend(
             @PathVariable Long eventId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.attend(eventId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(service.attend(eventId, id, managerId));
     }
 
     @PreAuthorize("hasAuthority('NO_SHOW_EVENT_RESERVATION')")
@@ -109,7 +138,8 @@ public class EventReservationController {
     public ResponseEntity<EventReservationResponseDto> noShow(
             @PathVariable Long eventId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.noShow(eventId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(service.noShow(eventId, id, managerId));
     }
 
     @PreAuthorize("hasAuthority('DELETE_EVENT_RESERVATION')")

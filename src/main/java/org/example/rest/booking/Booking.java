@@ -26,9 +26,8 @@ public class Booking {
 
     private Long userId;
 
-    // proper relationship — hotel is accessible via booking.getRoom().getHotel()
-    @ManyToOne(fetch = FetchType.LAZY, optional = true)
-    @JoinColumn(name = "room_id", nullable = true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 
     private Integer numberOfGuests;
@@ -46,10 +45,6 @@ public class Booking {
     @Column(name = "check_out_date")
     private LocalDate checkOutDate;
 
-    // ── Embedded cancellation policy snapshot ─────────────────────────────────
-    // Copied from the chosen CancellationPolicy at booking creation time.
-    // Locked in forever — changes to the hotel's policy do not affect this booking.
-
     @Enumerated(EnumType.STRING)
     @Column(name = "cancellation_policy_name", length = 50)
     private CancellationPolicyName cancellationPolicyName;
@@ -63,7 +58,6 @@ public class Booking {
     @Column(name = "cancellation_refund_percentage", precision = 5, scale = 2)
     private BigDecimal cancellationRefundPercentage;
 
-    // calculated and stored when cancel() is called
     @Column(name = "refund_amount", precision = 10, scale = 2)
     private BigDecimal refundAmount;
 

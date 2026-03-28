@@ -21,9 +21,14 @@ public interface HotelService {
 
     Page<HotelResponseDto.SummaryResponse> searchHotels(String query, Pageable pageable);
 
-    List<HotelResponseDto.SummaryResponse> findNearbyHotels(double lat, double lng, double radiusKm);
 
     List<HotelResponseDto.SummaryResponse> getHotelsByManager(Long managerId);
 
     void refreshAverageRating(Long hotelId);
+
+    HotelResponseDto.DetailResponse approveHotel(Long hotelId);
+
+    HotelResponseDto.DetailResponse suspendHotel(Long hotelId);
+
+    List<HotelResponseDto.SummaryResponse> getPendingHotels();
 }

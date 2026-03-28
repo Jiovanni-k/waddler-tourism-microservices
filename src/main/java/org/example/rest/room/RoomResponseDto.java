@@ -28,7 +28,7 @@ public class RoomResponseDto {
     private BigDecimal basePrice;
     private String bedType;
     private Boolean active;
-    private List<AmenityDto.Response> amenities;
+    private List<AmenityDto> amenities;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

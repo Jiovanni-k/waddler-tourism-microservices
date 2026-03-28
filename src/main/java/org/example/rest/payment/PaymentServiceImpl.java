@@ -1,17 +1,18 @@
 package org.example.rest.payment;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.rest.PagedResponse;
 import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
+import org.example.rest.hotel.HotelRepository;
 import org.example.rest.security.SecurityUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,40 +24,59 @@ import java.util.Random;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PaymentServiceImpl implements PaymentService {
 
-    private static final Logger log = LoggerFactory.getLogger(PaymentServiceImpl.class);
     private static final Random RANDOM = new Random();
 
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
     private final BookingRepository bookingRepository;
+    private final HotelRepository hotelRepository;
 
     @Override
     @Transactional
     public PaymentResponseDto createPayment(PaymentRequestDto request) {
-        // resolve the authenticated user from the JWT — never trust the client to send this
         Long userId = SecurityUtil.getCurrentUserId();
         if (userId == null)
             throw new IllegalArgumentException("Could not resolve authenticated user");
 
-        // fetch the booking
         Booking booking = bookingRepository.findById(request.getBookingId())
                 .orElseThrow(() -> new BookingNotFoundException(request.getBookingId()));
 
-        // prevent duplicate payment — no successful payment should already exist
+        String role = SecurityUtil.getCurrentUserRole();
+        if ("USER".equals(role) && !booking.getUserId().equals(userId)) {
+            throw new AccessDeniedException("You can only pay for your own bookings");
+        }
+
+        if (booking.getStatus() == BookingStatus.CANCELLED)
+            throw new PaymentForbiddenActionException(
+                    "Cannot pay for a cancelled booking (id=" + booking.getId() + ")");
+        if (booking.getStatus() == BookingStatus.COMPLETED)
+            throw new PaymentForbiddenActionException(
+                    "Cannot pay for an already completed booking (id=" + booking.getId() + ")");
+        if (booking.getStatus() == BookingStatus.CONFIRMED)
+            throw new PaymentForbiddenActionException(
+                    "This booking is already confirmed and paid (id=" + booking.getId() + ")");
+
         boolean alreadyPaid = paymentRepository.existsByBooking_IdAndPaymentStatusIn(
-                booking.getId(), List.of(PaymentStatus.SUCCEEDED));
+                booking.getId(), List.of(PaymentStatus.SUCCEEDED, PaymentStatus.PROCESSING));
         if (alreadyPaid)
             throw new DuplicatePaymentException(booking.getId());
 
-        // validate split payment
+        if (booking.getTotalPrice() != null) {
+            BigDecimal bookingTotal = BigDecimal.valueOf(booking.getTotalPrice());
+            if (request.getAmount().compareTo(bookingTotal) != 0)
+                throw new PaymentForbiddenActionException(
+                        "Payment amount " + request.getAmount() +
+                                " does not match booking total " + bookingTotal);
+        }
+
         if (request.getPaymentMethod() == PaymentMethod.SPLIT) {
-            if (request.getSplitBetweenUsers() == null || request.getSplitBetweenUsers().trim().isEmpty())
+            if (request.getSplitBetweenUsers() == null || request.getSplitBetweenUsers().isBlank())
                 throw new IllegalArgumentException(
                         "Split payment info is required when method is SPLIT. " +
                                 "Format: [{\"userId\": 1, \"amount\": 50.00}, {\"userId\": 2, \"amount\": 50.00}]");
-
             String json = request.getSplitBetweenUsers().trim();
             if (!json.startsWith("[") || !json.endsWith("]"))
                 throw new IllegalArgumentException("Split payment must be a JSON array starting with [ and ending with ]");
@@ -66,11 +86,8 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = paymentMapper.toEntity(request, userId, paymentCode, booking);
         payment = paymentRepository.save(payment);
 
-        // ── Mock gateway simulation ───────────────────────────────────────────
-        // Simulates 90% success, 10% failure — hidden from the guest
         payment = simulateMockGateway(payment);
 
-        // ── Auto-confirm booking if payment succeeded ─────────────────────────
         if (payment.getPaymentStatus() == PaymentStatus.SUCCEEDED) {
             booking.setStatus(BookingStatus.CONFIRMED);
             bookingRepository.save(booking);
@@ -89,23 +106,19 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public PaymentResponseDto getByCode(String paymentCode) {
-        Payment payment = paymentRepository.findByPaymentCode(paymentCode)
-                .orElseThrow(() -> new PaymentNotFoundException(null));
-        return paymentMapper.toDto(payment);
+        return paymentMapper.toDto(
+                paymentRepository.findByPaymentCode(paymentCode)
+                        .orElseThrow(() -> new PaymentNotFoundException(null)));
     }
 
     @Override
     public PagedResponse<PaymentResponseDto> list(
-            Long userId,
-            Long bookingId,
-            PaymentStatus status,
-            PaymentMethod paymentMethod,
-            Boolean fraudFlag,
-            LocalDateTime dateFrom,
-            LocalDateTime dateTo,
-            BigDecimal minAmount,
-            BigDecimal maxAmount,
-            Pageable pageable) {
+            Long userId, Long bookingId, PaymentStatus status, PaymentMethod paymentMethod,
+            Boolean fraudFlag, LocalDateTime dateFrom, LocalDateTime dateTo,
+            BigDecimal minAmount, BigDecimal maxAmount, Pageable pageable) {
+
+        if (dateFrom != null && dateTo != null && dateFrom.isAfter(dateTo))
+            throw new IllegalArgumentException("dateFrom must not be after dateTo");
 
         Specification<Payment> spec = Specification
                 .where(PaymentSpecifications.hasUserId(userId))
@@ -118,39 +131,52 @@ public class PaymentServiceImpl implements PaymentService {
                 .and(PaymentSpecifications.minAmount(minAmount))
                 .and(PaymentSpecifications.maxAmount(maxAmount));
 
-        Page<Payment> page = paymentRepository.findAll(spec, pageable);
+        return toPagedResponse(paymentRepository.findAll(spec, pageable));
+    }
 
-        return new PagedResponse<>(
-                page.map(paymentMapper::toDto).getContent(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isLast()
-        );
+    @Override
+    public PagedResponse<PaymentResponseDto> listByHotelIds(
+            List<Long> hotelIds, Long bookingId, PaymentStatus status, PaymentMethod paymentMethod,
+            Boolean fraudFlag, LocalDateTime dateFrom, LocalDateTime dateTo,
+            BigDecimal minAmount, BigDecimal maxAmount, Pageable pageable) {
+
+        Specification<Payment> spec = Specification
+                .where(PaymentSpecifications.hasHotelIdIn(hotelIds))
+                .and(PaymentSpecifications.hasBookingId(bookingId))
+                .and(PaymentSpecifications.hasStatus(status))
+                .and(PaymentSpecifications.hasPaymentMethod(paymentMethod))
+                .and(PaymentSpecifications.isFlagged(fraudFlag))
+                .and(PaymentSpecifications.createdAfter(dateFrom))
+                .and(PaymentSpecifications.createdBefore(dateTo))
+                .and(PaymentSpecifications.minAmount(minAmount))
+                .and(PaymentSpecifications.maxAmount(maxAmount));
+
+        return toPagedResponse(paymentRepository.findAll(spec, pageable));
     }
 
     @Override
     public PagedResponse<PaymentResponseDto> getUserPaymentHistory(Long userId, Pageable pageable) {
-        Page<Payment> page = paymentRepository.findByUserId(userId, pageable);
-
-        return new PagedResponse<>(
-                page.map(paymentMapper::toDto).getContent(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isLast()
-        );
+        return toPagedResponse(paymentRepository.findByUserId(userId, pageable));
     }
 
     @Override
     @Transactional
-    public void flagForFraudDetection(Long paymentId) {
+    public void flagForFraudDetection(Long paymentId, Long managerId, String role) {
         Payment payment = findOrThrow(paymentId);
+
+        if ("HOTEL_MANAGER".equals(role)) {
+            Long hotelId = payment.getBooking().getRoom().getHotel().getId();
+            boolean ownsHotel = hotelRepository.findByManagerId(managerId)
+                    .stream().anyMatch(h -> h.getId().equals(hotelId));
+            if (!ownsHotel) {
+                throw new AccessDeniedException(
+                        "You can only flag payments for bookings in your own hotels");
+            }
+        }
+
         payment.setFraudDetectionFlag(true);
         paymentRepository.save(payment);
-        log.warn("Payment flagged for fraud detection: id={}", paymentId);
+        log.warn("Payment id={} flagged for fraud by managerId={}", paymentId, managerId);
     }
 
     @Override
@@ -158,26 +184,13 @@ public class PaymentServiceImpl implements PaymentService {
         Specification<Payment> spec = Specification
                 .where(PaymentSpecifications.isFlagged(true))
                 .and(PaymentSpecifications.hasStatus(status));
-
-        Page<Payment> page = paymentRepository.findAll(spec, pageable);
-
-        return new PagedResponse<>(
-                page.map(paymentMapper::toDto).getContent(),
-                page.getNumber(),
-                page.getSize(),
-                page.getTotalElements(),
-                page.getTotalPages(),
-                page.isLast()
-        );
+        return toPagedResponse(paymentRepository.findAll(spec, pageable));
     }
 
-    // ── Private helpers ───────────────────────────────────────────────────────
 
     private Payment simulateMockGateway(Payment payment) {
         payment.setPaymentIntentId(generatePaymentIntentId());
         payment.setPaymentStatus(PaymentStatus.PROCESSING);
-
-        // 90% success, 10% failure
         if (RANDOM.nextDouble() > 0.1) {
             payment.setPaymentStatus(PaymentStatus.SUCCEEDED);
             payment.setProcessedAt(LocalDateTime.now());
@@ -187,7 +200,6 @@ public class PaymentServiceImpl implements PaymentService {
             payment.setFailedAt(LocalDateTime.now());
             payment.setFailureReason("Card declined by issuer");
         }
-
         return paymentRepository.save(payment);
     }
 
@@ -196,10 +208,20 @@ public class PaymentServiceImpl implements PaymentService {
                 .orElseThrow(() -> new PaymentNotFoundException(paymentId));
     }
 
+    private PagedResponse<PaymentResponseDto> toPagedResponse(Page<Payment> page) {
+        return new PagedResponse<>(
+                page.map(paymentMapper::toDto).getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
+        );
+    }
+
     private String generatePaymentCode() {
         String year = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy"));
-        String random = String.format("%06d", RANDOM.nextInt(1000000));
-        return "PAY-" + year + "-" + random;
+        return "PAY-" + year + "-" + String.format("%06d", RANDOM.nextInt(1000000));
     }
 
     private String generateTransactionId() {

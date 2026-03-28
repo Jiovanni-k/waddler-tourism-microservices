@@ -3,6 +3,7 @@ package org.example.rest.cancellationpolicy;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -13,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/hotels/{hotelId}/cancellation-policies")
@@ -22,17 +24,6 @@ public class CancellationPolicyController {
 
     private final CancellationPolicyService service;
 
-    // only managers create policies — they define the refund percentage and terms
-    @PreAuthorize("hasAuthority('CREATE_CANCELLATION_POLICY')")
-    @PostMapping
-    public ResponseEntity<CancellationPolicyResponseDto> create(
-            @PathVariable Long hotelId,
-            @Valid @RequestBody CancellationPolicyRequestDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(hotelId, dto));
-    }
-
-    // guests need to view policies when choosing one for their booking
-    @PreAuthorize("hasAuthority('VIEW_CANCELLATION_POLICY')")
     @GetMapping("/{id}")
     public ResponseEntity<CancellationPolicyResponseDto> getById(
             @PathVariable Long hotelId,
@@ -40,8 +31,6 @@ public class CancellationPolicyController {
         return ResponseEntity.ok(service.getById(hotelId, id));
     }
 
-    // guests need to browse all policies for a hotel before booking
-    @PreAuthorize("hasAuthority('VIEW_CANCELLATION_POLICY')")
     @GetMapping
     public ResponseEntity<PagedResponse<CancellationPolicyResponseDto>> list(
             @PathVariable Long hotelId,
@@ -59,23 +48,38 @@ public class CancellationPolicyController {
         return ResponseEntity.ok(service.list(hotelId, name, minDays, maxDays, minRefund, maxRefund, pageable));
     }
 
-    // only managers update policies
-    @PreAuthorize("hasAuthority('UPDATE_CANCELLATION_POLICY')")
+
+    @PostMapping
+    @PreAuthorize("hasAuthority('CREATE_CANCELLATION_POLICY')")
+    public ResponseEntity<CancellationPolicyResponseDto> create(
+            @PathVariable Long hotelId,
+            @Valid @RequestBody CancellationPolicyRequestDto dto) {
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(hotelId, managerId, dto));
+    }
+
+
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('UPDATE_CANCELLATION_POLICY')")
     public ResponseEntity<CancellationPolicyResponseDto> update(
             @PathVariable Long hotelId,
             @PathVariable Long id,
             @Valid @RequestBody CancellationPolicyRequestDto dto) {
-        return ResponseEntity.ok(service.update(hotelId, id, dto));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.update(hotelId, id, managerId, dto));
     }
 
-    // only managers delete policies
-    @PreAuthorize("hasAuthority('DELETE_CANCELLATION_POLICY')")
+
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('DELETE_CANCELLATION_POLICY')")
     public ResponseEntity<Void> delete(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        service.delete(hotelId, id);
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        service.delete(hotelId, id, managerId);
         return ResponseEntity.noContent().build();
     }
 

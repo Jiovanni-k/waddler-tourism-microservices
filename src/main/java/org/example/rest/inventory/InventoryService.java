@@ -22,4 +22,9 @@ public interface InventoryService {
     InventoryResponseDto release(Long roomId, LocalDate date, int count);
 
     void delete(Long id);
+
+    org.example.rest.PagedResponse<InventoryResponseDto> list(Long roomId,
+                                                              java.time.LocalDate dateFrom,
+                                                              java.time.LocalDate dateTo,
+                                                              org.springframework.data.domain.Pageable pageable);
 }

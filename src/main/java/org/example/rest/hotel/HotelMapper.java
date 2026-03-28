@@ -6,15 +6,14 @@ import org.example.rest.room.RoomDto;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class HotelMapper {
     private HotelMapper() {}
 
-    // ── CREATE ────────────────────────────────────────────────────────────────
-
     public static Hotel toEntity(HotelRequestDto.CreateRequest dto) {
-        if (dto == null) return null;
+        if (Objects.isNull(dto)) return null;
         return Hotel.builder()
                 .name(dto.getName())
                 .description(dto.getDescription())
@@ -27,38 +26,34 @@ public class HotelMapper {
                 .email(dto.getEmail())
                 .websiteUrl(dto.getWebsiteUrl())
                 .coverImageUrl(dto.getCoverImageUrl())
-                .galleryImageUrls(dto.getGalleryImageUrls() != null
+                .galleryImageUrls(Objects.nonNull(dto.getGalleryImageUrls())
                         ? dto.getGalleryImageUrls() : List.of())
-                .status(HotelStatus.ACTIVE)
                 .build();
     }
 
-    // ── UPDATE ────────────────────────────────────────────────────────────────
-
     public static void applyUpdate(HotelRequestDto.UpdateRequest dto, Hotel hotel) {
-        if (dto == null || hotel == null) return;
-        if (dto.getName()                != null) hotel.setName(dto.getName());
-        if (dto.getDescription()         != null) hotel.setDescription(dto.getDescription());
-        if (dto.getHistoricalBackground()!= null) hotel.setHistoricalBackground(dto.getHistoricalBackground());
-        if (dto.getAddress()             != null) hotel.setAddress(dto.getAddress());
-        if (dto.getCity()                != null) hotel.setCity(dto.getCity());
-        if (dto.getRegion()              != null) hotel.setRegion(dto.getRegion());
-        if (dto.getStarRating()          != null) hotel.setStarRating(dto.getStarRating());
-        if (dto.getPhoneNumber()         != null) hotel.setPhoneNumber(dto.getPhoneNumber());
-        if (dto.getEmail()               != null) hotel.setEmail(dto.getEmail());
-        if (dto.getWebsiteUrl()          != null) hotel.setWebsiteUrl(dto.getWebsiteUrl());
-        if (dto.getCoverImageUrl()       != null) hotel.setCoverImageUrl(dto.getCoverImageUrl());
-        if (dto.getGalleryImageUrls()    != null) hotel.setGalleryImageUrls(dto.getGalleryImageUrls());
-        if (dto.getStatus()              != null) hotel.setStatus(dto.getStatus());
+        if (Objects.isNull(dto) || Objects.isNull(hotel)) return;
+        if (Objects.nonNull(dto.getName())) hotel.setName(dto.getName());
+        if (Objects.nonNull(dto.getDescription())) hotel.setDescription(dto.getDescription());
+        if (Objects.nonNull(dto.getHistoricalBackground())) hotel.setHistoricalBackground(dto.getHistoricalBackground());
+        if (Objects.nonNull(dto.getAddress())) hotel.setAddress(dto.getAddress());
+        if (Objects.nonNull(dto.getCity())) hotel.setCity(dto.getCity());
+        if (Objects.nonNull(dto.getRegion())) hotel.setRegion(dto.getRegion());
+        if (Objects.nonNull(dto.getStarRating())) hotel.setStarRating(dto.getStarRating());
+        if (Objects.nonNull(dto.getPhoneNumber())) hotel.setPhoneNumber(dto.getPhoneNumber());
+        if (Objects.nonNull(dto.getEmail())) hotel.setEmail(dto.getEmail());
+        if (Objects.nonNull(dto.getWebsiteUrl())) hotel.setWebsiteUrl(dto.getWebsiteUrl());
+        if (Objects.nonNull(dto.getCoverImageUrl())) hotel.setCoverImageUrl(dto.getCoverImageUrl());
+        if (Objects.nonNull(dto.getGalleryImageUrls())) hotel.setGalleryImageUrls(dto.getGalleryImageUrls());
+        if (Objects.nonNull(dto.getStatus())) hotel.setStatus(dto.getStatus());
     }
 
-    // ── TO DETAIL RESPONSE ────────────────────────────────────────────────────
 
     public static HotelResponseDto.DetailResponse toDetailResponse(Hotel hotel) {
-        if (hotel == null) return null;
+        if (Objects.isNull(hotel)) return null;
 
-        List<AmenityDto.Response> amenities = hotel.getAmenities().stream()
-                .map(a -> AmenityDto.Response.builder()
+        List<AmenityDto> amenities = hotel.getAmenities().stream()
+                .map(a -> AmenityDto.builder()
                         .id(a.getId())
                         .name(a.getName())
                         .description(a.getDescription())
@@ -72,7 +67,7 @@ public class HotelMapper {
                         .id(rt.getId())
                         .name(rt.getName())
                         .roomType(rt.getRoomType())
-                        .roomTypeDisplayName(rt.getRoomType() != null ? rt.getRoomType().getDisplayName() : null)
+                        .roomTypeDisplayName(Objects.nonNull(rt.getRoomType()) ? rt.getRoomType().getDisplayName() : null)
                         .maxCapacity(rt.getMaxCapacity())
                         .totalRooms(rt.getTotalRooms())
                         .basePrice(rt.getBasePrice())
@@ -105,10 +100,9 @@ public class HotelMapper {
                 .build();
     }
 
-    // ── TO SUMMARY RESPONSE ───────────────────────────────────────────────────
 
     public static HotelResponseDto.SummaryResponse toSummaryResponse(Hotel hotel) {
-        if (hotel == null) return null;
+        if (Objects.isNull(hotel)) return null;
 
         BigDecimal lowestPrice = hotel.getRooms().stream()
                 .filter(rt -> Boolean.TRUE.equals(rt.getActive()))

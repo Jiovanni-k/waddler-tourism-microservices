@@ -30,8 +30,8 @@ public class RoomMapper {
     }
 
     public RoomResponseDto toResponseDto(Room room) {
-        List<AmenityDto.Response> amenities = room.getAmenities().stream()
-                .map(a -> AmenityDto.Response.builder()
+        List<AmenityDto> amenities = room.getAmenities().stream()
+                .map(a -> AmenityDto.builder()
                         .id(a.getId())
                         .name(a.getName())
                         .description(a.getDescription())

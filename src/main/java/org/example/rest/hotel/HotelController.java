@@ -1,28 +1,27 @@
 package org.example.rest.hotel;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/hotels")
+@RequiredArgsConstructor
 public class HotelController {
 
     private final HotelService service;
-
-    public HotelController(HotelService service) {
-        this.service = service;
-    }
-
-    // ── LIST / SEARCH ─────────────────────────────────────────────────────────
 
     @GetMapping
     public ResponseEntity<Page<HotelResponseDto.SummaryResponse>> listHotels(
@@ -44,66 +43,77 @@ public class HotelController {
     @GetMapping("/search")
     public ResponseEntity<Page<HotelResponseDto.SummaryResponse>> searchHotels(
             @RequestParam String q,
-            @RequestParam(defaultValue = "0")   int page,
-            @RequestParam(defaultValue = "10")  int size
+            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "10") int size
     ) {
-        Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(service.searchHotels(q, pageable));
+        return ResponseEntity.ok(service.searchHotels(q, PageRequest.of(page, size)));
     }
 
-    @GetMapping("/nearby")
-    public ResponseEntity<List<HotelResponseDto.SummaryResponse>> nearbyHotels(
-            @RequestParam double lat,
-            @RequestParam double lng,
-            @RequestParam(defaultValue = "10") double radiusKm
-    ) {
-        return ResponseEntity.ok(service.findNearbyHotels(lat, lng, radiusKm));
-    }
-
-    @GetMapping("/manager/{managerId}")
-    public ResponseEntity<List<HotelResponseDto.SummaryResponse>> hotelsByManager(
-            @PathVariable Long managerId
-    ) {
-        return ResponseEntity.ok(service.getHotelsByManager(managerId));
-    }
-
-    // ── SINGLE HOTEL ─────────────────────────────────────────────────────────
 
     @GetMapping("/{id}")
     public ResponseEntity<HotelResponseDto.DetailResponse> getHotel(@PathVariable Long id) {
         return ResponseEntity.ok(service.getHotelById(id));
     }
 
-    // ── CREATE ────────────────────────────────────────────────────────────────
+    @GetMapping("/my")
+    @PreAuthorize("hasAuthority('VIEW_HOTEL')")
+    public ResponseEntity<List<HotelResponseDto.SummaryResponse>> myHotels() {
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.getHotelsByManager(managerId));
+    }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('CREATE_HOTEL')")
     public ResponseEntity<HotelResponseDto.DetailResponse> createHotel(
-            @RequestParam Long managerId,
             @Valid @RequestBody HotelRequestDto.CreateRequest dto
     ) {
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(service.createHotel(dto, managerId));
     }
 
-    // ── UPDATE ────────────────────────────────────────────────────────────────
-
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('UPDATE_HOTEL')")
     public ResponseEntity<HotelResponseDto.DetailResponse> updateHotel(
             @PathVariable Long id,
-            @RequestParam Long managerId,
             @Valid @RequestBody HotelRequestDto.UpdateRequest dto
     ) {
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.updateHotel(id, dto, managerId));
     }
 
-    // ── DELETE ────────────────────────────────────────────────────────────────
+    // ── HOTEL_MANAGER: soft-delete own hotel ─────────────────────────────────
+    // Service layer verifies the caller owns this hotel (or is an admin).
+    // managerId is taken from the JWT — NOT from request body or params.
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteHotel(
-            @PathVariable Long id,
-            @RequestParam Long managerId
-    ) {
+    @PreAuthorize("hasAuthority('DELETE_HOTEL')")
+    public ResponseEntity<Void> deleteHotel(@PathVariable Long id) {
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
         service.deleteHotel(id, managerId);
         return ResponseEntity.noContent().build();
+    }
+
+
+    @GetMapping("/pending")
+    @PreAuthorize("hasAuthority('APPROVE_HOTEL')")
+    public ResponseEntity<List<HotelResponseDto.SummaryResponse>> pendingHotels() {
+        return ResponseEntity.ok(service.getPendingHotels());
+    }
+
+    @PatchMapping("/{id}/approve")
+    @PreAuthorize("hasAuthority('APPROVE_HOTEL')")
+    public ResponseEntity<HotelResponseDto.DetailResponse> approveHotel(@PathVariable Long id) {
+        return ResponseEntity.ok(service.approveHotel(id));
+    }
+
+    @PatchMapping("/{id}/suspend")
+    @PreAuthorize("hasAuthority('SUSPEND_HOTEL')")
+    public ResponseEntity<HotelResponseDto.DetailResponse> suspendHotel(@PathVariable Long id) {
+        return ResponseEntity.ok(service.suspendHotel(id));
     }
 }

@@ -48,6 +48,11 @@ public class AuthService {
         if (user.getStatus() == UserStatus.SUSPENDED)
             throw new AuthException("Account is suspended");
 
+        if (user.getStatus() == UserStatus.PENDING_APPROVAL)
+            throw new AuthException(
+                    "Your Hotel Manager account is pending admin approval. " +
+                            "You will receive an email once your account is reviewed.");
+
         if (!passwordEncoder.matches(password, user.getPasswordHash()))
             throw new AuthException("Invalid credentials");
 
@@ -61,11 +66,9 @@ public class AuthService {
 
     @Transactional
     public LoginResponse signUp(SignUpRequest req) {
+        // ADMIN role cannot be self-registered
         if (req.role() == UserRole.ADMIN)
             throw new AuthException("Cannot sign up with ADMIN role");
-
-        if (req.role() != null && req.role() != UserRole.USER && req.role() != UserRole.HOTEL_MANAGER)
-            throw new AuthException("Invalid role for self-registration");
 
         if (userRepository.existsByEmail(req.email()))
             throw new AuthException("Email already in use");
@@ -83,10 +86,33 @@ public class AuthService {
         user.setMaritalStatus(req.maritalStatus());
         user.setFamilyMembersCount(req.familyMembersCount());
         user.setHasKids(req.hasKids());
-        user.setRole(req.role() != null ? req.role() : UserRole.USER);
-        user.setStatus(UserStatus.ACTIVE);
+        UserRole assignedRole = req.role() != null ? req.role() : UserRole.USER;
+        user.setRole(assignedRole);
+
+        if (assignedRole == UserRole.HOTEL_MANAGER) {
+            user.setStatus(UserStatus.PENDING_APPROVAL);
+        } else {
+            user.setStatus(UserStatus.ACTIVE);
+        }
 
         AppUser saved = userRepository.save(user);
+
+        if (assignedRole == UserRole.HOTEL_MANAGER) {
+            try {
+                emailService.sendHotelManagerRegistrationUnderReview(
+                        saved.getEmail(), saved.getFirstName());
+            } catch (Exception e) {
+            }
+            userRepository.findAllByRole(UserRole.ADMIN).forEach(admin -> {
+                try {
+                    emailService.sendContactNotificationToAdmin(
+                            admin.getEmail(), admin.getFirstName(),
+                            buildPendingManagerContact(saved));
+                } catch (Exception e) {
+                }
+            });
+            return new LoginResponse(null, null, null, 0);
+        }
 
         String accessToken = jwtTokenService.generateAccessToken(
                 saved.getEmail(), saved.getRole(), saved.getId());
@@ -113,6 +139,11 @@ public class AuthService {
 
         if (user.getStatus() == UserStatus.SUSPENDED)
             throw new AuthException("Account is suspended");
+
+        if (user.getStatus() == UserStatus.PENDING_APPROVAL)
+            throw new AuthException(
+                    "Your Hotel Manager account is pending admin approval. " +
+                            "You will receive an email once your account is reviewed.");
 
         String newAccessToken = jwtTokenService.generateAccessToken(
                 user.getEmail(), user.getRole(), user.getId());
@@ -142,18 +173,25 @@ public class AuthService {
         if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash()))
             throw new AuthException("Current password is incorrect");
 
-        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        if (passwordEncoder.matches(req.newPassword(), user.getPasswordHash()))
+            throw new AuthException("New password must be different from your current password");
 
-        refreshTokenRepository.deleteByUser(user);
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
+
+        refreshTokenRepository.deleteByUser(user); // invalidate all sessions
     }
 
     @Transactional
     public void forgotPassword(ForgotPasswordRequest req) {
-        AppUser user = userRepository.findByEmail(req.email())
-                .orElseThrow(() -> new AuthException("No account found with that email"));
+        var userOpt = userRepository.findByEmail(req.email());
+        if (userOpt.isEmpty()) {
+            return;
+        }
+        AppUser user = userOpt.get();
 
         if (user.getPassportId() == null || !user.getPassportId().equalsIgnoreCase(req.passportId()))
-            throw new AuthException("Passport ID does not match our records");
+            throw new AuthException("The information provided does not match our records");
 
         if (user.getStatus() == UserStatus.SUSPENDED)
             throw new AuthException("Account is suspended");
@@ -173,6 +211,8 @@ public class AuthService {
 
 
     private String createRefreshToken(AppUser user) {
+        refreshTokenRepository.deleteExpiredByUser(user);
+
         String token = UUID.randomUUID().toString();
         Instant expiry = Instant.now().plusSeconds(refreshTokenDays * 24 * 60 * 60);
         refreshTokenRepository.save(new RefreshToken(token, user, expiry));
@@ -182,6 +222,74 @@ public class AuthService {
     private String rotateRefreshToken(RefreshToken old) {
         refreshTokenRepository.delete(old);
         return createRefreshToken(old.getUser());
+    }
+
+    public java.util.List<java.util.Map<String, Object>> getPendingManagers() {
+        return userRepository
+                .findAllByRoleAndStatus(UserRole.HOTEL_MANAGER, UserStatus.PENDING_APPROVAL)
+                .stream()
+                .map(u -> java.util.Map.<String, Object>of(
+                        "id", u.getId(),
+                        "email", u.getEmail(),
+                        "firstName", u.getFirstName(),
+                        "lastName", u.getLastName(),
+                        "status", u.getStatus().getDisplayName()
+                ))
+                .toList();
+    }
+
+
+    @Transactional
+    public void approveManager(Long userId) {
+        AppUser user = userRepository.findById(userId)
+                .orElseThrow(() -> new AuthException("User not found with id: " + userId));
+
+        if (user.getRole() != UserRole.HOTEL_MANAGER)
+            throw new AuthException("User id=" + userId + " is not a Hotel Manager");
+
+        if (user.getStatus() != UserStatus.PENDING_APPROVAL)
+            throw new AuthException("User id=" + userId + " is not pending approval");
+
+        user.setStatus(UserStatus.ACTIVE);
+        userRepository.save(user);
+
+        try {
+            emailService.sendHotelManagerApproved(user.getEmail(), user.getFirstName());
+        } catch (Exception e) {
+        }
+    }
+
+    @Transactional
+    public void rejectManager(Long userId, String reason) {
+        AppUser user = userRepository.findById(userId)
+                .orElseThrow(() -> new AuthException("User not found with id: " + userId));
+
+        if (user.getRole() != UserRole.HOTEL_MANAGER)
+            throw new AuthException("User id=" + userId + " is not a Hotel Manager");
+
+        if (user.getStatus() != UserStatus.PENDING_APPROVAL)
+            throw new AuthException("User id=" + userId + " is not pending approval");
+
+        try {
+            emailService.sendHotelManagerRejected(user.getEmail(), user.getFirstName(), reason);
+        } catch (Exception e) {
+        }
+
+        userRepository.delete(user);
+    }
+
+    private org.example.rest.contact.Contact buildPendingManagerContact(AppUser manager) {
+        org.example.rest.contact.Contact c = new org.example.rest.contact.Contact();
+        c.setSenderName(manager.getFirstName() + " " + manager.getLastName());
+        c.setSenderEmail(manager.getEmail());
+        c.setSubject("New Hotel Manager Registration — Pending Approval");
+        c.setMessage("A new Hotel Manager has registered and is awaiting approval. " +
+                "User ID: " + manager.getId() + " | Email: " + manager.getEmail() +
+                " | Name: " + manager.getFirstName() + " " + manager.getLastName());
+        c.setCategory(org.example.rest.contact.ContactCategory.GENERAL_INQUIRY);
+        c.setStatus(org.example.rest.contact.ContactStatus.NEW);
+        c.setPriority(org.example.rest.contact.ContactPriority.HIGH);
+        return c;
     }
 
     private String generateRandomPassword() {

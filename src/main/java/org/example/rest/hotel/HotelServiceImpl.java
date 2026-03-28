@@ -1,10 +1,10 @@
 package org.example.rest.hotel;
 
-import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.rest.amenity.AmenityRepository;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -22,54 +23,48 @@ public class HotelServiceImpl implements HotelService {
     private final HotelRepository hotelRepository;
     private final AmenityRepository amenityRepository;
 
-    // ── CREATE ────────────────────────────────────────────────────────────────
-
     @Override
     public HotelResponseDto.DetailResponse createHotel(HotelRequestDto.CreateRequest request, Long managerId) {
         Hotel hotel = HotelMapper.toEntity(request);
         hotel.setManagerId(managerId);
-        hotel.setStatus(HotelStatus.ACTIVE);
+        hotel.setStatus(HotelStatus.PENDING_APPROVAL);
 
-        if (request.getAmenityIds() != null) {
+        if (Objects.nonNull(request.getAmenityIds())) {
             amenityRepository.findAllById(request.getAmenityIds())
                     .forEach(hotel::addAmenity);
         }
 
         Hotel saved = hotelRepository.save(hotel);
-        log.info("Hotel created: id={}, name={}, manager={}", saved.getId(), saved.getName(), managerId);
+        log.info("Hotel created: id={}, name={}, managerId={}, status=PENDING_APPROVAL",
+                saved.getId(), saved.getName(), managerId);
         return HotelMapper.toDetailResponse(saved);
     }
-
-    // ── UPDATE ────────────────────────────────────────────────────────────────
 
     @Override
     public HotelResponseDto.DetailResponse updateHotel(Long hotelId,
                                                        HotelRequestDto.UpdateRequest request,
                                                        Long managerId) {
-        Hotel hotel = findAndVerifyOwner(hotelId, managerId);
-
+        Hotel hotel = findAndVerifyOwnerOrAdmin(hotelId, managerId);
         HotelMapper.applyUpdate(request, hotel);
 
-        if (request.getAmenityIds() != null) {
+        if (Objects.nonNull(request.getAmenityIds())) {
             hotel.getAmenities().clear();
             amenityRepository.findAllById(request.getAmenityIds())
                     .forEach(hotel::addAmenity);
         }
 
+        log.info("Hotel updated: id={}, updatedBy={}", hotelId, managerId);
         return HotelMapper.toDetailResponse(hotelRepository.save(hotel));
     }
 
-    // ── DELETE ────────────────────────────────────────────────────────────────
-
     @Override
     public void deleteHotel(Long hotelId, Long managerId) {
-        Hotel hotel = findAndVerifyOwner(hotelId, managerId);
+        Hotel hotel = findAndVerifyOwnerOrAdmin(hotelId, managerId);
         hotel.setStatus(HotelStatus.INACTIVE); // soft delete
         hotelRepository.save(hotel);
-        log.info("Hotel soft-deleted: id={}", hotelId);
+        log.info("Hotel soft-deleted: id={}, deletedBy={}", hotelId, managerId);
     }
 
-    // ── READ ──────────────────────────────────────────────────────────────────
 
     @Override
     @Transactional
@@ -95,34 +90,57 @@ public class HotelServiceImpl implements HotelService {
 
     @Override
     @Transactional
-    public List<HotelResponseDto.SummaryResponse> findNearbyHotels(double lat, double lng, double radiusKm) {
-        return hotelRepository.findNearby(lat, lng, radiusKm)
-                .stream().map(HotelMapper::toSummaryResponse).toList();
-    }
-
-    @Override
-    @Transactional
     public List<HotelResponseDto.SummaryResponse> getHotelsByManager(Long managerId) {
         return hotelRepository.findByManagerId(managerId)
                 .stream().map(HotelMapper::toSummaryResponse).toList();
     }
 
+
+    @Override
+    public HotelResponseDto.DetailResponse approveHotel(Long hotelId) {
+        Hotel hotel = findById(hotelId);
+        if (!Objects.equals(hotel.getStatus(), HotelStatus.PENDING_APPROVAL)) {
+            throw new IllegalStateException(
+                    "Cannot approve hotel " + hotelId + " — current status: " + hotel.getStatus());
+        }
+        hotel.setStatus(HotelStatus.ACTIVE);
+        log.info("Hotel approved by admin: id={}, managerId={}", hotelId, hotel.getManagerId());
+        return HotelMapper.toDetailResponse(hotelRepository.save(hotel));
+    }
+
+    @Override
+    public HotelResponseDto.DetailResponse suspendHotel(Long hotelId) {
+        Hotel hotel = findById(hotelId);
+        hotel.setStatus(HotelStatus.SUSPENDED);
+        log.info("Hotel suspended by admin: id={}, managerId={}", hotelId, hotel.getManagerId());
+        return HotelMapper.toDetailResponse(hotelRepository.save(hotel));
+    }
+
+    @Override
+    @Transactional
+    public List<HotelResponseDto.SummaryResponse> getPendingHotels() {
+        return hotelRepository.findAllByStatus(HotelStatus.PENDING_APPROVAL)
+                .stream().map(HotelMapper::toSummaryResponse).toList();
+    }
+
     @Override
     public void refreshAverageRating(Long hotelId) {
-        // Placeholder — the Review module will call this after computing the new average.
         log.debug("refreshAverageRating called for hotelId={}", hotelId);
     }
 
-    // ── HELPERS ───────────────────────────────────────────────────────────────
 
     private Hotel findById(Long hotelId) {
         return hotelRepository.findById(hotelId)
-                .orElseThrow(() -> new EntityNotFoundException("Hotel not found: " + hotelId));
+                .orElseThrow(() -> new HotelNotFoundException(hotelId));
     }
 
-    private Hotel findAndVerifyOwner(Long hotelId, Long managerId) {
+    private Hotel findAndVerifyOwnerOrAdmin(Long hotelId, Long callerId) {
         Hotel hotel = findById(hotelId);
-        if (!hotel.getManagerId().equals(managerId)) {
+        String role = SecurityUtil.getCurrentUserRole();
+        boolean isAdmin = "ADMIN".equals(role);
+        if (!isAdmin && !Objects.equals(hotel.getManagerId(), callerId)) {
+            log.warn("Access denied: userId={} tried to modify hotel={} owned by managerId={}",
+                    callerId, hotelId, hotel.getManagerId());
             throw new AccessDeniedException("You do not manage hotel " + hotelId);
         }
         return hotel;

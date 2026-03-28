@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.hotel.HotelRepository;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.Objects;
+
 @RestController
 @RequestMapping("/bookings")
 @RequiredArgsConstructor
@@ -21,14 +25,14 @@ import org.springframework.web.bind.annotation.*;
 public class BookingController {
 
     private final BookingService service;
+    private final HotelRepository hotelRepository;
 
     @PreAuthorize("hasAuthority('CREATE_BOOKING')")
     @PostMapping
     public ResponseEntity<BookingResponseDto> create(@Valid @RequestBody BookingRequestDto dto) {
         Long userId = SecurityUtil.getCurrentUserId();
-        if (userId == null) throw new IllegalArgumentException("Not authenticated");
-        dto.setUserId(userId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto));
+        if (Objects.isNull(userId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(dto, userId));
     }
 
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
@@ -40,9 +44,7 @@ public class BookingController {
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
     @GetMapping
     public ResponseEntity<PagedResponse<BookingResponseDto>> list(
-            @RequestParam(required = false) Long userId,
             @RequestParam(required = false) BookingStatus status,
-            @RequestParam(required = false) Long hotelId,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) CancellationPolicyName policyName,
@@ -51,8 +53,22 @@ public class BookingController {
             @RequestParam(defaultValue = "bookingDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
+        String role = SecurityUtil.getCurrentUserRole();
+        Long currentUserId = SecurityUtil.getCurrentUserId();
         Pageable pageable = buildPageable(page, size, sortBy, sortDir);
-        return ResponseEntity.ok(service.list(userId, status, hotelId, minPrice, maxPrice, policyName, pageable));
+
+        if ("ADMIN".equals(role)) {
+            return ResponseEntity.ok(service.list(null, status, null, minPrice, maxPrice, policyName, pageable));
+
+        } else if ("HOTEL_MANAGER".equals(role)) {
+            List<Long> myHotelIds = hotelRepository.findByManagerId(currentUserId)
+                    .stream().map(h -> h.getId()).toList();
+            return ResponseEntity.ok(
+                    service.listByHotelIds(myHotelIds, status, minPrice, maxPrice, policyName, pageable));
+
+        } else {
+            return ResponseEntity.ok(service.list(currentUserId, status, null, minPrice, maxPrice, policyName, pageable));
+        }
     }
 
     @PreAuthorize("hasAuthority('UPDATE_BOOKING')")

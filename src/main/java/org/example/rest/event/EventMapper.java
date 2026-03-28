@@ -1,18 +1,20 @@
 package org.example.rest.event;
 
+import java.util.Objects;
+
 public final class EventMapper {
 
     private EventMapper() {}
 
     public static Event toEntity(EventRequestDto request) {
-        if (request == null) return null;
+        if (Objects.isNull(request)) return null;
         Event event = new Event();
         applyChanges(request, event);
         return event;
     }
 
     public static void applyChanges(EventRequestDto request, Event event) {
-        if (request == null || event == null) return;
+        if (Objects.isNull(request) || Objects.isNull(event)) return;
 
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
@@ -26,27 +28,27 @@ public final class EventMapper {
         event.setCity(request.getCity());
 
         event.setPrice(request.getPrice());
-        event.setCurrency(request.getCurrency() != null ? request.getCurrency() : "USD");
+        event.setCurrency(Objects.nonNull(request.getCurrency()) ? request.getCurrency() : "USD");
         event.setCapacityTotal(request.getCapacityTotal());
-        event.setMaxPerUser(request.getMaxPerUser() != null ? request.getMaxPerUser() : 1);
-        event.setBookingCutoffMinutes(request.getBookingCutoffMinutes() != null ? request.getBookingCutoffMinutes() : 60);
+        event.setMaxPerUser(Objects.nonNull(request.getMaxPerUser()) ? request.getMaxPerUser() : 1);
+        event.setBookingCutoffMinutes(Objects.nonNull(request.getBookingCutoffMinutes()) ? request.getBookingCutoffMinutes() : 60);
 
         event.setPhotos(request.getPhotos());
         event.setBannerImageUrl(request.getBannerImageUrl());
 
-        event.setRefundEnabled(request.getRefundEnabled() != null ? request.getRefundEnabled() : false);
+        event.setRefundEnabled(Objects.nonNull(request.getRefundEnabled()) ? request.getRefundEnabled() : false);
         event.setRefundPercent(request.getRefundPercent());
-        event.setRequiresApproval(request.getRequiresApproval() != null ? request.getRequiresApproval() : false);
+        event.setRequiresApproval(Objects.nonNull(request.getRequiresApproval()) ? request.getRequiresApproval() : false);
     }
 
     public static EventResponseDto toResponse(Event event) {
-        if (event == null) return null;
+        if (Objects.isNull(event)) return null;
 
         EventResponseDto response = new EventResponseDto();
 
         response.setId(event.getId());
-        response.setHotelId(event.getHotelId());
-        response.setCreatedBy(event.getCreatedBy());
+        response.setHotelId(Objects.nonNull(event.getHotel()) ? event.getHotel().getId() : null);
+        response.setCreatedBy(Objects.nonNull(event.getCreatedBy()) ? event.getCreatedBy().getId() : null);
 
         response.setTitle(event.getTitle());
         response.setDescription(event.getDescription());
@@ -73,22 +75,20 @@ public final class EventMapper {
         response.setRefundPercent(event.getRefundPercent());
         response.setRequiresApproval(event.getRequiresApproval());
 
-        response.setAvgRating(null);
-        response.setReviewsCount(null);
-
         response.setCreatedAt(event.getCreatedAt());
         response.setUpdatedAt(event.getUpdatedAt());
 
-        if (event.getEventReservations() != null && !event.getEventReservations().isEmpty()) {
-            response.setEventReservations(event.getEventReservations());
-        }
+        response.setReservationsCount(
+                Objects.nonNull(event.getEventReservations())
+                        ? event.getEventReservations().size()
+                        : 0);
 
         return response;
     }
 
     public static EventResponseDto toResponseWithRatings(Event event, Double avgRating, Long reviewsCount) {
         EventResponseDto response = toResponse(event);
-        if (response == null) return null;
+        if (Objects.isNull(response)) return null;
         response.setAvgRating(avgRating);
         response.setReviewsCount(reviewsCount);
         return response;

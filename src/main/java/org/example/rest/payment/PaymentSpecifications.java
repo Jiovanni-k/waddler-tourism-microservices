@@ -1,9 +1,11 @@
 package org.example.rest.payment;
 
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public final class PaymentSpecifications {
 
@@ -16,7 +18,18 @@ public final class PaymentSpecifications {
 
     public static Specification<Payment> hasBookingId(Long bookingId) {
         return (root, query, cb) ->
-                bookingId == null ? null : cb.equal(root.get("booking").get("id"), bookingId);
+                bookingId == null ? null
+                        : cb.equal(root.join("booking", JoinType.INNER).get("id"), bookingId);
+    }
+
+    public static Specification<Payment> hasHotelIdIn(List<Long> hotelIds) {
+        return (root, query, cb) -> {
+            if (hotelIds == null || hotelIds.isEmpty()) return cb.disjunction();
+            return root.join("booking", JoinType.INNER)
+                    .join("room", JoinType.INNER)
+                    .join("hotel", JoinType.INNER)
+                    .get("id").in(hotelIds);
+        };
     }
 
     public static Specification<Payment> hasStatus(PaymentStatus status) {

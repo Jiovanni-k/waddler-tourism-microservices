@@ -3,36 +3,45 @@ package org.example.rest.booking;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.jpa.domain.Specification;
 
+import java.util.List;
+import java.util.Objects;
+
 public class BookingSpecification {
 
     public static Specification<Booking> hasUserId(Long userId) {
-        return (root, query, cb) -> userId == null ? null
+        return (root, query, cb) -> Objects.isNull(userId) ? null
                 : cb.equal(root.get("userId"), userId);
     }
 
     public static Specification<Booking> hasStatus(BookingStatus status) {
-        return (root, query, cb) -> status == null ? null
+        return (root, query, cb) -> Objects.isNull(status) ? null
                 : cb.equal(root.get("status"), status);
     }
 
-    // hotel is now accessed via room
     public static Specification<Booking> hasHotelId(Long hotelId) {
-        return (root, query, cb) -> hotelId == null ? null
-                : cb.equal(root.get("room").get("hotel").get("id"), hotelId);
+        return (root, query, cb) -> Objects.isNull(hotelId) ? null
+                : cb.equal(root.join("room").join("hotel").get("id"), hotelId);
     }
 
     public static Specification<Booking> minPrice(Double minPrice) {
-        return (root, query, cb) -> minPrice == null ? null
+        return (root, query, cb) -> Objects.isNull(minPrice) ? null
                 : cb.greaterThanOrEqualTo(root.get("totalPrice"), minPrice);
     }
 
     public static Specification<Booking> maxPrice(Double maxPrice) {
-        return (root, query, cb) -> maxPrice == null ? null
+        return (root, query, cb) -> Objects.isNull(maxPrice) ? null
                 : cb.lessThanOrEqualTo(root.get("totalPrice"), maxPrice);
     }
 
+    public static Specification<Booking> hasHotelIdIn(List<Long> hotelIds) {
+        return (root, query, cb) -> {
+            if (hotelIds == null || hotelIds.isEmpty()) return cb.disjunction();
+            return root.join("room").join("hotel").get("id").in(hotelIds);
+        };
+    }
+
     public static Specification<Booking> hasCancellationPolicyName(CancellationPolicyName policyName) {
-        return (root, query, cb) -> policyName == null ? null
+        return (root, query, cb) -> Objects.isNull(policyName) ? null
                 : cb.equal(root.get("cancellationPolicyName"), policyName);
     }
 }
