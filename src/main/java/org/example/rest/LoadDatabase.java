@@ -10,6 +10,8 @@ import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.hotel.HotelStatus;
 import org.example.rest.review.*;
+import org.example.rest.security.user.AppUser;
+import org.example.rest.security.user.UserRepository;
 import org.example.rest.tablereservation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -199,51 +201,69 @@ class LoadDatabase {
     CommandLineRunner initDatabase(
             EventRepository eventRepository,
             ReviewRepository reviewRepository,
-            BookingRepository bookingRepository) {
+            BookingRepository bookingRepository,
+            HotelRepository hotelRepository,
+            UserRepository userRepository) {
         return args -> {
 
             // ── Events ────────────────────────────────────────────────────────
 
             if (eventRepository.count() == 0) {
 
-                Event e1 = new Event();
-                e1.setHotelId(1L);
-                e1.setCreatedBy(10L);
-                e1.setTitle("Cultural Night");
-                e1.setDescription("Traditional music and local food.");
-                e1.setCategory(EventCategory.CULTURE);
-                e1.setAddress("Hotel Lobby, Bethlehem");
-                e1.setCity("Bethlehem");
-                e1.setLocationType(EventLocationType.HOTEL);
-                e1.setStartDateTime(LocalDateTime.now().plusDays(3));
-                e1.setEndDateTime(LocalDateTime.now().plusDays(3).plusHours(2));
-                e1.setPrice(15L);
-                e1.setCurrency("USD");
-                e1.setCapacityTotal(50);
-                e1.setMaxPerUser(5);
-                e1.setBookingCutoffMinutes(120);
-                e1.setStatus(EventStatus.PUBLISHED);
+                // Event requires a Hotel entity and an AppUser entity — look them up
+                Hotel hotel1 = hotelRepository.findAll().stream()
+                        .filter(h -> h.getName().equals("Grand Palace Nablus"))
+                        .findFirst().orElse(null);
 
-                Event e2 = new Event();
-                e2.setHotelId(2L);
-                e2.setCreatedBy(11L);
-                e2.setTitle("Kids Workshop");
-                e2.setDescription("Fun activities for kids.");
-                e2.setCategory(EventCategory.KIDS);
-                e2.setAddress("Main Street, Ramallah");
-                e2.setCity("Ramallah");
-                e2.setLocationType(EventLocationType.OUTSIDE);
-                e2.setStartDateTime(LocalDateTime.now().plusDays(7));
-                e2.setEndDateTime(LocalDateTime.now().plusDays(7).plusHours(3));
-                e2.setPrice(0L);
-                e2.setCurrency("USD");
-                e2.setCapacityTotal(30);
-                e2.setMaxPerUser(3);
-                e2.setBookingCutoffMinutes(60);
-                e2.setStatus(EventStatus.DRAFT);
+                Hotel hotel2 = hotelRepository.findAll().stream()
+                        .filter(h -> h.getName().equals("Ramallah City Hotel"))
+                        .findFirst().orElse(null);
 
-                List<Event> savedEvents = eventRepository.saveAll(List.of(e1, e2));
-                log.info("Loaded {} events", savedEvents.size());
+                AppUser creator1 = userRepository.findById(1L).orElse(null);
+                AppUser creator2 = userRepository.findById(2L).orElse(null);
+
+                if (hotel1 == null || hotel2 == null || creator1 == null || creator2 == null) {
+                    log.warn("Hotels or users not found — skipping event seed");
+                } else {
+                    Event e1 = new Event();
+                    e1.setHotel(hotel1);
+                    e1.setCreatedBy(creator1);
+                    e1.setTitle("Cultural Night");
+                    e1.setDescription("Traditional music and local food.");
+                    e1.setCategory(EventCategory.CULTURE);
+                    e1.setAddress("Hotel Lobby, Bethlehem");
+                    e1.setCity("Bethlehem");
+                    e1.setLocationType(EventLocationType.HOTEL);
+                    e1.setStartDateTime(LocalDateTime.now().plusDays(3));
+                    e1.setEndDateTime(LocalDateTime.now().plusDays(3).plusHours(2));
+                    e1.setPrice(15L);
+                    e1.setCurrency("USD");
+                    e1.setCapacityTotal(50);
+                    e1.setMaxPerUser(5);
+                    e1.setBookingCutoffMinutes(120);
+                    e1.setStatus(EventStatus.PUBLISHED);
+
+                    Event e2 = new Event();
+                    e2.setHotel(hotel2);
+                    e2.setCreatedBy(creator2);
+                    e2.setTitle("Kids Workshop");
+                    e2.setDescription("Fun activities for kids.");
+                    e2.setCategory(EventCategory.KIDS);
+                    e2.setAddress("Main Street, Ramallah");
+                    e2.setCity("Ramallah");
+                    e2.setLocationType(EventLocationType.OUTSIDE);
+                    e2.setStartDateTime(LocalDateTime.now().plusDays(7));
+                    e2.setEndDateTime(LocalDateTime.now().plusDays(7).plusHours(3));
+                    e2.setPrice(0L);
+                    e2.setCurrency("USD");
+                    e2.setCapacityTotal(30);
+                    e2.setMaxPerUser(3);
+                    e2.setBookingCutoffMinutes(60);
+                    e2.setStatus(EventStatus.DRAFT);
+
+                    List<Event> savedEvents = eventRepository.saveAll(List.of(e1, e2));
+                    log.info("Loaded {} events", savedEvents.size());
+                }
 
             } else {
                 log.info("Events already exist, skipping event seed");
@@ -260,10 +280,18 @@ class LoadDatabase {
                     return;
                 }
 
+                // Review requires an AppUser entity for reviewer — look up by ID
+                AppUser reviewer = userRepository.findById(1L).orElse(null);
+
+                if (reviewer == null) {
+                    log.warn("Reviewer user not found — skipping review seed");
+                    return;
+                }
+
                 Long firstEventId = existingEvents.get(0).getId();
 
                 Review r2 = new Review();
-                r2.setReviewerUserId(101L);
+                r2.setReviewer(reviewer);                        // was: setReviewerUserId(101L)
                 r2.setTargetType(ReviewTargetType.EVENT);
                 r2.setTargetId(firstEventId);
                 r2.setRating(4);
@@ -278,10 +306,6 @@ class LoadDatabase {
             }
 
             // ── Bookings ──────────────────────────────────────────────────────
-
-            // ── Bookings ──────────────────────────────────────────────────────
-            // TODO: booking seed will be added once Room seeding is in place
-            // Bookings now require a proper Room entity reference (not a plain Long)
             log.info("Skipping booking seed — requires Room seed to be implemented first");
         };
     }
@@ -297,7 +321,6 @@ class LoadDatabase {
                 return;
             }
 
-            // fetch saved hotels by name so we have real managed entities with IDs
             Hotel grandPalace = hotelRepository.findAll().stream()
                     .filter(h -> h.getName().equals("Grand Palace Nablus"))
                     .findFirst().orElse(null);
@@ -317,7 +340,6 @@ class LoadDatabase {
 
             List<TableReservation> reservations = new ArrayList<>();
 
-            // TR1 — CONFIRMED, birthday dinner, premium table at Grand Palace Nablus
             TableReservation tr1 = new TableReservation();
             tr1.setReservationCode("TR-A1B2C3D4");
             tr1.setGuestCount(4);
@@ -332,7 +354,6 @@ class LoadDatabase {
             tr1.setHotel(grandPalace);
             reservations.add(tr1);
 
-            // TR2 — PENDING, business lunch, standard table at Ramallah City Hotel
             TableReservation tr2 = new TableReservation();
             tr2.setReservationCode("TR-E5F6G7H8");
             tr2.setGuestCount(2);
@@ -345,7 +366,6 @@ class LoadDatabase {
             tr2.setHotel(ramallahCity);
             reservations.add(tr2);
 
-            // TR3 — CONFIRMED, anniversary dinner, outdoor table at Bethlehem Star Inn
             TableReservation tr3 = new TableReservation();
             tr3.setReservationCode("TR-I9J0K1L2");
             tr3.setGuestCount(2);
@@ -359,7 +379,6 @@ class LoadDatabase {
             tr3.setHotel(bethlehemStar);
             reservations.add(tr3);
 
-            // TR4 — CANCELLED, family lunch at Grand Palace Nablus
             TableReservation tr4 = new TableReservation();
             tr4.setReservationCode("TR-M3N4O5P6");
             tr4.setGuestCount(6);
@@ -374,7 +393,6 @@ class LoadDatabase {
             tr4.setHotel(grandPalace);
             reservations.add(tr4);
 
-            // TR5 — PENDING, no special occasion, standard table at Ramallah City Hotel
             TableReservation tr5 = new TableReservation();
             tr5.setReservationCode("TR-Q7R8S9T0");
             tr5.setGuestCount(3);
@@ -402,7 +420,6 @@ class LoadDatabase {
                 return;
             }
 
-            // fetch saved events by title so we have real managed entities with IDs
             Event culturalNight = eventRepository.findAll().stream()
                     .filter(e -> e.getTitle().equals("Cultural Night"))
                     .findFirst().orElse(null);
@@ -418,7 +435,6 @@ class LoadDatabase {
 
             List<EventReservation> reservations = new ArrayList<>();
 
-            // ER1 — CONFIRMED, Cultural Night, 2 adults
             EventReservation er1 = new EventReservation();
             er1.setReservationCode("ER-A1B2C3D4");
             er1.setEvent(culturalNight);
@@ -432,7 +448,6 @@ class LoadDatabase {
             er1.setStatus(EventReservationStatus.CONFIRMED);
             reservations.add(er1);
 
-            // ER2 — PENDING, Cultural Night, 4 adults, discount applied
             EventReservation er2 = new EventReservation();
             er2.setReservationCode("ER-E5F6G7H8");
             er2.setEvent(culturalNight);
@@ -445,7 +460,6 @@ class LoadDatabase {
             er2.setStatus(EventReservationStatus.PENDING);
             reservations.add(er2);
 
-            // ER3 — CONFIRMED, Kids Workshop, 3 kids
             EventReservation er3 = new EventReservation();
             er3.setReservationCode("ER-I9J0K1L2");
             er3.setEvent(kidsWorkshop);
@@ -459,7 +473,6 @@ class LoadDatabase {
             er3.setStatus(EventReservationStatus.CONFIRMED);
             reservations.add(er3);
 
-            // ER4 — CANCELLED, Cultural Night, 1 adult
             EventReservation er4 = new EventReservation();
             er4.setReservationCode("ER-M3N4O5P6");
             er4.setEvent(culturalNight);
@@ -473,7 +486,6 @@ class LoadDatabase {
             er4.setStatus(EventReservationStatus.CANCELLED);
             reservations.add(er4);
 
-            // ER5 — ATTENDED, Kids Workshop, 2 kids, with difficulty level
             EventReservation er5 = new EventReservation();
             er5.setReservationCode("ER-Q7R8S9T0");
             er5.setEvent(kidsWorkshop);
@@ -508,7 +520,6 @@ class LoadDatabase {
                 return;
             }
 
-            // fetch hotels
             Hotel grandPalace = hotelRepository.findAll().stream()
                     .filter(h -> h.getName().equals("Grand Palace Nablus"))
                     .findFirst().orElse(null);
@@ -522,8 +533,6 @@ class LoadDatabase {
                 return;
             }
 
-            // ── Amenities ─────────────────────────────────────────────────────
-            // find existing by name or create new — safe to run multiple times
             java.util.function.BiFunction<String, org.example.rest.amenity.Amenity, org.example.rest.amenity.Amenity> findOrCreate =
                     (amenityName, newAmenity) -> amenityRepository.findByName(amenityName)
                             .orElseGet(() -> amenityRepository.save(newAmenity));
@@ -543,8 +552,6 @@ class LoadDatabase {
 
             log.info("Amenities ready (created or reused)");
 
-            // ── Cancellation Policies ─────────────────────────────────────────
-            // find existing by hotel + name or create new — safe to run multiple times
             org.example.rest.cancellationpolicy.CancellationPolicy policyFlexible =
                     cancellationPolicyRepository.findByHotel_IdAndName(
                                     grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE)
@@ -589,7 +596,6 @@ class LoadDatabase {
 
             log.info("Cancellation policies ready (created or reused)");
 
-            // ── Rooms ─────────────────────────────────────────────────────────
             org.example.rest.room.Room deluxeKing = org.example.rest.room.Room.builder()
                     .hotel(grandPalace)
                     .name("Deluxe King")
@@ -650,12 +656,11 @@ class LoadDatabase {
                     List.of(deluxeKing, standardTwin, suite, standardDouble));
             log.info("Loaded {} rooms", savedRooms.size());
 
-            org.example.rest.room.Room roomDeluxe = savedRooms.get(0);
-            org.example.rest.room.Room roomTwin = savedRooms.get(1);
-            org.example.rest.room.Room roomSuite = savedRooms.get(2);
-            org.example.rest.room.Room roomDouble = savedRooms.get(3);
+            org.example.rest.room.Room roomDeluxe  = savedRooms.get(0);
+            org.example.rest.room.Room roomTwin    = savedRooms.get(1);
+            org.example.rest.room.Room roomSuite   = savedRooms.get(2);
+            org.example.rest.room.Room roomDouble  = savedRooms.get(3);
 
-            // ── Bookings ──────────────────────────────────────────────────────
             if (bookingRepository.count() == 0) {
 
                 Booking b1 = new Booking();
@@ -667,7 +672,7 @@ class LoadDatabase {
                 b1.setCheckOutDate(LocalDate.now().plusDays(17));
                 b1.setBookingDate(LocalDateTime.now().minusDays(2));
                 b1.setStatus(BookingStatus.CONFIRMED);
-                b1.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE);
+                b1.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b1.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b1.setCancellationDaysBeforeCheckin(7);
                 b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
@@ -681,7 +686,7 @@ class LoadDatabase {
                 b2.setCheckOutDate(LocalDate.now().plusDays(12));
                 b2.setBookingDate(LocalDateTime.now().minusDays(1));
                 b2.setStatus(BookingStatus.PENDING);
-                b2.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE);
+                b2.setCancellationPolicyName(CancellationPolicyName.MODERATE);
                 b2.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
                 b2.setCancellationDaysBeforeCheckin(5);
                 b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
@@ -695,7 +700,7 @@ class LoadDatabase {
                 b3.setCheckOutDate(LocalDate.now().plusDays(5));
                 b3.setBookingDate(LocalDateTime.now().minusDays(5));
                 b3.setStatus(BookingStatus.CANCELLED);
-                b3.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT);
+                b3.setCancellationPolicyName(CancellationPolicyName.STRICT);
                 b3.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
                 b3.setCancellationDaysBeforeCheckin(10);
                 b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
@@ -710,7 +715,7 @@ class LoadDatabase {
                 b4.setCheckOutDate(LocalDate.now().plusDays(22));
                 b4.setBookingDate(LocalDateTime.now().minusHours(3));
                 b4.setStatus(BookingStatus.CONFIRMED);
-                b4.setCancellationPolicyName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE);
+                b4.setCancellationPolicyName(CancellationPolicyName.MODERATE);
                 b4.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
                 b4.setCancellationDaysBeforeCheckin(5);
                 b4.setCancellationRefundPercentage(new BigDecimal("50.00"));

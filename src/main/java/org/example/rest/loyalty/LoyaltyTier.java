@@ -8,15 +8,15 @@ public enum LoyaltyTier {
     LEGENDARY("Legendary", 5000);
 
     private final String displayName;
-    private final int pointsRequired;
+    private final long pointsRequired;
 
-    LoyaltyTier(String displayName, int pointsRequired) {
+    LoyaltyTier(String displayName, long pointsRequired) {
         this.displayName = displayName;
         this.pointsRequired = pointsRequired;
     }
 
     public String getDisplayName() { return displayName; }
-    public int getPointsRequired() { return pointsRequired; }
+    public long getPointsRequired() { return pointsRequired; }
 
     public static LoyaltyTier fromLifetimePoints(long points) {
         if (points >= 5000) return LEGENDARY;
