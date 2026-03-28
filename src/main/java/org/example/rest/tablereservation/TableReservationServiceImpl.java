@@ -25,7 +25,7 @@ public class TableReservationServiceImpl implements TableReservationService {
     private final HotelRepository hotelRepository;
 
     @Override
-    public TableReservationResponseDto create(Long hotelId, TableReservationRequestDto dto) {
+    public TableReservationResponseDto create(Long hotelId, Long userId, TableReservationRequestDto dto) {
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(() -> new HotelNotFoundException(hotelId));
 
@@ -45,6 +45,7 @@ public class TableReservationServiceImpl implements TableReservationService {
         }
 
         TableReservation reservation = mapper.toEntity(dto, hotel);
+        reservation.setUserId(userId);
         TableReservation saved = repository.save(reservation);
         log.info("Created table reservation id={} for hotelId={}", saved.getId(), hotelId);
         return mapper.toResponseDto(saved);
@@ -121,7 +122,6 @@ public class TableReservationServiceImpl implements TableReservationService {
             );
         }
 
-        // re-check conflict if table number or date changed
         if (dto.getTableNumber() != null) {
             boolean conflict = repository
                     .existsByHotelIdAndReservationDateTimeAndTableNumberAndStatusNotAndIdNot(

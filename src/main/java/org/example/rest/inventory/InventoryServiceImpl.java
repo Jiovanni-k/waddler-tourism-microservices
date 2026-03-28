@@ -1,6 +1,8 @@
 package org.example.rest.inventory;
 
 import lombok.RequiredArgsConstructor;
+import org.example.rest.PagedResponse;
+import org.example.rest.room.RoomNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
@@ -8,7 +10,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -62,9 +67,9 @@ public class InventoryServiceImpl implements InventoryService {
 
     @Override
     public List<InventoryResponseDto> getByRoomAndDateRange(Long roomId,
-                                                                LocalDate dateFrom,
-                                                                LocalDate dateTo) {
-        if (dateFrom != null && dateTo != null && dateTo.isBefore(dateFrom)) {
+                                                            LocalDate dateFrom,
+                                                            LocalDate dateTo) {
+        if (Objects.nonNull(dateFrom) && Objects.nonNull(dateTo) && dateTo.isBefore(dateFrom)) {
             throw new IllegalArgumentException("dateTo must not be before dateFrom");
         }
         return inventoryRepository.findByRoomIdAndDateBetween(roomId, dateFrom, dateTo)
@@ -124,8 +129,6 @@ public class InventoryServiceImpl implements InventoryService {
         log.info("Deleted inventory id={}", id);
     }
 
-    // ── helpers ───────────────────────────────────────────────────────────────
-
     private Inventory findOrThrow(Long id) {
         return inventoryRepository.findById(id)
                 .orElseThrow(() -> new InventoryNotFoundException(id));
@@ -133,6 +136,33 @@ public class InventoryServiceImpl implements InventoryService {
 
     private Room findRoomOrThrow(Long roomId) {
         return roomRepository.findById(roomId)
-                .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + roomId));
+                .orElseThrow(() -> new RoomNotFoundException(roomId));
+    }
+
+    @Override
+    public PagedResponse<InventoryResponseDto> list(Long roomId,
+                                                    java.time.LocalDate dateFrom,
+                                                    java.time.LocalDate dateTo,
+                                                    Pageable pageable) {
+        java.util.List<InventoryResponseDto> all;
+        if (dateFrom != null && dateTo != null) {
+            all = inventoryRepository.findByRoomIdAndDateBetween(roomId, dateFrom, dateTo)
+                    .stream().map(InventoryMapper::toDto).toList();
+        } else {
+            all = inventoryRepository.findByRoomId(roomId)
+                    .stream().map(InventoryMapper::toDto).toList();
+        }
+        int start = (int) pageable.getOffset();
+        int end   = Math.min(start + pageable.getPageSize(), all.size());
+        java.util.List<InventoryResponseDto> pageContent = start >= all.size()
+                ? java.util.List.of() : all.subList(start, end);
+        return new PagedResponse<>(
+                pageContent,
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                all.size(),
+                (int) Math.ceil((double) all.size() / pageable.getPageSize()),
+                end >= all.size()
+        );
     }
 }

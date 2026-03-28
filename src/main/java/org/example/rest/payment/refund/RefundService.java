@@ -16,6 +16,7 @@ public interface RefundService {
     RefundResponseDto getByCode(String refundCode);
 
     PagedResponse<RefundResponseDto> list(
+            Long userId,
             Long paymentId,
             RefundStatus status,
             LocalDateTime dateFrom,
@@ -25,5 +26,16 @@ public interface RefundService {
             Pageable pageable
     );
 
-    List<RefundResponseDto> getRefundsByPayment(Long paymentId);
+    PagedResponse<RefundResponseDto> listByHotelIds(
+            List<Long> hotelIds,
+            Long paymentId,
+            RefundStatus status,
+            LocalDateTime dateFrom,
+            LocalDateTime dateTo,
+            BigDecimal minAmount,
+            BigDecimal maxAmount,
+            Pageable pageable
+    );
+
+    List<RefundResponseDto> getRefundsByPayment(Long paymentId, Long currentUserId, String role);
 }

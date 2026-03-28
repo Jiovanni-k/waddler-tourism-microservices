@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "amenities")
+@Table(name = "amenities") //check this error
 @Getter
 @Setter
 @NoArgsConstructor
@@ -22,16 +22,16 @@ public class Amenity {
     private Long id;
 
     @Column(nullable = false, unique = true, length = 100)
-    private String name;          // e.g. "Outdoor Pool"
+    private String name;
 
     @Column(length = 255)
-    private String description;   // e.g. "Heated outdoor pool open 24/7"
+    private String description;
 
     @Column(length = 50)
-    private String iconCode;      // e.g. "pool", "wifi", "gym"
+    private String iconCode;
 
     @Column(length = 50)
-    private String category;      // e.g. "Wellness", "Connectivity", "Dining"
+    private String category;
 
     @ManyToMany(mappedBy = "amenities")
     @JsonIgnore

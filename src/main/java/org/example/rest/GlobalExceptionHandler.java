@@ -31,6 +31,7 @@ import org.example.rest.payment.refund.RefundNotFoundException;
 import org.example.rest.payment.refund.RefundNotAllowedException;
 import org.example.rest.review.AlreadyReviewedException;
 import org.example.rest.review.ReviewNotAllowedException;
+import org.example.rest.review.ReviewNotEligibleException;
 import org.example.rest.review.ReviewNotFoundException;
 import org.example.rest.security.AuthException;
 import org.example.rest.tablereservation.TableReservationForbiddenActionException;
@@ -90,6 +91,14 @@ public class GlobalExceptionHandler {
     })
     public ResponseEntity<ApiError> handleForbiddenAction(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    // ── 403 Forbidden (user not eligible) ───────────────────────────────────────
+
+    @ExceptionHandler(ReviewNotEligibleException.class)
+    public ResponseEntity<ApiError> handleNotEligible(ReviewNotEligibleException ex, HttpServletRequest request) {
+        logger.warn("Review eligibility denied at {}: {}", request.getRequestURI(), ex.getMessage());
+        return build(HttpStatus.FORBIDDEN, ErrorMessages.FORBIDDEN, ex.getMessage(), request);
     }
 
     // ── 409 Conflict ──────────────────────────────────────────────────────────
@@ -161,8 +170,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
         return build(HttpStatus.FORBIDDEN, "Access Denied", "You do not have permission to perform this action", request);
     }
-
-    // ── Private helper ────────────────────────────────────────────────────────
 
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String message, HttpServletRequest request) {
         ApiError body = new ApiError(

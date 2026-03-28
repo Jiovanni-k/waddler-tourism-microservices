@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -174,7 +175,7 @@ public class EmailService {
 
     public void sendBookingPendingToUser(String toEmail, String firstName,
                                          org.example.rest.booking.Booking booking, String hotelName) throws MessagingException {
-        String formattedDate = booking.getBookingDate() != null
+        String formattedDate = Objects.nonNull(booking.getBookingDate())
                 ? booking.getBookingDate().format(DATE_FORMATTER)
                 : "N/A";
 
@@ -225,7 +226,7 @@ public class EmailService {
     public void sendBookingPendingToManager(String toEmail, String managerFirstName,
                                             org.example.rest.booking.Booking booking,
                                             String hotelName, String guestName) throws MessagingException {
-        String formattedDate = booking.getBookingDate() != null
+        String formattedDate = Objects.nonNull(booking.getBookingDate())
                 ? booking.getBookingDate().format(DATE_FORMATTER)
                 : "N/A";
 
@@ -276,7 +277,7 @@ public class EmailService {
 
     public void sendBookingConfirmation(String toEmail, String firstName,
                                         org.example.rest.booking.Booking booking, String hotelName) throws MessagingException {
-        String formattedDate = booking.getBookingDate() != null
+        String formattedDate = Objects.nonNull(booking.getBookingDate())
                 ? booking.getBookingDate().format(DATE_FORMATTER)
                 : "N/A";
 
@@ -326,7 +327,7 @@ public class EmailService {
 
     public void sendBookingCancellation(String toEmail, String firstName,
                                         org.example.rest.booking.Booking booking, String hotelName) throws MessagingException {
-        String formattedDate = booking.getBookingDate() != null
+        String formattedDate = Objects.nonNull(booking.getBookingDate())
                 ? booking.getBookingDate().format(DATE_FORMATTER)
                 : "N/A";
 
@@ -396,7 +397,7 @@ public class EmailService {
                 senderName,
                 contact.getSubject(),
                 contact.getCategory().getDisplayName(),
-                contact.getCreatedAt() != null ? contact.getCreatedAt().format(DATE_FORMATTER) : "N/A"
+                Objects.nonNull(contact.getCreatedAt()) ? contact.getCreatedAt().format(DATE_FORMATTER) : "N/A"
         );
 
         sendEmail(EmailDetails.builder()
@@ -475,13 +476,231 @@ public class EmailService {
                 """.formatted(
                 senderName,
                 contact.getSubject(),
-                contact.getResolvedAt() != null ? contact.getResolvedAt().format(DATE_FORMATTER) : "N/A",
+                Objects.nonNull(contact.getResolvedAt()) ? contact.getResolvedAt().format(DATE_FORMATTER) : "N/A",
                 contact.getResolutionMessage()
         );
 
         sendEmail(EmailDetails.builder()
                 .recipient(toEmail)
                 .subject("Waddler - We've responded to your request")
+                .messageBody(body)
+                .build());
+    }
+
+
+    public void sendCancellationPolicyViolation(String toEmail, String firstName,
+                                                org.example.rest.booking.Booking booking, String hotelName, long daysUntilCheckIn) throws MessagingException {
+        String body = """
+                <h2>Cancellation Request Denied</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>Unfortunately, your cancellation request for the booking below could not be processed because
+                it violates the cancellation policy.</p>
+                <table style="width:100%%;border-collapse:collapse;margin:20px 0;">
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Hotel</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Check-in Date</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Days Until Check-in</td>
+                    <td style="padding:10px;">%d days</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Policy</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Required Days for Free Cancellation</td>
+                    <td style="padding:10px;">%d days before check-in</td>
+                  </tr>
+                </table>
+                <p>As per the cancellation policy, cancellations must be made at least
+                <strong>%d days</strong> before check-in. Since your check-in is in <strong>%d days</strong>,
+                cancellation is not permitted.</p>
+                <p>If you have any questions, please contact our support team.</p>
+                <p>Safe travels,<br/><strong>The Waddler Team 🐧</strong></p>
+                """.formatted(
+                firstName,
+                hotelName,
+                Objects.nonNull(booking.getCheckInDate()) ? booking.getCheckInDate().toString() : "N/A",
+                daysUntilCheckIn,
+                Objects.nonNull(booking.getCancellationPolicyName()) ? booking.getCancellationPolicyName().getDisplayName() : "N/A",
+                Objects.nonNull(booking.getCancellationDaysBeforeCheckin()) ? booking.getCancellationDaysBeforeCheckin() : 0,
+                Objects.nonNull(booking.getCancellationDaysBeforeCheckin()) ? booking.getCancellationDaysBeforeCheckin() : 0,
+                daysUntilCheckIn
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - Cancellation Request Denied for Booking #" + booking.getId())
+                .messageBody(body)
+                .build());
+    }
+
+
+    public void sendRefundConfirmation(String toEmail, String firstName,
+                                       org.example.rest.booking.Booking booking, String hotelName) throws MessagingException {
+        String refundAmount = Objects.nonNull(booking.getRefundAmount())
+                ? "$" + booking.getRefundAmount().toPlainString()
+                : "$0.00";
+        String body = """
+                <h2>Refund Confirmation</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>Your booking has been successfully cancelled and a refund has been processed.</p>
+                <table style="width:100%%;border-collapse:collapse;margin:20px 0;">
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Hotel</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Check-in Date</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Original Amount Paid</td>
+                    <td style="padding:10px;">$%.2f</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Refund Amount</td>
+                    <td style="padding:10px;color:#2e7d32;font-weight:bold;">%s</td>
+                  </tr>
+                </table>
+                <p>Your refund will be processed to your original payment method within <strong>5-7 business days</strong>.</p>
+                <p>We hope to see you again soon!</p>
+                <p>Safe travels,<br/><strong>The Waddler Team 🐧</strong></p>
+                """.formatted(
+                firstName,
+                hotelName,
+                Objects.nonNull(booking.getCheckInDate()) ? booking.getCheckInDate().toString() : "N/A",
+                Objects.nonNull(booking.getTotalPrice()) ? booking.getTotalPrice() : 0.0,
+                refundAmount
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - Refund Confirmed for Booking #" + booking.getId())
+                .messageBody(body)
+                .build());
+    }
+
+
+    public void sendRoomDeactivated(String toEmail, String firstName,
+                                    org.example.rest.booking.Booking booking, String hotelName,
+                                    String roomName, String managerEmail) throws MessagingException {
+        String body = """
+                <h2>Important Notice About Your Booking</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>We regret to inform you that the room you booked has been temporarily deactivated by the hotel manager.
+                We sincerely apologize for any inconvenience this may cause.</p>
+                <table style="width:100%%;border-collapse:collapse;margin:20px 0;">
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Hotel</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Room</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr style="background:#f0edf7;">
+                    <td style="padding:10px;font-weight:bold;">Check-in Date</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px;font-weight:bold;">Check-out Date</td>
+                    <td style="padding:10px;">%s</td>
+                  </tr>
+                </table>
+                <p>Please contact the hotel manager at <strong>%s</strong> to arrange an alternative room.</p>
+                <p>We are committed to ensuring you have a great stay and will do our best to resolve this quickly.</p>
+                <p>Safe travels,<br/><strong>The Waddler Team 🐧</strong></p>
+                """.formatted(
+                firstName,
+                hotelName,
+                roomName,
+                Objects.nonNull(booking.getCheckInDate()) ? booking.getCheckInDate().toString() : "N/A",
+                Objects.nonNull(booking.getCheckOutDate()) ? booking.getCheckOutDate().toString() : "N/A",
+                managerEmail
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - Important Notice: Your Room Has Been Deactivated")
+                .messageBody(body)
+                .build());
+    }
+
+
+    public void sendHotelManagerRegistrationUnderReview(String toEmail, String firstName) throws MessagingException {
+        String body = """
+                <h2>Registration Received</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>Thank you for registering as a Hotel Manager on <strong>Waddler</strong>!</p>
+                <p>Your account is currently <strong>under review</strong> by our team.
+                We will verify your information and respond within <strong>1-3 business days</strong>.</p>
+                <p>Once approved, you will receive a confirmation email and will be able to log in
+                and start adding your hotel.</p>
+                <p>If you have any questions, feel free to contact us at
+                <a href="mailto:waddler.info@gmail.com">waddler.info@gmail.com</a>.</p>
+                <p>Thank you for your patience!</p>
+                <p><strong>The Waddler Team 🐧</strong></p>
+                """.formatted(firstName);
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - Your Hotel Manager Registration Is Under Review")
+                .messageBody(body)
+                .build());
+    }
+
+
+    public void sendHotelManagerApproved(String toEmail, String firstName) throws MessagingException {
+        String body = """
+                <h2>🎉 Your Registration Has Been Approved!</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>Great news! Your Hotel Manager account on <strong>Waddler</strong> has been
+                <strong>approved</strong> by our team.</p>
+                <p>You can now log in and start setting up your hotel profile:</p>
+                <ul>
+                  <li>Add your hotel information</li>
+                  <li>Create rooms and set pricing</li>
+                  <li>Define cancellation policies</li>
+                  <li>Manage bookings and events</li>
+                </ul>
+                <p>Welcome aboard, and we look forward to a great partnership!</p>
+                <p><strong>The Waddler Team 🐧</strong></p>
+                """.formatted(firstName);
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - Your Hotel Manager Account Is Approved!")
+                .messageBody(body)
+                .build());
+    }
+
+    public void sendHotelManagerRejected(String toEmail, String firstName, String reason) throws MessagingException {
+        String body = """
+                <h2>Registration Update</h2>
+                <p>Hello <strong>%s</strong>,</p>
+                <p>After reviewing your Hotel Manager registration on <strong>Waddler</strong>,
+                we regret to inform you that we are unable to approve your account at this time.</p>
+                %s
+                <p>If you believe this is a mistake or would like to provide additional information,
+                please contact us at <a href="mailto:waddler.info@gmail.com">waddler.info@gmail.com</a>.</p>
+                <p>We appreciate your interest in Waddler.</p>
+                <p><strong>The Waddler Team 🐧</strong></p>
+                """.formatted(
+                firstName,
+                reason != null && !reason.isBlank()
+                        ? "<p><strong>Reason:</strong> " + reason + "</p>"
+                        : ""
+        );
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler - Hotel Manager Registration Update")
                 .messageBody(body)
                 .build());
     }

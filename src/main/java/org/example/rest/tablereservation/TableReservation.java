@@ -10,10 +10,6 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
 
-
-
-// check with the team about the user id
-
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "table_reservations")
@@ -22,20 +18,20 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString(exclude = "hotel") //to prevent infinite loop
+@ToString(exclude = "hotel")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TableReservation {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
-    private Long id; // this is the primary key for the table reservation, it will be generated automatically by the database
-                    // the user does not see it
+    private Long id;
+
+    @Column(name = "user_id")
+    private Long userId;
 
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode; // this is a unique code for the reservation,
-    // it can be generated using a combination of the reservation id and a random string
-    // and it gets displayed to the user.
 
     @NotNull(message = "Guest count is required")
     @Min(value = 1, message = "Guest count must be at least 1")

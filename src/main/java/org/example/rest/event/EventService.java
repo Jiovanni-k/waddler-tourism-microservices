@@ -9,13 +9,13 @@ public interface EventService {
 
     EventResponseDto createEvent(Long hotelId, Long createdBy, EventRequestDto request);
 
-    EventResponseDto updateEvent(Long eventId, EventRequestDto request);
+    EventResponseDto updateEvent(Long eventId, Long managerId, EventRequestDto request);
 
-    EventResponseDto publish(Long eventId);
+    EventResponseDto publish(Long eventId, Long managerId);
 
-    EventResponseDto cancel(Long eventId);
+    EventResponseDto cancel(Long eventId, Long managerId);
 
-    void delete(Long eventId);
+    void delete(Long eventId, Long managerId);
 
     EventResponseDto getById(Long eventId);
 

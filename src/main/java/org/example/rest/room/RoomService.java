@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 public interface RoomService {
 
-    RoomResponseDto create(Long hotelId, RoomRequestDto dto);
+    RoomResponseDto create(Long hotelId, Long managerId, RoomRequestDto dto);
 
     RoomResponseDto getById(Long hotelId, Long id);
 
@@ -24,9 +24,9 @@ public interface RoomService {
             Pageable pageable
     );
 
-    RoomResponseDto update(Long hotelId, Long id, RoomRequestDto dto);
+    RoomResponseDto update(Long hotelId, Long id, Long managerId, RoomRequestDto dto);
 
-    RoomResponseDto activate(Long hotelId, Long id);
+    RoomResponseDto activate(Long hotelId, Long id, Long managerId);
 
-    RoomResponseDto deactivate(Long hotelId, Long id);
+    RoomResponseDto deactivate(Long hotelId, Long id, Long managerId);
 }

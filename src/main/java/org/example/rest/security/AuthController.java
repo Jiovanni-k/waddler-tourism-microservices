@@ -1,6 +1,8 @@
 package org.example.rest.security;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -8,13 +10,12 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
 
-    public AuthController(AuthService authService) {
-        this.authService = authService;
-    }
+    // ── PUBLIC ────────────────────────────────────────────────────────────────
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest req) {
@@ -34,8 +35,10 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<String> forgotPassword(@RequestBody @Valid ForgotPasswordRequest req) {
         authService.forgotPassword(req);
-        return ResponseEntity.ok("A new password has been sent to your email address.");
+        return ResponseEntity.ok("If that email is registered, a new password has been sent.");
     }
+
+    // ── AUTHENTICATED ─────────────────────────────────────────────────────────
 
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/revoke")
@@ -48,6 +51,34 @@ public class AuthController {
     @PutMapping("/change-password")
     public ResponseEntity<Void> changePassword(@RequestBody @Valid ChangePasswordRequest req) {
         authService.changePassword(req);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
+    }
+
+    // ── ADMIN: list pending hotel manager registrations ───────────────────────
+
+    @GetMapping("/pending-managers")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> getPendingManagers() {
+        return ResponseEntity.ok(authService.getPendingManagers());
+    }
+
+    // ── ADMIN: approve a hotel manager registration ───────────────────────────
+
+    @PatchMapping("/managers/{userId}/approve")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> approveManager(@PathVariable Long userId) {
+        authService.approveManager(userId);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ── ADMIN: reject a hotel manager registration ────────────────────────────
+
+    @PatchMapping("/managers/{userId}/reject")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> rejectManager(
+            @PathVariable Long userId,
+            @RequestParam(required = false) String reason) {
+        authService.rejectManager(userId, reason);
+        return ResponseEntity.noContent().build();
     }
 }

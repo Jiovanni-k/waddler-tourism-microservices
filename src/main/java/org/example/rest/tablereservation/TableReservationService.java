@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 
 public interface TableReservationService {
 
-    TableReservationResponseDto create(Long hotelId, TableReservationRequestDto dto);
+    TableReservationResponseDto create(Long hotelId, Long userId, TableReservationRequestDto dto);
 
     TableReservationResponseDto getById(Long hotelId, Long id);
 

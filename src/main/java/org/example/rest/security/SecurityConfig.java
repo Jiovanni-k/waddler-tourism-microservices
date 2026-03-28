@@ -23,6 +23,7 @@ import javax.crypto.spec.SecretKeySpec;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 
 @Configuration
 @EnableWebSecurity
@@ -51,7 +52,13 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/hotels/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/search").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/cancellation-policies").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/cancellation-policies/{id}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/contact").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
@@ -94,14 +101,14 @@ public class SecurityConfig {
             List<GrantedAuthority> grantedAuthorities = new ArrayList<>();
 
             List<String> roles = jwt.getClaimAsStringList("roles");
-            if (roles != null) {
+            if (Objects.nonNull(roles)) {
                 roles.stream()
                         .map(r -> new SimpleGrantedAuthority("ROLE_" + r))
                         .forEach(grantedAuthorities::add);
             }
 
             List<String> authorities = jwt.getClaimAsStringList("authorities");
-            if (authorities != null) {
+            if (Objects.nonNull(authorities)) {
                 authorities.stream()
                         .map(SimpleGrantedAuthority::new)
                         .forEach(grantedAuthorities::add);

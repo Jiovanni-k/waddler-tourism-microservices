@@ -1,4 +1,3 @@
-// RefundMapper.java - NEW FILE (separate mapper for Refund)
 package org.example.rest.payment.refund;
 
 import org.springframework.stereotype.Component;
@@ -6,13 +5,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class RefundMapper {
 
-    public Refund toEntity(RefundRequestDto dto, Long paymentId, String refundCode, java.math.BigDecimal percentage) {
+    public Refund toEntity(RefundRequestDto dto, org.example.rest.payment.Payment payment,
+                           String refundCode, java.math.BigDecimal percentage) {
         if (dto == null) return null;
 
         Refund refund = new Refund();
-        refund.setPaymentId(paymentId);
+        refund.setPayment(payment);
         refund.setRefundCode(refundCode);
-        refund.setCurrency("USD"); // Will be updated from payment in service
+        refund.setCurrency(payment.getCurrency());
         refund.setRefundPercentage(percentage);
         refund.setReason(dto.getReason());
         refund.setStatus(RefundStatus.PENDING);

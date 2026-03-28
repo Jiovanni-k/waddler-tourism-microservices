@@ -1,9 +1,9 @@
-
 package org.example.rest.payment.refund;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
+import org.example.rest.payment.Payment;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@ToString
+@ToString(exclude = "payment")
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Refund {
 
@@ -27,9 +27,10 @@ public class Refund {
     @EqualsAndHashCode.Include
     private Long id;
 
-    @NotNull(message = "Payment ID is required")
-    @Column(name = "payment_id", nullable = false)
-    private Long paymentId;
+    @NotNull(message = "Payment is required")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "payment_id", nullable = false)
+    private Payment payment;
 
     @NotBlank(message = "Refund code is required")
     @Column(name = "refund_code", nullable = false, unique = true, length = 20)
@@ -62,6 +63,9 @@ public class Refund {
     @Column(name = "processed_at")
     private LocalDateTime processedAt;
 
+    @Version
+    private Long version;
+
     @CreatedDate
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -69,4 +73,8 @@ public class Refund {
     @LastModifiedDate
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    public Long getPaymentId() {
+        return payment != null ? payment.getId() : null;
+    }
 }

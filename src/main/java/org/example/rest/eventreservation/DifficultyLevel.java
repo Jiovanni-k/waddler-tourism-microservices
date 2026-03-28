@@ -1,7 +1,5 @@
 package org.example.rest.eventreservation;
 
-//this is for the trips
-
 public enum DifficultyLevel {
     EASY("Easy"),
     MEDIUM("Medium"),

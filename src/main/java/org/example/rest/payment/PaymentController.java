@@ -3,6 +3,8 @@ package org.example.rest.payment;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 @RestController
@@ -24,6 +27,7 @@ import java.util.Set;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final HotelRepository hotelRepository;
 
     private static final Set<String> LIST_SORT_FIELDS = Set.of(
             "id", "amount", "paymentStatus", "paymentMethod", "currency",
@@ -40,7 +44,6 @@ public class PaymentController {
             "createdAt", "updatedAt", "processedAt", "failedAt"
     );
 
-    // userId is no longer accepted from the client — it is read from the JWT in the service
     @PreAuthorize("hasAuthority('CREATE_PAYMENT')")
     @PostMapping
     public ResponseEntity<PaymentResponseDto> createPayment(
@@ -64,7 +67,6 @@ public class PaymentController {
     @PreAuthorize("hasAuthority('VIEW_PAYMENT')")
     @GetMapping
     public ResponseEntity<PagedResponse<PaymentResponseDto>> listPayments(
-            @RequestParam(required = false) Long userId,
             @RequestParam(required = false) Long bookingId,
             @RequestParam(required = false) PaymentStatus status,
             @RequestParam(required = false) PaymentMethod paymentMethod,
@@ -78,13 +80,44 @@ public class PaymentController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
+        String role = SecurityUtil.getCurrentUserRole();
+        Long currentUserId = SecurityUtil.getCurrentUserId();
         Pageable pageable = buildPageable(page, size, sortBy, sortDir, LIST_SORT_FIELDS);
-        return ResponseEntity.ok(paymentService.list(
-                userId, bookingId, status, paymentMethod, fraudFlag,
-                dateFrom, dateTo, minAmount, maxAmount, pageable));
+
+        if ("ADMIN".equals(role)) {
+            return ResponseEntity.ok(paymentService.list(
+                    null, bookingId, status, paymentMethod, fraudFlag,
+                    dateFrom, dateTo, minAmount, maxAmount, pageable));
+
+        } else if ("HOTEL_MANAGER".equals(role)) {
+            List<Long> myHotelIds = hotelRepository.findByManagerId(currentUserId)
+                    .stream().map(h -> h.getId()).toList();
+            return ResponseEntity.ok(paymentService.listByHotelIds(
+                    myHotelIds, bookingId, status, paymentMethod, fraudFlag,
+                    dateFrom, dateTo, minAmount, maxAmount, pageable));
+
+        } else {
+            return ResponseEntity.ok(paymentService.list(
+                    currentUserId, bookingId, status, paymentMethod, fraudFlag,
+                    dateFrom, dateTo, minAmount, maxAmount, pageable));
+        }
     }
 
     @PreAuthorize("hasAuthority('VIEW_PAYMENT')")
+    @GetMapping("/my/history")
+    public ResponseEntity<PagedResponse<PaymentResponseDto>> getMyPaymentHistory(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir
+    ) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir, HISTORY_SORT_FIELDS);
+        return ResponseEntity.ok(paymentService.getUserPaymentHistory(userId, pageable));
+    }
+
+
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/users/{userId}/history")
     public ResponseEntity<PagedResponse<PaymentResponseDto>> getUserPaymentHistory(
             @PathVariable Long userId,
@@ -97,15 +130,15 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.getUserPaymentHistory(userId, pageable));
     }
 
-    // manager/admin only — flag a payment for fraud review
     @PreAuthorize("hasAuthority('MANAGE_PAYMENT')")
     @PostMapping("/{paymentId}/flag-fraud")
     public ResponseEntity<Void> flagForFraud(@PathVariable Long paymentId) {
-        paymentService.flagForFraudDetection(paymentId);
+        Long managerId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        paymentService.flagForFraudDetection(paymentId, managerId, role);
         return ResponseEntity.ok().build();
     }
 
-    // manager/admin only — view all flagged payments
     @PreAuthorize("hasAuthority('MANAGE_PAYMENT')")
     @GetMapping("/flagged")
     public ResponseEntity<PagedResponse<PaymentResponseDto>> getFlaggedPayments(

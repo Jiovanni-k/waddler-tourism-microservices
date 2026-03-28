@@ -20,9 +20,16 @@ public interface EventReservationRepository extends JpaRepository<EventReservati
     List<EventReservation> findByAgeRestriction(AgeRestriction ageRestriction);
     List<EventReservation> findByParticipantsCountGreaterThanEqual(Integer minParticipants);
 
-    // counts total participants already reserved for an event (excluding cancelled)
-    // used for capacity check before allowing a new reservation
+    @Query("SELECT COUNT(r) > 0 FROM EventReservation r " +
+            "WHERE r.userId = :userId " +
+            "AND r.event.id = :eventId " +
+            "AND r.status IN (org.example.rest.eventreservation.EventReservationStatus.ATTENDED, " +
+            "org.example.rest.eventreservation.EventReservationStatus.COMPLETED)")
+    boolean existsAttendedReservationByUserAndEvent(
+            @Param("userId") Long userId,
+            @Param("eventId") Long eventId);
+
     @Query("SELECT COALESCE(SUM(r.participantsCount), 0) FROM EventReservation r " +
-            "WHERE r.event.id = :eventId AND r.status != 'CANCELLED'")
+            "WHERE r.event.id = :eventId AND r.status <> org.example.rest.eventreservation.EventReservationStatus.CANCELLED")
     Integer countTotalParticipantsByEventId(@Param("eventId") Long eventId);
 }

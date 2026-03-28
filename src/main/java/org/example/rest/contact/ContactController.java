@@ -13,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/contact")
@@ -21,30 +22,24 @@ public class ContactController {
 
     private final ContactService service;
 
-    // ── PUBLIC: anyone can submit ─────────────────────────────────────────────
-
     @PostMapping
     public ResponseEntity<ContactResponseDto.UserView> submit(
             @Valid @RequestBody ContactRequestDto dto
     ) {
-        Long userId = SecurityUtil.getCurrentUserId();
+        Long userId = SecurityUtil.getCurrentUserId(); // null for guests
         return ResponseEntity.status(HttpStatus.CREATED).body(service.submit(dto, userId));
     }
 
-    // ── USER: view own submissions ────────────────────────────────────────────
-
     @GetMapping("/my")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAuthority('VIEW_CONTACT')")
     public ResponseEntity<List<ContactResponseDto.UserView>> getMyRequests() {
         Long userId = SecurityUtil.getCurrentUserId();
-        if (userId == null) throw new IllegalArgumentException("Not authenticated");
+        if (Objects.isNull(userId)) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.getByUserId(userId));
     }
 
-    // ── ADMIN only ────────────────────────────────────────────────────────────
-
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGE_CONTACT')")
     public ResponseEntity<PagedResponse<ContactResponseDto.AdminView>> list(
             @RequestParam(required = false) ContactStatus status,
             @RequestParam(required = false) ContactPriority priority,
@@ -62,13 +57,13 @@ public class ContactController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGE_CONTACT')")
     public ResponseEntity<ContactResponseDto.AdminView> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGE_CONTACT')")
     public ResponseEntity<ContactResponseDto.AdminView> update(
             @PathVariable Long id,
             @RequestBody ContactUpdateRequest request
@@ -77,18 +72,18 @@ public class ContactController {
     }
 
     @PatchMapping("/{id}/resolve")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGE_CONTACT')")
     public ResponseEntity<ContactResponseDto.AdminView> resolve(
             @PathVariable Long id,
             @Valid @RequestBody ContactResolveRequest request
     ) {
         Long adminId = SecurityUtil.getCurrentUserId();
-        if (adminId == null) throw new IllegalArgumentException("Not authenticated");
+        if (Objects.isNull(adminId)) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.resolve(id, request, adminId));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('MANAGE_CONTACT')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();

@@ -27,6 +27,9 @@ public class EventReservation {
     @EqualsAndHashCode.Include
     private Long id;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
     private String reservationCode;
 

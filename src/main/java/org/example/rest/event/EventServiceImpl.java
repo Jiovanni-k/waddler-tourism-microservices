@@ -1,96 +1,118 @@
 package org.example.rest.event;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.example.rest.ErrorMessages;
 import org.example.rest.PagedResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.example.rest.hotel.HotelNotFoundException;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.security.user.UserRepository;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class EventServiceImpl implements EventService {
 
-    private static final Logger log = LoggerFactory.getLogger(EventServiceImpl.class);
-
     private final EventRepository eventRepository;
-
-    public EventServiceImpl(EventRepository eventRepository) {
-        this.eventRepository = eventRepository;
-    }
+    private final HotelRepository hotelRepository;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
     public EventResponseDto createEvent(Long hotelId, Long createdBy, EventRequestDto request) {
         validateTime(request.getStartDateTime(), request.getEndDateTime());
 
+        var hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(() -> new HotelNotFoundException(hotelId));
+
+        // HOTEL_MANAGER can only create events for their own hotels
+        String role = SecurityUtil.getCurrentUserRole();
+        if ("HOTEL_MANAGER".equals(role) && !hotel.getManagerId().equals(createdBy)) {
+            throw new AccessDeniedException("You do not manage hotel " + hotelId);
+        }
+
+        var creator = userRepository.findById(createdBy)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        ErrorMessages.userNotFoundById(createdBy)));
+
         Event event = EventMapper.toEntity(request);
-        event.setHotelId(hotelId);
-        event.setCreatedBy(createdBy);
+        event.setHotel(hotel);
+        event.setCreatedBy(creator);
 
         Event saved = eventRepository.save(event);
-        log.info("Created event id={} for hotelId={}", saved.getId(), hotelId);
+        log.info("Created event id={} for hotelId={} by managerId={}", saved.getId(), hotelId, createdBy);
         return withRatings(saved);
     }
 
     @Override
     @Transactional
-    public EventResponseDto updateEvent(Long eventId, EventRequestDto request) {
+    public EventResponseDto updateEvent(Long eventId, Long managerId, EventRequestDto request) {
         Event event = findOrThrow(eventId);
+        verifyOwnership(event, managerId);
 
-        if (event.getStatus() == EventStatus.CANCELLED
-                || event.getStatus() == EventStatus.ENDED
-                || event.getStatus() == EventStatus.ARCHIVED) {
-            throw new IllegalArgumentException("Cannot update an event in status: " + event.getStatus());
+        if (Objects.equals(event.getStatus(), EventStatus.CANCELLED)
+                || Objects.equals(event.getStatus(), EventStatus.ENDED)
+                || Objects.equals(event.getStatus(), EventStatus.ARCHIVED)) {
+            throw new EventForbiddenActionException("Cannot update an event in status: " + event.getStatus());
         }
 
-        if (request.getStartDateTime() != null && request.getEndDateTime() != null) {
+        if (Objects.nonNull(request.getStartDateTime()) && Objects.nonNull(request.getEndDateTime())) {
             validateTime(request.getStartDateTime(), request.getEndDateTime());
         }
 
         EventMapper.applyChanges(request, event);
         Event saved = eventRepository.save(event);
-        log.info("Updated event id={}", eventId);
+        log.info("Updated event id={} by managerId={}", eventId, managerId);
         return withRatings(saved);
     }
 
     @Override
     @Transactional
-    public EventResponseDto publish(Long eventId) {
+    public EventResponseDto publish(Long eventId, Long managerId) {
         Event event = findOrThrow(eventId);
+        verifyOwnership(event, managerId);
 
-        if (event.getStatus() != EventStatus.DRAFT) {
-            throw new IllegalArgumentException("Only DRAFT events can be published");
+        if (!Objects.equals(event.getStatus(), EventStatus.DRAFT)) {
+            throw new EventForbiddenActionException("Only DRAFT events can be published");
         }
 
         event.setStatus(EventStatus.PUBLISHED);
-        log.info("Published event id={}", eventId);
+        log.info("Published event id={} by managerId={}", eventId, managerId);
         return withRatings(eventRepository.save(event));
     }
 
     @Override
     @Transactional
-    public EventResponseDto cancel(Long eventId) {
+    public EventResponseDto cancel(Long eventId, Long managerId) {
         Event event = findOrThrow(eventId);
+        verifyOwnership(event, managerId);
 
-        if (event.getStatus() != EventStatus.PUBLISHED) {
-            throw new IllegalArgumentException("Only PUBLISHED events can be cancelled");
+        if (!Objects.equals(event.getStatus(), EventStatus.PUBLISHED)) {
+            throw new EventForbiddenActionException("Only PUBLISHED events can be cancelled");
         }
 
         event.setStatus(EventStatus.CANCELLED);
-        log.info("Cancelled event id={}", eventId);
+        log.info("Cancelled event id={} by managerId={}", eventId, managerId);
         return withRatings(eventRepository.save(event));
     }
 
     @Override
     @Transactional
-    public void delete(Long eventId) {
+    public void delete(Long eventId, Long managerId) {
         Event event = findOrThrow(eventId);
+        verifyOwnership(event, managerId);
         eventRepository.delete(event);
-        log.info("Deleted event id={}", eventId);
+        log.info("Deleted event id={} by managerId={}", eventId, managerId);
     }
 
     @Override
@@ -115,7 +137,7 @@ public class EventServiceImpl implements EventService {
                 .and(EventSpecifications.maxPrice(maxPrice))
                 .and(EventSpecifications.searchQ(q))
                 .and(EventSpecifications.hasStatus(status))
-                .and(EventSpecifications.hasReservations(hasReservations)); ;
+                .and(EventSpecifications.hasReservations(hasReservations));
 
         Page<Event> page = eventRepository.findAll(spec, pageable);
 
@@ -134,6 +156,17 @@ public class EventServiceImpl implements EventService {
                 .orElseThrow(() -> new EventNotFoundException(eventId));
     }
 
+    private void verifyOwnership(Event event, Long managerId) {
+        String role = SecurityUtil.getCurrentUserRole();
+        if ("ADMIN".equals(role)) return;
+
+        if (Objects.isNull(event.getHotel())
+                || !event.getHotel().getManagerId().equals(managerId)) {
+            throw new AccessDeniedException(
+                    "You do not have permission to modify event id=" + event.getId());
+        }
+    }
+
     private EventResponseDto withRatings(Event event) {
         Double avgRating    = eventRepository.getAvgRating(event.getId());
         Long   reviewsCount = eventRepository.getReviewsCount(event.getId());
@@ -141,9 +174,9 @@ public class EventServiceImpl implements EventService {
     }
 
     private void validateTime(LocalDateTime start, LocalDateTime end) {
-        if (start == null || end == null) return;
+        if (Objects.isNull(start) || Objects.isNull(end)) return;
         if (!end.isAfter(start)) {
-            throw new IllegalArgumentException("endDateTime must be after startDateTime");
+            throw new EventForbiddenActionException("endDateTime must be after startDateTime");
         }
     }
 }

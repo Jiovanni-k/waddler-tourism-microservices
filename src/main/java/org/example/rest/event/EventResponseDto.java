@@ -1,8 +1,6 @@
 package org.example.rest.event;
 
 import lombok.*;
-import org.example.rest.eventreservation.EventReservation;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -49,5 +47,5 @@ public class EventResponseDto {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    private List<EventReservation> eventReservations;
+    private Integer reservationsCount;
 }

@@ -3,6 +3,8 @@ package org.example.rest.payment.refund;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.PageRequest;
@@ -24,8 +26,8 @@ import java.util.List;
 public class RefundController {
 
     private final RefundService refundService;
+    private final HotelRepository hotelRepository;
 
-    // requestedBy is no longer accepted from the client — it is read from the JWT in the service
     @PreAuthorize("hasAuthority('CREATE_REFUND')")
     @PostMapping
     public ResponseEntity<RefundResponseDto> createRefund(
@@ -60,15 +62,33 @@ public class RefundController {
             @RequestParam(defaultValue = "createdAt") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
+        String role = SecurityUtil.getCurrentUserRole();
+        Long currentUserId = SecurityUtil.getCurrentUserId();
         Pageable pageable = buildPageable(page, size, sortBy, sortDir);
-        return ResponseEntity.ok(refundService.list(
-                paymentId, status, dateFrom, dateTo, minAmount, maxAmount, pageable));
+
+        if ("ADMIN".equals(role)) {
+            return ResponseEntity.ok(refundService.list(
+                    null, paymentId, status, dateFrom, dateTo, minAmount, maxAmount, pageable));
+
+        } else if ("HOTEL_MANAGER".equals(role)) {
+            List<Long> myHotelIds = hotelRepository.findByManagerId(currentUserId)
+                    .stream().map(h -> h.getId()).toList();
+            return ResponseEntity.ok(refundService.listByHotelIds(
+                    myHotelIds, paymentId, status, dateFrom, dateTo, minAmount, maxAmount, pageable));
+
+        } else {
+            return ResponseEntity.ok(refundService.list(
+                    currentUserId, paymentId, status, dateFrom, dateTo, minAmount, maxAmount, pageable));
+        }
     }
+
 
     @PreAuthorize("hasAuthority('VIEW_REFUND')")
     @GetMapping("/payments/{paymentId}")
     public ResponseEntity<List<RefundResponseDto>> getRefundsByPayment(@PathVariable Long paymentId) {
-        return ResponseEntity.ok(refundService.getRefundsByPayment(paymentId));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        return ResponseEntity.ok(refundService.getRefundsByPayment(paymentId, currentUserId, role));
     }
 
     private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {

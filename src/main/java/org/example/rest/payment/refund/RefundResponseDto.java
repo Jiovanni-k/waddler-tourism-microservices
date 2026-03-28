@@ -1,4 +1,3 @@
-// RefundResponseDto.java - CHANGED (removed Payment object, added paymentId)
 package org.example.rest.payment.refund;
 
 import lombok.*;

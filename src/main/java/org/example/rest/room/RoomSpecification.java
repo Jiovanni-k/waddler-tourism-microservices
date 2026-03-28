@@ -1,5 +1,6 @@
 package org.example.rest.room;
 
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
@@ -18,7 +19,7 @@ public class RoomSpecification {
 
     public static Specification<Room> hasHotelId(Long hotelId) {
         return (root, query, cb) -> hotelId == null ? null
-                : cb.equal(root.get("hotel").get("id"), hotelId);
+                : cb.equal(root.join("hotel", JoinType.INNER).get("id"), hotelId);
     }
 
     public static Specification<Room> isActive(Boolean active) {

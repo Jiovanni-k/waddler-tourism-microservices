@@ -8,7 +8,6 @@ import org.example.rest.loyalty.LoyaltyService;
 import org.example.rest.notification.EmailService;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
-import org.example.rest.security.SecurityUtil;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserRole;
 import org.slf4j.Logger;
@@ -22,6 +21,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -38,24 +39,20 @@ public class BookingServiceImpl implements BookingService {
     private final LoyaltyService loyaltyService;
 
     @Override
-    public BookingResponseDto create(BookingRequestDto dto) {
-        // resolve the authenticated user from the JWT — never trust the client to send this
-        Long userId = SecurityUtil.getCurrentUserId();
-        if (userId == null)
+    public BookingResponseDto create(BookingRequestDto dto, Long userId) {
+        if (Objects.isNull(userId))
             throw new IllegalArgumentException("Could not resolve authenticated user");
 
-        // fetch the room — gives us access to the hotel and the assigned policy ID
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
 
-        // block booking if the room is inactive — under maintenance, renovation, or retired
         if (!Boolean.TRUE.equals(room.getActive()))
             throw new BookingForbiddenActionException(
                     "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");
 
         Booking booking = mapper.toEntity(dto, userId, room);
 
-        if (room.getCancellationPolicyId() != null) {
+        if (Objects.nonNull(room.getCancellationPolicyId())) {
             cancellationPolicyRepository.findById(room.getCancellationPolicyId())
                     .ifPresent(policy -> {
                         booking.setCancellationPolicyName(policy.getName());
@@ -134,11 +131,11 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
 
-        if (booking.getStatus() == BookingStatus.CONFIRMED)
+        if (Objects.equals(booking.getStatus(), BookingStatus.CONFIRMED))
             throw new BookingForbiddenActionException("This booking has already been confirmed");
-        if (booking.getStatus() == BookingStatus.CANCELLED)
+        if (Objects.equals(booking.getStatus(), BookingStatus.CANCELLED))
             throw new BookingForbiddenActionException("Cannot confirm a cancelled booking");
-        if (booking.getStatus() == BookingStatus.COMPLETED)
+        if (Objects.equals(booking.getStatus(), BookingStatus.COMPLETED))
             throw new BookingForbiddenActionException("Cannot confirm a completed booking");
 
         booking.setStatus(BookingStatus.CONFIRMED);
@@ -147,7 +144,7 @@ public class BookingServiceImpl implements BookingService {
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = saved.getRoom() != null && saved.getRoom().getHotel() != null
+                String hotelName = Objects.nonNull(saved.getRoom()) && Objects.nonNull(saved.getRoom().getHotel())
                         ? saved.getRoom().getHotel().getName() : "the hotel";
                 emailService.sendBookingConfirmation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
@@ -159,7 +156,7 @@ public class BookingServiceImpl implements BookingService {
             loyaltyService.awardBookingPoints(
                     saved.getUserId(),
                     saved.getId(),
-                    saved.getNumberOfGuests() != null ? saved.getNumberOfGuests() : 1
+                    Objects.nonNull(saved.getNumberOfGuests()) ? saved.getNumberOfGuests() : 1
             );
         } catch (Exception e) {
             log.warn("Loyalty points could not be awarded — {}", e.getMessage());
@@ -173,17 +170,21 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
 
-        if (booking.getStatus() == BookingStatus.CANCELLED)
+        if (Objects.equals(booking.getStatus(), BookingStatus.CANCELLED))
             throw new BookingForbiddenActionException("This booking has already been cancelled");
-        if (booking.getStatus() == BookingStatus.COMPLETED)
+        if (Objects.equals(booking.getStatus(), BookingStatus.COMPLETED))
             throw new BookingForbiddenActionException("Cannot cancel a completed booking");
 
-        if (booking.getCancellationPolicyName() != null
-                && booking.getCancellationDaysBeforeCheckin() != null
-                && booking.getCancellationRefundPercentage() != null
-                && booking.getCheckInDate() != null
-                && booking.getTotalPrice() != null) {
+        String hotelName = Objects.nonNull(booking.getRoom()) && Objects.nonNull(booking.getRoom().getHotel())
+                ? booking.getRoom().getHotel().getName() : "the hotel";
 
+        boolean hasPolicy = Objects.nonNull(booking.getCancellationPolicyName())
+                && Objects.nonNull(booking.getCancellationDaysBeforeCheckin())
+                && Objects.nonNull(booking.getCancellationRefundPercentage())
+                && Objects.nonNull(booking.getCheckInDate())
+                && Objects.nonNull(booking.getTotalPrice());
+
+        if (hasPolicy) {
             long daysUntilCheckIn = ChronoUnit.DAYS.between(LocalDate.now(), booking.getCheckInDate());
 
             if (daysUntilCheckIn >= booking.getCancellationDaysBeforeCheckin()) {
@@ -191,23 +192,54 @@ public class BookingServiceImpl implements BookingService {
                         .multiply(booking.getCancellationRefundPercentage())
                         .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                 booking.setRefundAmount(refund);
+                booking.setStatus(BookingStatus.CANCELLED);
+                Booking saved = repository.save(booking);
                 log.info("Booking id={} cancelled with refund={}", id, refund);
+
+                userRepository.findById(saved.getUserId()).ifPresent(user -> {
+                    try {
+                        emailService.sendBookingCancellation(user.getEmail(), user.getFirstName(), saved, hotelName);
+                    } catch (Exception e) {
+                        log.warn("Booking cancellation email could not be sent — {}", e.getMessage());
+                    }
+                });
+
+                if (refund.compareTo(BigDecimal.ZERO) > 0) {
+                    userRepository.findById(saved.getUserId()).ifPresent(user -> {
+                        try {
+                            emailService.sendRefundConfirmation(user.getEmail(), user.getFirstName(), saved, hotelName);
+                        } catch (Exception e) {
+                            log.warn("Refund confirmation email could not be sent — {}", e.getMessage());
+                        }
+                    });
+                }
+
+                return mapper.toResponseDto(saved);
+
             } else {
-                booking.setRefundAmount(BigDecimal.ZERO);
-                log.info("Booking id={} cancelled past deadline — no refund", id);
+                log.info("Booking id={} cancellation denied — policy violation, daysUntilCheckIn={}", id, daysUntilCheckIn);
+                userRepository.findById(booking.getUserId()).ifPresent(user -> {
+                    try {
+                        emailService.sendCancellationPolicyViolation(
+                                user.getEmail(), user.getFirstName(), booking, hotelName, daysUntilCheckIn);
+                    } catch (Exception e) {
+                        log.warn("Policy violation email could not be sent — {}", e.getMessage());
+                    }
+                });
+                throw new BookingForbiddenActionException(
+                        "Cancellation not allowed — check-in is in " + daysUntilCheckIn
+                                + " days, but policy requires at least "
+                                + booking.getCancellationDaysBeforeCheckin() + " days notice.");
             }
-        } else {
-            booking.setRefundAmount(BigDecimal.ZERO);
-            log.info("Booking id={} cancelled with no policy — refundAmount=0", id);
         }
 
+        booking.setRefundAmount(BigDecimal.ZERO);
         booking.setStatus(BookingStatus.CANCELLED);
         Booking saved = repository.save(booking);
+        log.info("Booking id={} cancelled with no policy — refundAmount=0", id);
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
             try {
-                String hotelName = saved.getRoom() != null && saved.getRoom().getHotel() != null
-                        ? saved.getRoom().getHotel().getName() : "the hotel";
                 emailService.sendBookingCancellation(user.getEmail(), user.getFirstName(), saved, hotelName);
             } catch (Exception e) {
                 log.warn("Booking cancellation email could not be sent — {}", e.getMessage());
@@ -218,20 +250,47 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    public PagedResponse<BookingResponseDto> listByHotelIds(
+            List<Long> hotelIds,
+            BookingStatus status,
+            Double minPrice,
+            Double maxPrice,
+            CancellationPolicyName policyName,
+            Pageable pageable) {
+
+        Specification<Booking> spec = Specification
+                .where(BookingSpecification.hasHotelIdIn(hotelIds))
+                .and(BookingSpecification.hasStatus(status))
+                .and(BookingSpecification.minPrice(minPrice))
+                .and(BookingSpecification.maxPrice(maxPrice))
+                .and(BookingSpecification.hasCancellationPolicyName(policyName));
+
+        Page<Booking> page = repository.findAll(spec, pageable);
+
+        return new PagedResponse<>(
+                page.map(mapper::toResponseDto).getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.isLast()
+        );
+    }
+
+    @Override
     public BookingResponseDto update(Long id, BookingRequestDto dto) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
 
-        if (booking.getStatus() == BookingStatus.CANCELLED
-                || booking.getStatus() == BookingStatus.COMPLETED)
+        if (Objects.equals(booking.getStatus(), BookingStatus.CANCELLED)
+                || Objects.equals(booking.getStatus(), BookingStatus.COMPLETED))
             throw new BookingForbiddenActionException(
                     "Cannot update a booking with status: " + booking.getStatus());
 
-        if (booking.getRoom() == null || !booking.getRoom().getId().equals(dto.getRoomId())) {
+        if (Objects.isNull(booking.getRoom()) || !Objects.equals(booking.getRoom().getId(), dto.getRoomId())) {
             Room room = roomRepository.findById(dto.getRoomId())
                     .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
 
-            // block update if the new room is inactive
             if (!Boolean.TRUE.equals(room.getActive()))
                 throw new BookingForbiddenActionException(
                         "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");

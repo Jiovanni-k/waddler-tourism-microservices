@@ -14,4 +14,8 @@ public interface UserRepository extends JpaRepository<AppUser, Long>, JpaSpecifi
     boolean existsByEmail(String email);
 
     java.util.List<AppUser> findAllByRole(UserRole role);
+
+    java.util.List<AppUser> findAllByStatus(UserStatus status);
+
+    java.util.List<AppUser> findAllByRoleAndStatus(UserRole role, UserStatus status);
 }

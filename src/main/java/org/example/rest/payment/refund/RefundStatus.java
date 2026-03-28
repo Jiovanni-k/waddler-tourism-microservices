@@ -1,4 +1,3 @@
-// RefundStatus.java - NEW FILE (extracted enum)
 package org.example.rest.payment.refund;
 
 public enum RefundStatus {

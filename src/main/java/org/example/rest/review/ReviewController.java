@@ -1,30 +1,34 @@
 package org.example.rest.review;
 
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping
+@RequiredArgsConstructor
 public class ReviewController {
 
     private final ReviewService service;
 
-    public ReviewController(ReviewService service) {
-        this.service = service;
-    }
 
     @PostMapping("/hotels/{hotelId}/reviews")
+    @PreAuthorize("hasAuthority('CREATE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> addHotelReview(
             @PathVariable Long hotelId,
-            @RequestParam Long reviewerUserId,  // TODO: take from security token
             @Valid @RequestBody ReviewRequestDto dto
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.addHotelReview(hotelId, reviewerUserId, dto));
+        Long reviewerUserId = SecurityUtil.getCurrentUserId();
+        if (reviewerUserId == null) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.addHotelReview(hotelId, reviewerUserId, dto));
     }
 
     @GetMapping("/hotels/{hotelId}/reviews")
@@ -43,13 +47,17 @@ public class ReviewController {
         return ResponseEntity.ok(service.summary(ReviewTargetType.HOTEL, hotelId));
     }
 
+
     @PostMapping("/events/{eventId}/reviews")
+    @PreAuthorize("hasAuthority('CREATE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> addEventReview(
             @PathVariable Long eventId,
-            @RequestParam Long reviewerUserId,  // TODO: take from security token
             @Valid @RequestBody ReviewRequestDto dto
     ) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.addEventReview(eventId, reviewerUserId, dto));
+        Long reviewerUserId = SecurityUtil.getCurrentUserId();
+        if (reviewerUserId == null) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(service.addEventReview(eventId, reviewerUserId, dto));
     }
 
     @GetMapping("/events/{eventId}/reviews")
@@ -68,25 +76,30 @@ public class ReviewController {
         return ResponseEntity.ok(service.summary(ReviewTargetType.EVENT, eventId));
     }
 
+
     @PutMapping("/reviews/{reviewId}")
+    @PreAuthorize("hasAuthority('UPDATE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> updateMyReview(
             @PathVariable Long reviewId,
-            @RequestParam Long reviewerUserId,  // TODO: take from security token
             @Valid @RequestBody ReviewRequestDto dto
     ) {
+        Long reviewerUserId = SecurityUtil.getCurrentUserId();
+        if (reviewerUserId == null) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.updateMyReview(reviewId, reviewerUserId, dto));
     }
 
     @DeleteMapping("/reviews/{reviewId}")
-    public ResponseEntity<Void> deleteMyReview(
-            @PathVariable Long reviewId,
-            @RequestParam Long reviewerUserId   // TODO: take from security token
-    ) {
+    @PreAuthorize("hasAuthority('DELETE_REVIEW')")
+    public ResponseEntity<Void> deleteMyReview(@PathVariable Long reviewId) {
+        Long reviewerUserId = SecurityUtil.getCurrentUserId();
+        if (reviewerUserId == null) throw new IllegalArgumentException("Not authenticated");
         service.deleteMyReview(reviewId, reviewerUserId);
         return ResponseEntity.noContent().build();
     }
 
+
     @PostMapping("/reviews/{reviewId}/report")
+    @PreAuthorize("hasAuthority('VIEW_REVIEW')")
     public ResponseEntity<ReviewResponseDto> report(
             @PathVariable Long reviewId,
             @RequestParam String reason
@@ -94,12 +107,15 @@ public class ReviewController {
         return ResponseEntity.ok(service.report(reviewId, reason));
     }
 
+
     @PatchMapping("/reviews/{reviewId}/hide")
+    @PreAuthorize("hasAuthority('DELETE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> hide(@PathVariable Long reviewId) {
         return ResponseEntity.ok(service.hide(reviewId));
     }
 
     @PatchMapping("/reviews/{reviewId}/publish")
+    @PreAuthorize("hasAuthority('DELETE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> publish(@PathVariable Long reviewId) {
         return ResponseEntity.ok(service.publish(reviewId));
     }

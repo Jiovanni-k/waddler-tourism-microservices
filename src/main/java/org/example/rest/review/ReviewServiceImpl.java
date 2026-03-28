@@ -1,8 +1,12 @@
 package org.example.rest.review;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.example.rest.PagedResponse;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.example.rest.booking.BookingRepository;
+import org.example.rest.eventreservation.EventReservationRepository;
+import org.example.rest.security.user.AppUser;
+import org.example.rest.security.user.UserRepository;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -12,15 +16,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public class ReviewServiceImpl implements ReviewService {
 
-    private static final Logger log = LoggerFactory.getLogger(ReviewServiceImpl.class);
-
     private final ReviewRepository repo;
-
-    public ReviewServiceImpl(ReviewRepository repo) {
-        this.repo = repo;
-    }
+    private final UserRepository userRepository;
+    private final BookingRepository bookingRepository;
+    private final EventReservationRepository eventReservationRepository;
 
     @Override
     @Transactional
@@ -36,18 +39,22 @@ public class ReviewServiceImpl implements ReviewService {
         return createForTarget(ReviewTargetType.EVENT, eventId, reviewerUserId, dto);
     }
 
-    private ReviewResponseDto createForTarget(ReviewTargetType type, Long targetId, Long reviewerUserId, ReviewRequestDto dto) {
+    private ReviewResponseDto createForTarget(ReviewTargetType type, Long targetId,
+                                              Long reviewerUserId, ReviewRequestDto dto) {
         if (repo.existsByReviewerUserIdAndTargetTypeAndTargetId(reviewerUserId, type, targetId)) {
             throw new AlreadyReviewedException();
         }
 
+        AppUser reviewer = userRepository.findById(reviewerUserId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found: " + reviewerUserId));
+
         Review r = ReviewMapper.toEntity(dto);
-        r.setReviewerUserId(reviewerUserId);
+        r.setReviewer(reviewer);
         r.setTargetType(type);
         r.setTargetId(targetId);
 
         Review saved = repo.save(r);
-        log.info("Created review id={} for {}:{}", saved.getId(), type, targetId);
+        log.info("Created review id={} for {}:{} by userId={}", saved.getId(), type, targetId, reviewerUserId);
 
         ReviewResponseDto out = ReviewMapper.toDto(saved);
         out.setCanEdit(true);
@@ -63,12 +70,12 @@ public class ReviewServiceImpl implements ReviewService {
             throw new ReviewNotAllowedException("You can only update your own review");
         }
         if (r.getStatus() == ReviewStatus.HIDDEN) {
-            throw new IllegalArgumentException("Cannot update a hidden review");
+            throw new ReviewNotAllowedException("Cannot update a hidden review");
         }
 
         ReviewMapper.apply(dto, r);
         Review saved = repo.save(r);
-        log.info("Updated review id={}", reviewId);
+        log.info("Updated review id={} by userId={}", reviewId, reviewerUserId);
 
         ReviewResponseDto out = ReviewMapper.toDto(saved);
         out.setCanEdit(true);
@@ -83,7 +90,7 @@ public class ReviewServiceImpl implements ReviewService {
             throw new ReviewNotAllowedException("You can only delete your own review");
         }
         repo.delete(r);
-        log.info("Deleted review id={}", reviewId);
+        log.info("Deleted review id={} by userId={}", reviewId, reviewerUserId);
     }
 
     @Override
@@ -96,7 +103,8 @@ public class ReviewServiceImpl implements ReviewService {
         return listByTarget(ReviewTargetType.EVENT, eventId, sort, pageable);
     }
 
-    private PagedResponse<ReviewResponseDto> listByTarget(ReviewTargetType type, Long targetId, ReviewSort sort, Pageable pageable) {
+    private PagedResponse<ReviewResponseDto> listByTarget(ReviewTargetType type, Long targetId,
+                                                          ReviewSort sort, Pageable pageable) {
         Pageable effective = applySort(sort, pageable);
 
         Specification<Review> spec = Specification
@@ -117,14 +125,12 @@ public class ReviewServiceImpl implements ReviewService {
 
     private Pageable applySort(ReviewSort sort, Pageable pageable) {
         if (sort == null) return pageable;
-
         Sort s = switch (sort) {
             case NEWEST  -> Sort.by("createdAt").descending();
             case OLDEST  -> Sort.by("createdAt").ascending();
             case HIGHEST -> Sort.by("rating").descending().and(Sort.by("createdAt").descending());
             case LOWEST  -> Sort.by("rating").ascending().and(Sort.by("createdAt").descending());
         };
-
         return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), s);
     }
 
@@ -134,7 +140,8 @@ public class ReviewServiceImpl implements ReviewService {
 
         Map<Integer, Long> breakdown = new HashMap<>();
         for (int i = 1; i <= 5; i++) {
-            breakdown.put(i, repo.countByTargetTypeAndTargetIdAndStatusAndRating(type, targetId, ReviewStatus.PUBLISHED, i));
+            breakdown.put(i, repo.countByTargetTypeAndTargetIdAndStatusAndRating(
+                    type, targetId, ReviewStatus.PUBLISHED, i));
         }
 
         double avg = 0.0;
@@ -171,7 +178,6 @@ public class ReviewServiceImpl implements ReviewService {
     public ReviewResponseDto report(Long reviewId, String reason) {
         Review r = findOrThrow(reviewId);
         r.setStatus(ReviewStatus.REPORTED);
-        // TODO: store reason in a separate ReportedReview table
         log.info("Reported review id={} reason={}", reviewId, reason);
         return ReviewMapper.toDto(repo.save(r));
     }
@@ -181,19 +187,21 @@ public class ReviewServiceImpl implements ReviewService {
                 .orElseThrow(() -> new ReviewNotFoundException(reviewId));
     }
 
-    /**
-     * TODO integrate Booking module:
-     * - user must have a CONFIRMED booking for this hotel
-     * - checkout date must have passed
-     */
     private void ensureCanReviewHotel(Long hotelId, Long userId) {
+        boolean hasCompletedBooking = bookingRepository
+                .existsCompletedBookingByUserAndHotel(userId, hotelId);
+        if (!hasCompletedBooking) {
+            throw new ReviewNotEligibleException(
+                    "You can only review a hotel after completing a stay there.");
+        }
     }
 
-    /**
-     * TODO integrate Event reservations module:
-     * - user must have a CONFIRMED reservation
-     * - event must have ended
-     */
     private void ensureCanReviewEvent(Long eventId, Long userId) {
+        boolean hasAttendedReservation = eventReservationRepository
+                .existsAttendedReservationByUserAndEvent(userId, eventId);
+        if (!hasAttendedReservation) {
+            throw new ReviewNotEligibleException(
+                    "You can only review an event after attending it.");
+        }
     }
 }

@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
         name = "inventory",
         uniqueConstraints = @UniqueConstraint(
                 name = "uq_inventory_room_date",
-                columnNames = {"room_type_id", "date"}
+                columnNames = {"room_id", "date"}
         )
 )
 @Getter
@@ -31,27 +31,20 @@ public class Inventory {
     @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 
-    // One row per date — e.g. 2026-07-15
     @Column(nullable = false)
     private LocalDate date;
 
-    // Total physical rooms of this type
     @Column(nullable = false)
     private Integer totalRooms;
 
-    // Rooms not yet booked for this date
-    // Decremented on booking, incremented on cancellation
     @Column(nullable = false)
     private Integer availableRooms;
 
-    // Optimistic locking — prevents overbooking under concurrent requests
     @Version
     private Long version;
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
-    // ── helpers ───────────────────────────────────────────────────────────────
 
     public boolean hasAvailability(int requested) {
         return availableRooms >= requested;

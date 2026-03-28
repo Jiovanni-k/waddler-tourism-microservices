@@ -14,9 +14,9 @@ import java.time.LocalDateTime;
 public class EventReservationResponseDto {
 
     private Long id;
+    private Long userId;
     private String reservationCode;
 
-    // event info
     private Long eventId;
     private String eventTitle;
     private EventCategory eventCategory;

@@ -3,6 +3,7 @@ package org.example.rest.room;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -13,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 import java.util.Set;
 
 @RestController
@@ -28,17 +30,6 @@ public class RoomController {
             "totalRooms", "bedType", "active", "createdAt", "updatedAt"
     );
 
-    // manager/admin creates a room under a hotel
-    @PreAuthorize("hasAuthority('CREATE_ROOM')")
-    @PostMapping
-    public ResponseEntity<RoomResponseDto> create(
-            @PathVariable Long hotelId,
-            @Valid @RequestBody RoomRequestDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(roomService.create(hotelId, dto));
-    }
-
-    // anyone authenticated can view a specific room
-    @PreAuthorize("hasAuthority('VIEW_ROOM')")
     @GetMapping("/{id}")
     public ResponseEntity<RoomResponseDto> getById(
             @PathVariable Long hotelId,
@@ -46,8 +37,6 @@ public class RoomController {
         return ResponseEntity.ok(roomService.getById(hotelId, id));
     }
 
-    // anyone authenticated can list rooms for a hotel with filters
-    @PreAuthorize("hasAuthority('VIEW_ROOM')")
     @GetMapping
     public ResponseEntity<PagedResponse<RoomResponseDto>> list(
             @PathVariable Long hotelId,
@@ -70,32 +59,47 @@ public class RoomController {
                 minPrice, maxPrice, cancellationPolicyId, pageable));
     }
 
-    // manager/admin updates a room
-    @PreAuthorize("hasAuthority('UPDATE_ROOM')")
+    @PostMapping
+    @PreAuthorize("hasAuthority('CREATE_ROOM')")
+    public ResponseEntity<RoomResponseDto> create(
+            @PathVariable Long hotelId,
+            @Valid @RequestBody RoomRequestDto dto) {
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(roomService.create(hotelId, managerId, dto));
+    }
+
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('UPDATE_ROOM')")
     public ResponseEntity<RoomResponseDto> update(
             @PathVariable Long hotelId,
             @PathVariable Long id,
             @Valid @RequestBody RoomRequestDto dto) {
-        return ResponseEntity.ok(roomService.update(hotelId, id, dto));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(roomService.update(hotelId, id, managerId, dto));
     }
 
-    // manager/admin activates a room
-    @PreAuthorize("hasAuthority('UPDATE_ROOM')")
     @PatchMapping("/{id}/activate")
+    @PreAuthorize("hasAuthority('UPDATE_ROOM')")
     public ResponseEntity<RoomResponseDto> activate(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(roomService.activate(hotelId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(roomService.activate(hotelId, id, managerId));
     }
 
-    // manager/admin deactivates a room (soft disable — maintenance, renovation, retirement)
-    @PreAuthorize("hasAuthority('UPDATE_ROOM')")
+
     @PatchMapping("/{id}/deactivate")
+    @PreAuthorize("hasAuthority('UPDATE_ROOM')")
     public ResponseEntity<RoomResponseDto> deactivate(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(roomService.deactivate(hotelId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(roomService.deactivate(hotelId, id, managerId));
     }
 
     private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
