@@ -7,10 +7,9 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class AmenityDto {
-
         private Long id;
         private String name;
         private String description;
         private String iconCode;
-        private String category;
+        private AmenityCategory category;
 }

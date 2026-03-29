@@ -537,20 +537,58 @@ class LoadDatabase {
                     (amenityName, newAmenity) -> amenityRepository.findByName(amenityName)
                             .orElseGet(() -> amenityRepository.save(newAmenity));
 
-            org.example.rest.amenity.Amenity aWifi = findOrCreate.apply("WiFi",
-                    org.example.rest.amenity.Amenity.builder().name("WiFi").description("High-speed wireless internet").iconCode("wifi").category("Connectivity").build());
-            org.example.rest.amenity.Amenity aTv = findOrCreate.apply("Smart TV",
-                    org.example.rest.amenity.Amenity.builder().name("Smart TV").description("55-inch smart TV with streaming apps").iconCode("tv").category("Entertainment").build());
-            org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar",
-                    org.example.rest.amenity.Amenity.builder().name("Minibar").description("Stocked minibar with beverages and snacks").iconCode("minibar").category("Dining").build());
-            org.example.rest.amenity.Amenity aAc = findOrCreate.apply("Air Conditioning",
-                    org.example.rest.amenity.Amenity.builder().name("Air Conditioning").description("Climate-controlled room").iconCode("ac").category("Comfort").build());
-            org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony",
-                    org.example.rest.amenity.Amenity.builder().name("Balcony").description("Private balcony with mountain views").iconCode("balcony").category("View").build());
-            org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub",
-                    org.example.rest.amenity.Amenity.builder().name("Bathtub").description("Luxury soaking bathtub").iconCode("bathtub").category("Bathroom").build());
+                    org.example.rest.amenity.Amenity aWifi = findOrCreate.apply("WiFi",
+                            org.example.rest.amenity.Amenity.builder()
+                                    .name("WiFi")
+                                    .description("High-speed wireless internet")
+                                    .iconCode("wifi")
+                                    .category(org.example.rest.amenity.AmenityCategory.WIFI)
+                                    .build());
 
-            log.info("Amenities ready (created or reused)");
+                    org.example.rest.amenity.Amenity aTv = findOrCreate.apply("Smart TV",
+                            org.example.rest.amenity.Amenity.builder()
+                                    .name("Smart TV")
+                                    .description("55-inch smart TV with streaming apps")
+                                    .iconCode("tv")
+                                    .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                                    .build());
+
+                    org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar",
+                            org.example.rest.amenity.Amenity.builder()
+                                    .name("Minibar")
+                                    .description("Stocked minibar with beverages and snacks")
+                                    .iconCode("minibar")
+                                    .category(org.example.rest.amenity.AmenityCategory.ROOM_SERVICE)
+                                    .build());
+
+                    org.example.rest.amenity.Amenity aAc = findOrCreate.apply("Air Conditioning",
+                            org.example.rest.amenity.Amenity.builder()
+                                    .name("Air Conditioning")
+                                    .description("Climate-controlled room")
+                                    .iconCode("ac")
+                                    .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                                    .build());
+
+                    org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony",
+                            org.example.rest.amenity.Amenity.builder()
+                                    .name("Balcony")
+                                    .description("Private balcony with mountain views")
+                                    .iconCode("balcony")
+                                    .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                                    .build());
+
+                    org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub",
+                            org.example.rest.amenity.Amenity.builder()
+                                    .name("Bathtub")
+                                    .description("Luxury soaking bathtub")
+                                    .iconCode("bathtub")
+                                    .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                                    .build());
+
+                    log.info("Amenities ready (created or reused)");
+
+
+                    log.info("Amenities ready (created or reused)");
 
             org.example.rest.cancellationpolicy.CancellationPolicy policyFlexible =
                     cancellationPolicyRepository.findByHotel_IdAndName(
