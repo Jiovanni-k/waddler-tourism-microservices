@@ -15,7 +15,7 @@ public class ReviewResponseDto {
 
     private Long id;
     private Long reviewerUserId;
-    private String reviewerName;        //:TODO// populated later when User entity exists
+    private String reviewerName;
     private ReviewTargetType targetType;
     private Long targetId;
 
