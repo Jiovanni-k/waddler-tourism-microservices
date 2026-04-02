@@ -7,7 +7,7 @@ import org.springframework.data.jpa.domain.Specification;
 import java.util.List;
 import java.util.Objects;
 
-public class BookingSpecification {
+public class    BookingSpecification {
 
     public static Specification<Booking> hasUserId(Long userId) {
         return (root, query, cb) -> Objects.isNull(userId) ? null

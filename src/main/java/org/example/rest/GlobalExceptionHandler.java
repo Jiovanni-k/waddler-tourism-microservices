@@ -8,6 +8,8 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.amenity.AmenityNotFoundException;
 import org.example.rest.amenity.DuplicateAmenityException;
+import org.example.rest.booking.BookingAccessDeniedException;
+import org.example.rest.booking.BookingConflictException;
 import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
@@ -47,6 +49,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -108,7 +111,8 @@ public class GlobalExceptionHandler {
             DuplicateAmenityException.class,
             DuplicateCancellationPolicyException.class,
             DuplicatePaymentException.class,
-            DuplicateRoomException.class
+            DuplicateRoomException.class,
+            BookingConflictException.class
     })
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);
@@ -166,9 +170,33 @@ public class GlobalExceptionHandler {
                 ErrorMessages.SOMETHING_WENT_WRONG, request);
     }
     // ── 403 authorization fails ──────────────────────────────────────────────────
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-        return build(HttpStatus.FORBIDDEN, "Access Denied", "You do not have permission to perform this action", request);
+    @ExceptionHandler({AccessDeniedException.class, BookingAccessDeniedException.class})
+    public ResponseEntity<ApiError> handleAccessDenied(RuntimeException ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.FORBIDDEN,
+                "Access Denied",
+                ex.getMessage() != null ? ex.getMessage() : "You do not have permission to perform this action",
+                request
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request
+    ) {
+        String parameterName = ex.getName();
+        String message = "Invalid value for parameter '" + parameterName + "'";
+
+        if ("page".equals(parameterName) || "size".equals(parameterName)) {
+            message = "Parameters 'page' and 'size' must be whole numbers";
+        } else if ("sortBy".equals(parameterName)) {
+            message = "Invalid sortBy value";
+        } else if ("sortDir".equals(parameterName)) {
+            message = "Invalid sortDir value";
+        }
+
+        return build(HttpStatus.BAD_REQUEST, "Bad Request", message, request);
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String message, HttpServletRequest request) {
