@@ -5,8 +5,9 @@ import lombok.*;
 import org.example.rest.amenity.Amenity;
 import org.example.rest.cancellationpolicy.CancellationPolicy;
 import org.example.rest.room.Room;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,16 +17,20 @@ import java.util.List;
 import java.util.Set;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "hotels")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = {"rooms", "amenities", "cancellationPolicies"})
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Hotel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false, length = 150)
@@ -46,11 +51,9 @@ public class Hotel {
     @Column(length = 100)
     private String region;
 
-
     @Column(nullable = false)
     private Integer starRating;
 
-    // Cached average — updated by Review module via refreshAverageRating()
     @Column(precision = 3, scale = 2)
     @Builder.Default
     private BigDecimal averageGuestRating = BigDecimal.ZERO;
@@ -81,11 +84,9 @@ public class Hotel {
     @Builder.Default
     private HotelStatus status = HotelStatus.ACTIVE;
 
-    // References the User entity (managed externally)
     @Column(name = "manager_id", nullable = false)
     private Long managerId;
 
-    // Property-level amenities — Hotel owns the join table
     @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(
             name = "hotel_amenities",
@@ -95,25 +96,22 @@ public class Hotel {
     @Builder.Default
     private Set<Amenity> amenities = new HashSet<>();
 
-    // All room types offered by this hotel
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<Room> rooms = new ArrayList<>();
 
-    // Cancellation policies defined by this hotel
-// No orphanRemoval — deleting a policy does not affect existing bookings (they have snapshots)
     @OneToMany(mappedBy = "hotel", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     @Builder.Default
     private List<CancellationPolicy> cancellationPolicies = new ArrayList<>();
 
-    @CreationTimestamp
-    @Column(updatable = false)
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+    @LastModifiedDate
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    // ── helpers ───────────────────────────────────────────────────────────────
 
     public void addRoom(Room room) {
         rooms.add(room);

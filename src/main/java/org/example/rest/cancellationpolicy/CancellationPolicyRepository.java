@@ -11,12 +11,9 @@ import java.util.Optional;
 public interface CancellationPolicyRepository extends JpaRepository<CancellationPolicy, Long>,
         JpaSpecificationExecutor<CancellationPolicy> {
 
-    // get all policies for a specific hotel
     List<CancellationPolicy> findByHotel_Id(Long hotelId);
 
-    // check if a specific policy belongs to a specific hotel
     boolean existsByIdAndHotel_Id(Long id, Long hotelId);
 
-    // find a specific policy by name within a hotel — prevent duplicate names per hotel
     Optional<CancellationPolicy> findByHotel_IdAndName(Long hotelId, CancellationPolicyName name);
 }

@@ -7,7 +7,7 @@ import org.example.rest.amenity.Amenity;
 import org.example.rest.booking.Booking;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.inventory.Inventory;
-import org.example.rest.pricingRule.PricingRule;
+import org.example.rest.pricingrule.PricingRule;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 

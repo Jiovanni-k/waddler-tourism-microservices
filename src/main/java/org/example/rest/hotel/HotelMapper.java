@@ -45,7 +45,6 @@ public class HotelMapper {
         if (Objects.nonNull(dto.getWebsiteUrl())) hotel.setWebsiteUrl(dto.getWebsiteUrl());
         if (Objects.nonNull(dto.getCoverImageUrl())) hotel.setCoverImageUrl(dto.getCoverImageUrl());
         if (Objects.nonNull(dto.getGalleryImageUrls())) hotel.setGalleryImageUrls(dto.getGalleryImageUrls());
-        if (Objects.nonNull(dto.getStatus())) hotel.setStatus(dto.getStatus());
     }
 
 
@@ -92,7 +91,6 @@ public class HotelMapper {
                 .coverImageUrl(hotel.getCoverImageUrl())
                 .galleryImageUrls(hotel.getGalleryImageUrls())
                 .status(hotel.getStatus())
-                .managerId(hotel.getManagerId())
                 .amenities(amenities)
                 .rooms(rooms)
                 .createdAt(hotel.getCreatedAt())

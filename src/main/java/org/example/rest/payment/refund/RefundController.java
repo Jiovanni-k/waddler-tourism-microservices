@@ -82,7 +82,6 @@ public class RefundController {
         }
     }
 
-
     @PreAuthorize("hasAuthority('VIEW_REFUND')")
     @GetMapping("/payments/{paymentId}")
     public ResponseEntity<List<RefundResponseDto>> getRefundsByPayment(@PathVariable Long paymentId) {

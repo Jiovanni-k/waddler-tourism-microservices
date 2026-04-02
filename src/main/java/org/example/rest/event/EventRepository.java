@@ -12,4 +12,6 @@ public interface EventRepository extends JpaRepository<Event, Long>, JpaSpecific
 
     @Query("SELECT COUNT(r) FROM Review r WHERE r.targetId = :eventId AND r.targetType = 'EVENT'")
     Long getReviewsCount(@Param("eventId") Long eventId);
+
+    java.util.List<Event> findByHotel_IdAndStatus(Long hotelId, EventStatus status);
 }

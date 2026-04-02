@@ -14,13 +14,10 @@ import java.time.LocalDateTime;
 public class BookingResponseDto {
 
     private Long id;
-    private Long userId;
 
-    // room info
     private Long roomId;
     private String roomName;
 
-    // hotel info — accessible via room
     private Long hotelId;
     private String hotelName;
 
@@ -31,14 +28,12 @@ public class BookingResponseDto {
     private BookingStatus status;
     private Double totalPrice;
 
-    // embedded cancellation policy snapshot
     private CancellationPolicyName cancellationPolicyName;
     private String cancellationPolicyDisplayName;
     private String cancellationPolicyDescription;
     private Integer cancellationDaysBeforeCheckin;
     private BigDecimal cancellationRefundPercentage;
 
-    // populated only after cancellation
     private BigDecimal refundAmount;
 
     private LocalDateTime createdAt;

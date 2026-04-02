@@ -22,7 +22,4 @@ public class BookingRequestDto {
 
     @Min(value = 1, message = "Number of guests must be at least 1")
     private Integer numberOfGuests;
-
-    @Positive(message = "Total price must be positive")
-    private Double totalPrice;
 }

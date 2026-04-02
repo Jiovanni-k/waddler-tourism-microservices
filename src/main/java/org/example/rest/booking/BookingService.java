@@ -12,6 +12,7 @@ public interface BookingService {
 
     BookingResponseDto getById(Long id);
 
+
     PagedResponse<BookingResponseDto> list(
             Long userId,
             BookingStatus status,
@@ -21,6 +22,7 @@ public interface BookingService {
             CancellationPolicyName policyName,
             Pageable pageable
     );
+
 
     PagedResponse<BookingResponseDto> listByHotelIds(
             List<Long> hotelIds,
@@ -34,6 +36,8 @@ public interface BookingService {
     BookingResponseDto update(Long id, BookingRequestDto dto);
 
     BookingResponseDto confirm(Long id);
+
+    BookingResponseDto complete(Long id);
 
     BookingResponseDto cancel(Long id);
 

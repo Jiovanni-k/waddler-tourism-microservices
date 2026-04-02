@@ -45,6 +45,7 @@ public class BookingController {
     @GetMapping
     public ResponseEntity<PagedResponse<BookingResponseDto>> list(
             @RequestParam(required = false) BookingStatus status,
+            @RequestParam(required = false) Long hotelId,
             @RequestParam(required = false) Double minPrice,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) CancellationPolicyName policyName,
@@ -53,22 +54,21 @@ public class BookingController {
             @RequestParam(defaultValue = "bookingDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
+        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
         String role = SecurityUtil.getCurrentUserRole();
         Long currentUserId = SecurityUtil.getCurrentUserId();
-        Pageable pageable = buildPageable(page, size, sortBy, sortDir);
 
         if ("ADMIN".equals(role)) {
-            return ResponseEntity.ok(service.list(null, status, null, minPrice, maxPrice, policyName, pageable));
-
-        } else if ("HOTEL_MANAGER".equals(role)) {
-            List<Long> myHotelIds = hotelRepository.findByManagerId(currentUserId)
-                    .stream().map(h -> h.getId()).toList();
-            return ResponseEntity.ok(
-                    service.listByHotelIds(myHotelIds, status, minPrice, maxPrice, policyName, pageable));
-
-        } else {
-            return ResponseEntity.ok(service.list(currentUserId, status, null, minPrice, maxPrice, policyName, pageable));
+            return ResponseEntity.ok(service.list(null, status, hotelId, minPrice, maxPrice, policyName, pageable));
         }
+
+        if ("HOTEL_MANAGER".equals(role)) {
+            List<Long> hotelIds = hotelRepository.findByManagerId(currentUserId)
+                    .stream().map(h -> h.getId()).toList();
+            return ResponseEntity.ok(service.listByHotelIds(hotelIds, status, minPrice, maxPrice, policyName, pageable));
+        }
+
+        return ResponseEntity.ok(service.list(currentUserId, status, hotelId, minPrice, maxPrice, policyName, pageable));
     }
 
     @PreAuthorize("hasAuthority('UPDATE_BOOKING')")
@@ -83,6 +83,12 @@ public class BookingController {
     @PatchMapping("/{id}/confirm")
     public ResponseEntity<BookingResponseDto> confirm(@PathVariable Long id) {
         return ResponseEntity.ok(service.confirm(id));
+    }
+
+    @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<BookingResponseDto> complete(@PathVariable Long id) {
+        return ResponseEntity.ok(service.complete(id));
     }
 
     @PreAuthorize("hasAuthority('CANCEL_BOOKING')")

@@ -32,7 +32,6 @@ public class HotelResponseDto {
         private String coverImageUrl;
         private List<String> galleryImageUrls;
         private HotelStatus status;
-        private Long managerId;
         private List<AmenityDto> amenities;
         private List<RoomDto.SummaryResponse> rooms;
         private LocalDateTime createdAt;

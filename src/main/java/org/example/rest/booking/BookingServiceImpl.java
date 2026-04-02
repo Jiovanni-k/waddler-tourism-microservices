@@ -5,6 +5,9 @@ import org.example.rest.PagedResponse;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.example.rest.cancellationpolicy.CancellationPolicyRepository;
 import org.example.rest.loyalty.LoyaltyService;
+import org.example.rest.inventory.Inventory;
+import org.example.rest.inventory.InventoryRepository;
+import org.example.rest.pricingrule.PricingRuleService;
 import org.example.rest.notification.EmailService;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
@@ -16,6 +19,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -37,8 +41,11 @@ public class BookingServiceImpl implements BookingService {
     private final RoomRepository roomRepository;
     private final CancellationPolicyRepository cancellationPolicyRepository;
     private final LoyaltyService loyaltyService;
+    private final PricingRuleService pricingRuleService;
+    private final InventoryRepository inventoryRepository;
 
     @Override
+    @Transactional
     public BookingResponseDto create(BookingRequestDto dto, Long userId) {
         if (Objects.isNull(userId))
             throw new IllegalArgumentException("Could not resolve authenticated user");
@@ -50,7 +57,40 @@ public class BookingServiceImpl implements BookingService {
             throw new BookingForbiddenActionException(
                     "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");
 
+        if (dto.getCheckInDate() == null || dto.getCheckOutDate() == null
+                || !dto.getCheckOutDate().isAfter(dto.getCheckInDate()))
+            throw new IllegalArgumentException("Check-out date must be after check-in date");
+
+        java.math.BigDecimal calculatedPrice = pricingRuleService.calculateTotalPrice(
+                room.getId(), dto.getCheckInDate(), dto.getCheckOutDate());
+
+        LocalDate cursor = dto.getCheckInDate();
+        while (cursor.isBefore(dto.getCheckOutDate())) {
+            final LocalDate night = cursor;
+            Inventory inv = inventoryRepository.findByRoomIdAndDate(room.getId(), night)
+                    .orElseThrow(() -> new BookingForbiddenActionException(
+                            "No inventory set up for room id=" + room.getId() + " on " + night
+                                    + ". Please contact the hotel."));
+            if (!inv.hasAvailability(1))
+                throw new BookingForbiddenActionException(
+                        "Room is fully booked on " + night + ". Please choose different dates.");
+            cursor = cursor.plusDays(1);
+        }
+
+        cursor = dto.getCheckInDate();
+        while (cursor.isBefore(dto.getCheckOutDate())) {
+            inventoryRepository.findByRoomIdAndDate(room.getId(), cursor)
+                    .ifPresent(inv -> {
+                        inv.reserve(1);
+                        inventoryRepository.save(inv);
+                    });
+            cursor = cursor.plusDays(1);
+        }
+        log.info("Reserved inventory for roomId={} from {} to {}",
+                room.getId(), dto.getCheckInDate(), dto.getCheckOutDate());
+
         Booking booking = mapper.toEntity(dto, userId, room);
+        booking.setTotalPrice(calculatedPrice.doubleValue());
 
         if (Objects.nonNull(room.getCancellationPolicyId())) {
             cancellationPolicyRepository.findById(room.getCancellationPolicyId())
@@ -166,6 +206,23 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional
+    public BookingResponseDto complete(Long id) {
+        Booking booking = repository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException(id));
+
+        if (!java.util.Objects.equals(booking.getStatus(), BookingStatus.CONFIRMED))
+            throw new BookingForbiddenActionException(
+                    "Only CONFIRMED bookings can be marked as completed");
+
+        booking.setStatus(BookingStatus.COMPLETED);
+        Booking saved = repository.save(booking);
+        log.info("Completed booking id={}", id);
+        return mapper.toResponseDto(saved);
+    }
+
+    @Override
+    @Transactional
     public BookingResponseDto cancel(Long id) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
@@ -194,6 +251,7 @@ public class BookingServiceImpl implements BookingService {
                 booking.setRefundAmount(refund);
                 booking.setStatus(BookingStatus.CANCELLED);
                 Booking saved = repository.save(booking);
+                releaseInventory(saved);
                 log.info("Booking id={} cancelled with refund={}", id, refund);
 
                 userRepository.findById(saved.getUserId()).ifPresent(user -> {
@@ -236,6 +294,7 @@ public class BookingServiceImpl implements BookingService {
         booking.setRefundAmount(BigDecimal.ZERO);
         booking.setStatus(BookingStatus.CANCELLED);
         Booking saved = repository.save(booking);
+        releaseInventory(saved);
         log.info("Booking id={} cancelled with no policy — refundAmount=0", id);
 
         userRepository.findById(saved.getUserId()).ifPresent(user -> {
@@ -278,6 +337,7 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional
     public BookingResponseDto update(Long id, BookingRequestDto dto) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
@@ -298,13 +358,67 @@ public class BookingServiceImpl implements BookingService {
             booking.setRoom(room);
         }
 
+        boolean datesChanged = !Objects.equals(booking.getCheckInDate(), dto.getCheckInDate())
+                || !Objects.equals(booking.getCheckOutDate(), dto.getCheckOutDate());
+
+        if (datesChanged && dto.getCheckInDate() != null && dto.getCheckOutDate() != null
+                && dto.getCheckOutDate().isAfter(dto.getCheckInDate())) {
+
+            releaseInventory(booking);
+
+            LocalDate cursor = dto.getCheckInDate();
+            while (cursor.isBefore(dto.getCheckOutDate())) {
+                final LocalDate night = cursor;
+                Inventory inv = inventoryRepository.findByRoomIdAndDate(booking.getRoom().getId(), night)
+                        .orElseThrow(() -> new BookingForbiddenActionException(
+                                "No inventory set up for room id=" + booking.getRoom().getId()
+                                        + " on " + night + ". Please contact the hotel."));
+                if (!inv.hasAvailability(1))
+                    throw new BookingForbiddenActionException(
+                            "Room is fully booked on " + night + ". Please choose different dates.");
+                cursor = cursor.plusDays(1);
+            }
+
+            cursor = dto.getCheckInDate();
+            while (cursor.isBefore(dto.getCheckOutDate())) {
+                inventoryRepository.findByRoomIdAndDate(booking.getRoom().getId(), cursor)
+                        .ifPresent(inv -> {
+                            inv.reserve(1);
+                            inventoryRepository.save(inv);
+                        });
+                cursor = cursor.plusDays(1);
+            }
+        }
+
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
-        booking.setTotalPrice(dto.getTotalPrice());
+
+        // Recalculate price server-side on update — never trust client price
+        if (dto.getCheckInDate() != null && dto.getCheckOutDate() != null
+                && dto.getCheckOutDate().isAfter(dto.getCheckInDate())) {
+            java.math.BigDecimal recalculated = pricingRuleService.calculateTotalPrice(
+                    booking.getRoom().getId(), dto.getCheckInDate(), dto.getCheckOutDate());
+            booking.setTotalPrice(recalculated.doubleValue());
+        }
 
         log.info("Updated booking id={}", id);
         return mapper.toResponseDto(repository.save(booking));
+    }
+
+    private void releaseInventory(Booking booking) {
+        if (booking.getCheckInDate() == null || booking.getCheckOutDate() == null) return;
+        LocalDate cursor = booking.getCheckInDate();
+        while (cursor.isBefore(booking.getCheckOutDate())) {
+            inventoryRepository.findByRoomIdAndDate(booking.getRoom().getId(), cursor)
+                    .ifPresent(inv -> {
+                        inv.release(1);
+                        inventoryRepository.save(inv);
+                    });
+            cursor = cursor.plusDays(1);
+        }
+        log.info("Released inventory for roomId={} from {} to {}",
+                booking.getRoom().getId(), booking.getCheckInDate(), booking.getCheckOutDate());
     }
 
     @Override

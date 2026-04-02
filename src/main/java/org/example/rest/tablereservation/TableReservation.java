@@ -31,7 +31,7 @@ public class TableReservation {
     private Long userId;
 
     @Column(name = "reservation_code", nullable = false, unique = true, length = 20)
-    private String reservationCode; // this is a unique code for the reservation,
+    private String reservationCode;
 
     @NotNull(message = "Guest count is required")
     @Min(value = 1, message = "Guest count must be at least 1")

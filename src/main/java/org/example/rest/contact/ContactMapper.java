@@ -31,7 +31,6 @@ public class ContactMapper {
     public ContactResponseDto.AdminView toAdminView(Contact contact) {
         return ContactResponseDto.AdminView.builder()
                 .id(contact.getId())
-                .userId(contact.getUserId())
                 .senderName(contact.getSenderName())
                 .senderEmail(contact.getSenderEmail())
                 .subject(contact.getSubject())
@@ -41,7 +40,6 @@ public class ContactMapper {
                 .priority(contact.getPriority())
                 .adminNotes(contact.getAdminNotes())
                 .resolutionMessage(contact.getResolutionMessage())
-                .resolvedBy(contact.getResolvedBy())
                 .resolvedAt(contact.getResolvedAt())
                 .createdAt(contact.getCreatedAt())
                 .updatedAt(contact.getUpdatedAt())
