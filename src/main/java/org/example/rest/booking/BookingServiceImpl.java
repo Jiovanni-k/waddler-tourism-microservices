@@ -54,6 +54,9 @@ public class BookingServiceImpl implements BookingService {
         validateNoOverlap(room.getId(), dto.getCheckInDate(), dto.getCheckOutDate());
 
         Booking booking = mapper.toEntity(dto, userId, room);
+        booking.setTotalPrice(
+                calculateTotalPrice(room, dto.getCheckInDate(), dto.getCheckOutDate())
+        );
 
         if (Objects.nonNull(room.getCancellationPolicyId())) {
             cancellationPolicyRepository.findById(room.getCancellationPolicyId())
@@ -93,10 +96,34 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public BookingResponseDto getById(Long id) {
+    public BookingResponseDto getById(Long id, Long currentUserId, String role) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
-        return mapper.toResponseDto(booking);
+
+        if ("ADMIN".equals(role)) {
+            return mapper.toResponseDto(booking);
+        }
+
+        if ("USER".equals(role)) {
+            if (!Objects.equals(booking.getUserId(), currentUserId)) {
+                throw new BookingAccessDeniedException("You are not allowed to view this booking");
+            }
+            return mapper.toResponseDto(booking);
+        }
+
+        if ("HOTEL_MANAGER".equals(role)) {
+            Long managerId = booking.getRoom() != null
+                    && booking.getRoom().getHotel() != null
+                    ? booking.getRoom().getHotel().getManagerId()
+                    : null;
+
+            if (!Objects.equals(managerId, currentUserId)) {
+                throw new BookingAccessDeniedException("You are not allowed to view this booking");
+            }
+            return mapper.toResponseDto(booking);
+        }
+
+        throw new BookingAccessDeniedException("You are not allowed to view this booking");
     }
 
     @Override
@@ -130,9 +157,11 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public BookingResponseDto confirm(Long id) {
+    public BookingResponseDto confirm(Long id, Long currentUserId, String role) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
+
+        validateBookingAccess(booking, currentUserId, role);
 
         if (Objects.equals(booking.getStatus(), BookingStatus.CONFIRMED))
             throw new BookingForbiddenActionException("This booking has already been confirmed");
@@ -169,9 +198,11 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public BookingResponseDto cancel(Long id) {
+    public BookingResponseDto cancel(Long id, Long currentUserId, String role) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
+
+        validateBookingAccess(booking, currentUserId, role);
 
         if (Objects.equals(booking.getStatus(), BookingStatus.CANCELLED))
             throw new BookingForbiddenActionException("This booking has already been cancelled");
@@ -281,25 +312,30 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public BookingResponseDto update(Long id, BookingRequestDto dto) {
+    public BookingResponseDto update(Long id, BookingRequestDto dto, Long currentUserId, String role) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
 
+        validateBookingAccess(booking, currentUserId, role);
+
         if (Objects.equals(booking.getStatus(), BookingStatus.CANCELLED)
-                || Objects.equals(booking.getStatus(), BookingStatus.COMPLETED))
+                || Objects.equals(booking.getStatus(), BookingStatus.COMPLETED)) {
             throw new BookingForbiddenActionException(
                     "Cannot update a booking with status: " + booking.getStatus());
+        }
 
         if (Objects.isNull(booking.getRoom()) || !Objects.equals(booking.getRoom().getId(), dto.getRoomId())) {
             Room room = roomRepository.findById(dto.getRoomId())
                     .orElseThrow(() -> new IllegalArgumentException("Room not found with id: " + dto.getRoomId()));
 
-            if (!Boolean.TRUE.equals(room.getActive()))
+            if (!Boolean.TRUE.equals(room.getActive())) {
                 throw new BookingForbiddenActionException(
                         "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");
+            }
 
             booking.setRoom(room);
         }
+
         validateBookingRequest(dto, booking.getRoom());
         validateNoOverlapForUpdate(
                 booking.getId(),
@@ -311,7 +347,9 @@ public class BookingServiceImpl implements BookingService {
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
-        booking.setTotalPrice(dto.getTotalPrice());
+        booking.setTotalPrice(
+                calculateTotalPrice(booking.getRoom(), dto.getCheckInDate(), dto.getCheckOutDate())
+        );
 
         log.info("Updated booking id={}", id);
         return mapper.toResponseDto(repository.save(booking));
@@ -347,9 +385,6 @@ public class BookingServiceImpl implements BookingService {
                     "Number of guests exceeds room capacity of " + room.getMaxCapacity());
         }
 
-        if (dto.getTotalPrice() == null || dto.getTotalPrice() <= 0) {
-            throw new BookingForbiddenActionException("Total price must be greater than 0");
-        }
     }
 
     private void validateNoOverlap(Long roomId, LocalDate checkInDate, LocalDate checkOutDate) {
@@ -378,4 +413,52 @@ public class BookingServiceImpl implements BookingService {
             throw new BookingConflictException("This room is already booked for the selected dates");
         }
     }
+    private double calculateTotalPrice(Room room, LocalDate checkInDate, LocalDate checkOutDate) {
+        if (checkInDate == null || checkOutDate == null) {
+            throw new BookingForbiddenActionException("Check-in and check-out dates are required");
+        }
+
+        long nights = ChronoUnit.DAYS.between(checkInDate, checkOutDate);
+
+        if (nights < 1) {
+            throw new BookingForbiddenActionException("Booking must be for at least 1 night");
+        }
+
+        if (room.getBasePrice() == null) {
+            throw new BookingForbiddenActionException("Room base price is not set");
+        }
+
+        return room.getBasePrice()
+                .multiply(BigDecimal.valueOf(nights))
+                .setScale(2, RoundingMode.HALF_UP)
+                .doubleValue();
+    }
+
+    private void validateBookingAccess(Booking booking, Long currentUserId, String role) {
+        if ("ADMIN".equals(role)) {
+            return;
+        }
+
+        if ("USER".equals(role)) {
+            if (!Objects.equals(booking.getUserId(), currentUserId)) {
+                throw new BookingAccessDeniedException("You are not allowed to access this booking");
+            }
+            return;
+        }
+
+        if ("HOTEL_MANAGER".equals(role)) {
+            Long managerId = booking.getRoom() != null
+                    && booking.getRoom().getHotel() != null
+                    ? booking.getRoom().getHotel().getManagerId()
+                    : null;
+
+            if (!Objects.equals(managerId, currentUserId)) {
+                throw new BookingAccessDeniedException("You are not allowed to access this booking");
+            }
+            return;
+        }
+
+        throw new BookingAccessDeniedException("You are not allowed to access this booking");
+    }
 }
+

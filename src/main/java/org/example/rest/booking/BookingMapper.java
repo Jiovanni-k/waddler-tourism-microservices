@@ -15,7 +15,6 @@ public class BookingMapper {
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
-        booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
         booking.setStatus(BookingStatus.PENDING);
         return booking;
