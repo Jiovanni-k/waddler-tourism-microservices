@@ -41,7 +41,10 @@ public final class ReviewMapper {
         dto.setCreatedAt(r.getCreatedAt());
         dto.setUpdatedAt(r.getUpdatedAt());
 
-        dto.setCanEdit(null);
+        if (r.getReviewer() != null) {
+            dto.setReviewerName(r.getReviewer().getFirstName()
+                    + " " + r.getReviewer().getLastName());
+        }
 
         return dto;
     }
