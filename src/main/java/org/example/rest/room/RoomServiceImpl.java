@@ -67,6 +67,7 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RoomResponseDto getById(Long hotelId, Long id) {
         if (!hotelRepository.existsById(hotelId))
             throw new HotelNotFoundException(hotelId);
@@ -78,6 +79,7 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<RoomResponseDto> list(
             Long hotelId, String name, RoomType roomType, Boolean active,
             String bedType, Integer minCapacity, BigDecimal minPrice,
@@ -145,7 +147,7 @@ public class RoomServiceImpl implements RoomService {
         verifyOwnership(room.getHotel(), managerId);
 
         if (Boolean.TRUE.equals(room.getActive()))
-            throw new RoomHasActiveBookingsException(id); // reuse — already has structured message
+            throw new RoomHasActiveBookingsException(id);
         room.setActive(true);
         log.info("Activated room id={} by managerId={}", id, managerId);
         return roomMapper.toResponseDto(roomRepository.save(room));
