@@ -28,7 +28,8 @@ public enum UserRole {
                     UserAuthority.CREATE_REFUND,
                     UserAuthority.VIEW_REFUND,
                     UserAuthority.VIEW_CONTACT,
-                    UserAuthority.VIEW_LOYALTY
+                    UserAuthority.VIEW_LOYALTY,
+                    UserAuthority.VIEW_AMENITY
             );
         }
     },
@@ -66,7 +67,11 @@ public enum UserRole {
                     UserAuthority.VIEW_PAYMENT,
                     UserAuthority.MANAGE_PAYMENT,
                     UserAuthority.VIEW_REFUND,
-                    UserAuthority.VIEW_CONTACT
+                    UserAuthority.VIEW_CONTACT,
+                    UserAuthority.CREATE_AMENITY,
+                    UserAuthority.UPDATE_AMENITY,
+                    UserAuthority.DELETE_AMENITY,
+                    UserAuthority.VIEW_AMENITY
             );
         }
     },

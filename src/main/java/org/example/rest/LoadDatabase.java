@@ -1,5 +1,8 @@
 package org.example.rest;
 
+import org.example.rest.amenity.Amenity;
+import org.example.rest.amenity.AmenityCategory;
+import org.example.rest.amenity.AmenityRepository;
 import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
@@ -31,17 +34,28 @@ class LoadDatabase {
     private static final Logger log = LoggerFactory.getLogger(LoadDatabase.class);
 
     @Bean
-    CommandLineRunner initHotels(HotelRepository hotelRepository) {
+    CommandLineRunner initHotels(HotelRepository hotelRepository, AmenityRepository amenityRepository) {
         return args -> {
+            // Amenities should be loaded first via initAmenities bean
 
             if (hotelRepository.count() > 0) {
                 log.info("Database already initialized (hotels exist), skipping hotels load");
                 return;
             }
 
+            // Pre-load common amenities for hotels using findByName for filtering
+            Amenity wifi = amenityRepository.findByName("WiFi").orElse(null);
+            Amenity parking = amenityRepository.findByName("Parking").orElse(null);
+            Amenity pool = amenityRepository.findByName("Swimming Pool").orElse(null);
+            Amenity gym = amenityRepository.findByName("Fitness Center").orElse(null);
+            Amenity restaurant = amenityRepository.findByName("Restaurant").orElse(null);
+            Amenity spa = amenityRepository.findByName("Spa").orElse(null);
+            Amenity concierge = amenityRepository.findByName("Concierge").orElse(null);
+            Amenity business = amenityRepository.findByName("Business Center").orElse(null);
+
             List<Hotel> hotels = new ArrayList<>();
 
-            hotels.add(Hotel.builder()
+            Hotel grandPalace = Hotel.builder()
                     .name("Grand Palace Nablus")
                     .description("A luxury hotel in the heart of Nablus with stunning mountain views.")
                     .historicalBackground("Built on the site of an ancient caravanserai dating back to the Ottoman era.")
@@ -55,9 +69,18 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/nablus1.jpg")
                     .managerId(1L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) grandPalace.addAmenity(wifi);
+            if (parking != null) grandPalace.addAmenity(parking);
+            if (pool != null) grandPalace.addAmenity(pool);
+            if (gym != null) grandPalace.addAmenity(gym);
+            if (restaurant != null) grandPalace.addAmenity(restaurant);
+            if (spa != null) grandPalace.addAmenity(spa);
+            if (concierge != null) grandPalace.addAmenity(concierge);
+            if (business != null) grandPalace.addAmenity(business);
+            hotels.add(grandPalace);
 
-            hotels.add(Hotel.builder()
+            Hotel ramallah = Hotel.builder()
                     .name("Ramallah City Hotel")
                     .description("A modern hotel in central Ramallah, perfect for business and leisure travelers.")
                     .historicalBackground("Located in the modern downtown district, close to cultural landmarks.")
@@ -70,9 +93,15 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/ramallah1.jpg")
                     .managerId(2L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) ramallah.addAmenity(wifi);
+            if (parking != null) ramallah.addAmenity(parking);
+            if (gym != null) ramallah.addAmenity(gym);
+            if (business != null) ramallah.addAmenity(business);
+            if (concierge != null) ramallah.addAmenity(concierge);
+            hotels.add(ramallah);
 
-            hotels.add(Hotel.builder()
+            Hotel bethlehem = Hotel.builder()
                     .name("Bethlehem Star Inn")
                     .description("A charming boutique hotel steps away from the Church of the Nativity.")
                     .historicalBackground("The building dates back to the early 1900s, originally a merchant's house.")
@@ -85,9 +114,13 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/bethlehem1.jpg")
                     .managerId(3L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) bethlehem.addAmenity(wifi);
+            if (restaurant != null) bethlehem.addAmenity(restaurant);
+            if (concierge != null) bethlehem.addAmenity(concierge);
+            hotels.add(bethlehem);
 
-            hotels.add(Hotel.builder()
+            Hotel jerusalem = Hotel.builder()
                     .name("Jerusalem Heritage Hotel")
                     .description("Experience the magic of Jerusalem with a stay in our heritage property.")
                     .historicalBackground("A restored 19th-century Ottoman-era building in the heart of the Old City.")
@@ -100,9 +133,14 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
                     .managerId(1L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) jerusalem.addAmenity(wifi);
+            if (concierge != null) jerusalem.addAmenity(concierge);
+            if (restaurant != null) jerusalem.addAmenity(restaurant);
+            if (business != null) jerusalem.addAmenity(business);
+            hotels.add(jerusalem);
 
-            hotels.add(Hotel.builder()
+            Hotel hebron = Hotel.builder()
                     .name("Hebron Hills Resort")
                     .description("Escape to the tranquil hills of Hebron — ideal for nature lovers.")
                     .historicalBackground("Surrounded by centuries-old olive groves with breathtaking valley views.")
@@ -115,9 +153,13 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/hebron1.jpg")
                     .managerId(4L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) hebron.addAmenity(wifi);
+            if (pool != null) hebron.addAmenity(pool);
+            if (parking != null) hebron.addAmenity(parking);
+            hotels.add(hebron);
 
-            hotels.add(Hotel.builder()
+            Hotel jericho = Hotel.builder()
                     .name("Jericho Oasis Hotel")
                     .description("A serene retreat in the world's oldest city, featuring lush gardens and a large pool.")
                     .historicalBackground("Jericho has been continuously inhabited for over 10,000 years.")
@@ -130,9 +172,14 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/jericho1.jpg")
                     .managerId(2L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) jericho.addAmenity(wifi);
+            if (pool != null) jericho.addAmenity(pool);
+            if (restaurant != null) jericho.addAmenity(restaurant);
+            if (spa != null) jericho.addAmenity(spa);
+            hotels.add(jericho);
 
-            hotels.add(Hotel.builder()
+            Hotel jenin = Hotel.builder()
                     .name("Jenin Cultural Lodge")
                     .description("A cozy lodge celebrating Jenin's rich cultural and artistic heritage.")
                     .historicalBackground("Jenin is known for its famous Freedom Theatre and vibrant arts scene.")
@@ -145,9 +192,12 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/jenin1.jpg")
                     .managerId(5L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) jenin.addAmenity(wifi);
+            if (concierge != null) jenin.addAmenity(concierge);
+            hotels.add(jenin);
 
-            hotels.add(Hotel.builder()
+            Hotel tulkarm = Hotel.builder()
                     .name("Tulkarm Garden Hotel")
                     .description("A comfortable mid-range hotel surrounded by citrus groves.")
                     .historicalBackground("Tulkarm is historically known as the Bride of the West Bank for its greenery.")
@@ -160,9 +210,13 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/tulkarm1.jpg")
                     .managerId(3L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) tulkarm.addAmenity(wifi);
+            if (parking != null) tulkarm.addAmenity(parking);
+            if (restaurant != null) tulkarm.addAmenity(restaurant);
+            hotels.add(tulkarm);
 
-            hotels.add(Hotel.builder()
+            Hotel qalqilya = Hotel.builder()
                     .name("Qalqilya Frontier Hotel")
                     .description("A welcoming hotel serving the agricultural heartland of Palestine.")
                     .historicalBackground("A gateway city with deep agricultural roots and a famous zoo.")
@@ -175,9 +229,12 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
                     .managerId(4L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) qalqilya.addAmenity(wifi);
+            if (parking != null) qalqilya.addAmenity(parking);
+            hotels.add(qalqilya);
 
-            hotels.add(Hotel.builder()
+            Hotel salfit = Hotel.builder()
                     .name("Salfit Eco Retreat")
                     .description("A sustainable eco-retreat nestled in the olive-tree-covered hills of Salfit.")
                     .historicalBackground("Salfit sits amid one of Palestine's oldest olive groves, some trees over 4000 years old.")
@@ -190,10 +247,134 @@ class LoadDatabase {
                     .coverImageUrl("https://example.com/hotels/salfit1.jpg")
                     .managerId(5L)
                     .status(HotelStatus.ACTIVE)
-                    .build());
+                    .build();
+            if (wifi != null) salfit.addAmenity(wifi);
+            if (parking != null) salfit.addAmenity(parking);
+            if (gym != null) salfit.addAmenity(gym);
+            hotels.add(salfit);
 
             hotelRepository.saveAll(hotels);
             log.info("Loaded {} hotels", hotels.size());
+        };
+    }
+
+    @Bean
+    CommandLineRunner initAmenities(AmenityRepository amenityRepository) {
+        return args -> {
+            if (amenityRepository.count() > 0) {
+                log.info("Database already initialized (amenities exist), skipping amenities load");
+                return;
+            }
+
+            List<Amenity> amenities = new ArrayList<>();
+
+            amenities.add(Amenity.builder()
+                    .name("WiFi")
+                    .description("High-speed wireless internet access throughout the hotel")
+                    .iconCode("wifi")
+                    .category(AmenityCategory.WIFI)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Parking")
+                    .description("Free or paid parking available for guests")
+                    .iconCode("parking")
+                    .category(AmenityCategory.PARKING)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Swimming Pool")
+                    .description("Outdoor or indoor swimming pool for guests")
+                    .iconCode("pool")
+                    .category(AmenityCategory.POOL)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Fitness Center")
+                    .description("Fully equipped gym and fitness facilities")
+                    .iconCode("gym")
+                    .category(AmenityCategory.GYM)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Restaurant")
+                    .description("On-site restaurant serving breakfast, lunch, and dinner")
+                    .iconCode("restaurant")
+                    .category(AmenityCategory.RESTAURANT)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Bar & Lounge")
+                    .description("Full-service bar with cocktails and beverages")
+                    .iconCode("bar")
+                    .category(AmenityCategory.BAR)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Spa")
+                    .description("Spa and wellness center with massage and beauty treatments")
+                    .iconCode("spa")
+                    .category(AmenityCategory.SPA)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Conference Room")
+                    .description("Meeting and conference facilities for business events")
+                    .iconCode("conference")
+                    .category(AmenityCategory.CONFERENCE_ROOM)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Laundry Service")
+                    .description("Laundry and dry cleaning services available")
+                    .iconCode("laundry")
+                    .category(AmenityCategory.LAUNDRY)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Room Service")
+                    .description("24-hour room service for meals and beverages")
+                    .iconCode("room-service")
+                    .category(AmenityCategory.ROOM_SERVICE)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Concierge")
+                    .description("Concierge service for reservations and recommendations")
+                    .iconCode("concierge")
+                    .category(AmenityCategory.CONCIERGE)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Business Center")
+                    .description("Business center with computers, printers, and workstations")
+                    .iconCode("business")
+                    .category(AmenityCategory.BUSINESS_CENTER)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Pet Friendly")
+                    .description("Pets are allowed in the hotel")
+                    .iconCode("pets")
+                    .category(AmenityCategory.PETS_ALLOWED)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Accessible Rooms")
+                    .description("Wheelchair accessible rooms and facilities")
+                    .iconCode("accessible")
+                    .category(AmenityCategory.ACCESSIBLE)
+                    .build());
+
+            amenities.add(Amenity.builder()
+                    .name("Other Amenities")
+                    .description("Additional amenities available upon request")
+                    .iconCode("other")
+                    .category(AmenityCategory.OTHER)
+                    .build());
+
+            amenityRepository.saveAll(amenities);
+            log.info("Loaded {} amenities", amenities.size());
         };
     }
 
@@ -538,17 +719,55 @@ class LoadDatabase {
                             .orElseGet(() -> amenityRepository.save(newAmenity));
 
             org.example.rest.amenity.Amenity aWifi = findOrCreate.apply("WiFi",
-                    org.example.rest.amenity.Amenity.builder().name("WiFi").description("High-speed wireless internet").iconCode("wifi").category("Connectivity").build());
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("WiFi")
+                            .description("High-speed wireless internet")
+                            .iconCode("wifi")
+                            .category(org.example.rest.amenity.AmenityCategory.WIFI)
+                            .build());
+
             org.example.rest.amenity.Amenity aTv = findOrCreate.apply("Smart TV",
-                    org.example.rest.amenity.Amenity.builder().name("Smart TV").description("55-inch smart TV with streaming apps").iconCode("tv").category("Entertainment").build());
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Smart TV")
+                            .description("55-inch smart TV with streaming apps")
+                            .iconCode("tv")
+                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                            .build());
+
             org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar",
-                    org.example.rest.amenity.Amenity.builder().name("Minibar").description("Stocked minibar with beverages and snacks").iconCode("minibar").category("Dining").build());
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Minibar")
+                            .description("Stocked minibar with beverages and snacks")
+                            .iconCode("minibar")
+                            .category(org.example.rest.amenity.AmenityCategory.ROOM_SERVICE)
+                            .build());
+
             org.example.rest.amenity.Amenity aAc = findOrCreate.apply("Air Conditioning",
-                    org.example.rest.amenity.Amenity.builder().name("Air Conditioning").description("Climate-controlled room").iconCode("ac").category("Comfort").build());
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Air Conditioning")
+                            .description("Climate-controlled room")
+                            .iconCode("ac")
+                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                            .build());
+
             org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony",
-                    org.example.rest.amenity.Amenity.builder().name("Balcony").description("Private balcony with mountain views").iconCode("balcony").category("View").build());
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Balcony")
+                            .description("Private balcony with mountain views")
+                            .iconCode("balcony")
+                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                            .build());
+
             org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub",
-                    org.example.rest.amenity.Amenity.builder().name("Bathtub").description("Luxury soaking bathtub").iconCode("bathtub").category("Bathroom").build());
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Bathtub")
+                            .description("Luxury soaking bathtub")
+                            .iconCode("bathtub")
+                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
+                            .build());
+
+            log.info("Amenities ready (created or reused)");
+
 
             log.info("Amenities ready (created or reused)");
 
