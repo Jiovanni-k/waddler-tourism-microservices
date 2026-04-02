@@ -132,11 +132,13 @@ public class RefundServiceImpl implements RefundService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RefundResponseDto getById(Long refundId) {
         return refundMapper.toDto(findOrThrow(refundId));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RefundResponseDto getByCode(String refundCode) {
         return refundMapper.toDto(
                 refundRepository.findByRefundCode(refundCode)
@@ -144,6 +146,7 @@ public class RefundServiceImpl implements RefundService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<RefundResponseDto> list(
             Long userId, Long paymentId, RefundStatus status,
             LocalDateTime dateFrom, LocalDateTime dateTo,
@@ -153,7 +156,7 @@ public class RefundServiceImpl implements RefundService {
             throw new IllegalArgumentException("dateFrom must not be after dateTo");
 
         Specification<Refund> spec = Specification
-                .where(RefundSpecifications.hasUserId(userId))  // null = ADMIN sees all
+                .where(RefundSpecifications.hasUserId(userId))
                 .and(RefundSpecifications.hasPaymentId(paymentId))
                 .and(RefundSpecifications.hasStatus(status))
                 .and(RefundSpecifications.createdAfter(dateFrom))
@@ -165,6 +168,7 @@ public class RefundServiceImpl implements RefundService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<RefundResponseDto> listByHotelIds(
             List<Long> hotelIds, Long paymentId, RefundStatus status,
             LocalDateTime dateFrom, LocalDateTime dateTo,
@@ -183,6 +187,7 @@ public class RefundServiceImpl implements RefundService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<RefundResponseDto> getRefundsByPayment(Long paymentId, Long currentUserId, String role) {
         Payment payment = paymentRepository.findById(paymentId)
                 .orElseThrow(() -> new PaymentNotFoundException(paymentId));
@@ -195,7 +200,6 @@ public class RefundServiceImpl implements RefundService {
                 .map(refundMapper::toDto)
                 .toList();
     }
-
 
     private Refund findOrThrow(Long refundId) {
         return refundRepository.findById(refundId)

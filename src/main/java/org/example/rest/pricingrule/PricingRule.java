@@ -1,4 +1,4 @@
-package org.example.rest.pricingRule;
+package org.example.rest.pricingrule;
 
 import jakarta.persistence.*;
 import lombok.*;
@@ -28,23 +28,20 @@ public class PricingRule {
     private Room room;
 
     @Column(nullable = false, length = 100)
-    private String name;               // e.g. "Eid Holiday Rate", "Weekend Surcharge"
+    private String name;
 
     @Column(length = 255)
     private String description;
 
-    // Date range this rule applies to
     @Column(nullable = false)
     private LocalDate startDate;
 
     @Column(nullable = false)
     private LocalDate endDate;
 
-    // Override price per night when this rule is active
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal pricePerNight;
 
-    // Higher priority wins when multiple rules overlap the same date
     @Column(nullable = false)
     @Builder.Default
     private Integer priority = 0;
@@ -59,8 +56,6 @@ public class PricingRule {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
-
-    // ── helpers ─────────────────────────────���─────────────────────────────────
 
     public boolean appliesTo(LocalDate date) {
         return active

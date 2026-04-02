@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @ToString
 public class CancellationPolicyRequestDto {
-    // this class is only for the manager , the user never accesses this
 
     @NotNull(message = "Policy name is required")
     private CancellationPolicyName name;

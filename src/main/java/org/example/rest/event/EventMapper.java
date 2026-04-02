@@ -48,7 +48,6 @@ public final class EventMapper {
 
         response.setId(event.getId());
         response.setHotelId(Objects.nonNull(event.getHotel()) ? event.getHotel().getId() : null);
-        response.setCreatedBy(Objects.nonNull(event.getCreatedBy()) ? event.getCreatedBy().getId() : null);
 
         response.setTitle(event.getTitle());
         response.setDescription(event.getDescription());

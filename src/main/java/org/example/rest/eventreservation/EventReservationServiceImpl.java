@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -125,7 +126,7 @@ public class EventReservationServiceImpl implements EventReservationService {
 
         Specification<EventReservation> spec = Specification
                 .where(EventReservationSpecification.hasEventId(eventId))
-                .and(EventReservationSpecification.hasEventIdIn(hotelIds))
+                .and(EventReservationSpecification.hasHotelIdIn(hotelIds))
                 .and(EventReservationSpecification.hasStatus(status))
                 .and(EventReservationSpecification.hasEventCategory(eventCategory))
                 .and(EventReservationSpecification.hasDifficultyLevel(difficultyLevel))
@@ -160,9 +161,15 @@ public class EventReservationServiceImpl implements EventReservationService {
                         "Not enough capacity for the updated participants count");
         }
 
-        reservation.setParticipantsCount(dto.getParticipantsCount() != null ? dto.getParticipantsCount() : reservation.getParticipantsCount());
-        reservation.setTotalAmount(dto.getTotalAmount());
-        reservation.setCurrency(dto.getCurrency() != null ? dto.getCurrency() : reservation.getCurrency());
+        int updatedParticipants = dto.getParticipantsCount() != null
+                ? dto.getParticipantsCount() : reservation.getParticipantsCount();
+        reservation.setParticipantsCount(updatedParticipants);
+
+        java.math.BigDecimal recalculated = java.math.BigDecimal.valueOf(reservation.getEvent().getPrice())
+                .multiply(java.math.BigDecimal.valueOf(updatedParticipants));
+        reservation.setTotalAmount(recalculated);
+        reservation.setCurrency(reservation.getEvent().getCurrency() != null
+                ? reservation.getEvent().getCurrency() : "USD");
         reservation.setAgeRestriction(dto.getAgeRestriction() != null ? dto.getAgeRestriction() : reservation.getAgeRestriction());
         reservation.setMinAge(dto.getMinAge());
         reservation.setMeetingPoint(dto.getMeetingPoint());
@@ -202,6 +209,15 @@ public class EventReservationServiceImpl implements EventReservationService {
                     "Cannot cancel a reservation with status: " + reservation.getStatus().getDisplayName());
         if (reservation.getStatus() == EventReservationStatus.CANCELLED)
             throw new EventReservationForbiddenActionException("Reservation is already cancelled");
+
+        if ("USER".equals(role) && reservation.getEvent().getStartDateTime() != null) {
+            long minutesUntilStart = ChronoUnit.MINUTES.between(
+                    LocalDateTime.now(), reservation.getEvent().getStartDateTime());
+            if (minutesUntilStart < 60)
+                throw new EventReservationForbiddenActionException(
+                        "Cancellation is not allowed within 1 hour of the event start time. " +
+                                "The event starts in " + minutesUntilStart + " minute(s).");
+        }
 
         reservation.setStatus(EventReservationStatus.CANCELLED);
         reservation.setCancelledAt(LocalDateTime.now());

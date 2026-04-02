@@ -12,6 +12,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
+import org.example.rest.eventreservation.EventReservation;
+import org.example.rest.eventreservation.EventReservationRepository;
+import org.example.rest.eventreservation.EventReservationStatus;
+import org.example.rest.notification.EmailService;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +31,8 @@ public class EventServiceImpl implements EventService {
     private final EventRepository eventRepository;
     private final HotelRepository hotelRepository;
     private final UserRepository userRepository;
+    private final EventReservationRepository eventReservationRepository;
+    private final EmailService emailService;
 
     @Override
     @Transactional
@@ -35,7 +42,6 @@ public class EventServiceImpl implements EventService {
         var hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(() -> new HotelNotFoundException(hotelId));
 
-        // HOTEL_MANAGER can only create events for their own hotels
         String role = SecurityUtil.getCurrentUserRole();
         if ("HOTEL_MANAGER".equals(role) && !hotel.getManagerId().equals(createdBy)) {
             throw new AccessDeniedException("You do not manage hotel " + hotelId);
@@ -102,8 +108,55 @@ public class EventServiceImpl implements EventService {
         }
 
         event.setStatus(EventStatus.CANCELLED);
+        EventResponseDto result = withRatings(eventRepository.save(event));
         log.info("Cancelled event id={} by managerId={}", eventId, managerId);
-        return withRatings(eventRepository.save(event));
+
+        List<Event> otherEvents = getOtherPublishedEvents(event);
+
+        List<EventReservation> activeReservations = eventReservationRepository
+                .findByEvent_IdAndStatus(eventId, EventReservationStatus.CONFIRMED);
+        activeReservations.addAll(eventReservationRepository
+                .findByEvent_IdAndStatus(eventId, EventReservationStatus.PENDING));
+
+        activeReservations.forEach(reservation -> {
+            reservation.setStatus(EventReservationStatus.CANCELLED);
+            reservation.setCancelledAt(java.time.LocalDateTime.now());
+            reservation.setCancellationReason("Event cancelled by hotel manager");
+            eventReservationRepository.save(reservation);
+
+            userRepository.findById(reservation.getUserId()).ifPresent(user -> {
+                try {
+                    emailService.sendEventCancelledByManager(
+                            user.getEmail(), user.getFirstName(), event, otherEvents);
+                } catch (Exception e) {
+                    log.warn("Event cancellation email failed for userId={} — {}", reservation.getUserId(), e.getMessage());
+                }
+
+                if (reservation.getTotalAmount() != null
+                        && reservation.getTotalAmount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                    try {
+                        emailService.sendManagerCancellationRefund(
+                                user.getEmail(), user.getFirstName(),
+                                "Event: " + event.getTitle(),
+                                reservation.getTotalAmount());
+                    } catch (Exception e) {
+                        log.warn("Refund email failed for userId={} — {}", reservation.getUserId(), e.getMessage());
+                    }
+                }
+            });
+        });
+
+        log.info("Notified {} users about cancellation of event id={}", activeReservations.size(), eventId);
+        return result;
+    }
+
+    private List<Event> getOtherPublishedEvents(Event cancelledEvent) {
+        return eventRepository
+                .findByHotel_IdAndStatus(cancelledEvent.getHotel().getId(), EventStatus.PUBLISHED)
+                .stream()
+                .filter(e -> !e.getId().equals(cancelledEvent.getId()))
+                .limit(3)
+                .toList();
     }
 
     @Override
@@ -116,11 +169,13 @@ public class EventServiceImpl implements EventService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public EventResponseDto getById(Long eventId) {
         return withRatings(findOrThrow(eventId));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<EventResponseDto> list(String city, Long hotelId, EventCategory category,
                                                 LocalDateTime dateFrom, LocalDateTime dateTo,
                                                 Long minPrice, Long maxPrice,

@@ -1,4 +1,3 @@
-
 package org.example.rest.payment;
 
 import jakarta.validation.constraints.DecimalMin;

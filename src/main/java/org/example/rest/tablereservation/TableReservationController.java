@@ -3,6 +3,7 @@ package org.example.rest.tablereservation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.PagedResponse;
+import org.example.rest.hotel.HotelRepository;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -14,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/hotels/{hotelId}/table-reservations")
@@ -22,6 +24,9 @@ import java.time.LocalDateTime;
 public class TableReservationController {
 
     private final TableReservationService service;
+    private final HotelRepository hotelRepository;
+
+    // ── CREATE: any authenticated user ───────────────────────────────────────
 
     @PostMapping
     @PreAuthorize("isAuthenticated()")
@@ -29,17 +34,26 @@ public class TableReservationController {
             @PathVariable Long hotelId,
             @Valid @RequestBody TableReservationRequestDto dto) {
         Long userId = SecurityUtil.getCurrentUserId();
-        if (userId == null) throw new IllegalArgumentException("Not authenticated");
+        if (Objects.isNull(userId)) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(hotelId, userId, dto));
     }
+
+    // ── GET BY ID: role-based ownership ──────────────────────────────────────
 
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TableReservationResponseDto> getById(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(hotelId, id));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        return ResponseEntity.ok(service.getById(hotelId, id, currentUserId, role));
     }
+
+    // ── LIST: role-based filtering ────────────────────────────────────────────
+    // ADMIN    → all reservations
+    // MANAGER  → only reservations for their own hotels
+    // USER     → only their own reservations
 
     @GetMapping
     @PreAuthorize("isAuthenticated()")
@@ -58,11 +72,20 @@ public class TableReservationController {
             @RequestParam(defaultValue = "reservationDateTime") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir
     ) {
+        String role = SecurityUtil.getCurrentUserRole();
+        Long currentUserId = SecurityUtil.getCurrentUserId();
         Pageable pageable = buildPageable(page, size, sortBy, sortDir);
+
+        // ADMIN and HOTEL_MANAGER see all for this hotel (manager ownership checked in service)
+        // USER sees only their own
+        Long userIdFilter = "USER".equals(role) ? currentUserId : null;
+
         return ResponseEntity.ok(service.list(
-                hotelId, status, tableType, specialOccasion,
+                hotelId, userIdFilter, status, tableType, specialOccasion,
                 minGuests, maxGuests, from, to, tableNumber, pageable));
     }
+
+    // ── UPDATE: user updates own, manager updates in their hotel ─────────────
 
     @PutMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
@@ -70,40 +93,60 @@ public class TableReservationController {
             @PathVariable Long hotelId,
             @PathVariable Long id,
             @Valid @RequestBody TableReservationRequestDto dto) {
-        return ResponseEntity.ok(service.update(hotelId, id, dto));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        return ResponseEntity.ok(service.update(hotelId, id, currentUserId, role, dto));
     }
 
+    // ── CONFIRM: hotel manager only ───────────────────────────────────────────
+
     @PatchMapping("/{id}/confirm")
-    @PreAuthorize("hasRole('HOTEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     public ResponseEntity<TableReservationResponseDto> confirm(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.confirm(hotelId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.confirm(hotelId, id, managerId));
     }
+
+    // ── CANCEL: user cancels own, manager cancels in their hotel ─────────────
 
     @PatchMapping("/{id}/cancel")
     @PreAuthorize("isAuthenticated()")
     public ResponseEntity<TableReservationResponseDto> cancel(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.cancel(hotelId, id));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        return ResponseEntity.ok(service.cancel(hotelId, id, currentUserId, role));
     }
 
+    // ── COMPLETE: hotel manager only ──────────────────────────────────────────
+
     @PatchMapping("/{id}/complete")
-    @PreAuthorize("hasRole('HOTEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     public ResponseEntity<TableReservationResponseDto> complete(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.complete(hotelId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.complete(hotelId, id, managerId));
     }
 
+    // ── NO-SHOW: hotel manager only ───────────────────────────────────────────
+
     @PatchMapping("/{id}/no-show")
-    @PreAuthorize("hasRole('HOTEL_MANAGER') or hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     public ResponseEntity<TableReservationResponseDto> noShow(
             @PathVariable Long hotelId,
             @PathVariable Long id) {
-        return ResponseEntity.ok(service.noShow(hotelId, id));
+        Long managerId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.noShow(hotelId, id, managerId));
     }
+
+    // ── DELETE: admin only ────────────────────────────────────────────────────
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")

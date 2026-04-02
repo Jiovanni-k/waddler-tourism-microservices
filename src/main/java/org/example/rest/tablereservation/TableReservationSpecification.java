@@ -1,5 +1,6 @@
 package org.example.rest.tablereservation;
 
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
@@ -8,7 +9,12 @@ public class TableReservationSpecification {
 
     public static Specification<TableReservation> hasHotelId(Long hotelId) {
         return (root, query, cb) -> hotelId == null ? null
-                : cb.equal(root.get("hotel").get("id"), hotelId);
+                : cb.equal(root.join("hotel", JoinType.INNER).get("id"), hotelId);
+    }
+
+    public static Specification<TableReservation> hasUserId(Long userId) {
+        return (root, query, cb) -> userId == null ? null
+                : cb.equal(root.get("userId"), userId);
     }
 
     public static Specification<TableReservation> hasStatus(TableReservationStatus status) {

@@ -116,8 +116,7 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.getUserPaymentHistory(userId, pageable));
     }
 
-
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('VIEW_ALL_PAYMENTS')")
     @GetMapping("/users/{userId}/history")
     public ResponseEntity<PagedResponse<PaymentResponseDto>> getUserPaymentHistory(
             @PathVariable Long userId,

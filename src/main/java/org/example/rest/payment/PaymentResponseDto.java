@@ -15,7 +15,6 @@ public class PaymentResponseDto {
 
     private Long id;
     private String paymentCode;
-    private Long userId;
     private Long bookingId;
     private BigDecimal amount;
     private String currency;

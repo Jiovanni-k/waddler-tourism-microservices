@@ -3,9 +3,11 @@ package org.example.rest.security;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.example.rest.security.user.UserProfileDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.example.rest.security.SecurityUtil;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
-
-    // ── PUBLIC ────────────────────────────────────────────────────────────────
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest req) {
@@ -38,8 +38,6 @@ public class AuthController {
         return ResponseEntity.ok("If that email is registered, a new password has been sent.");
     }
 
-    // ── AUTHENTICATED ─────────────────────────────────────────────────────────
-
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/revoke")
     public ResponseEntity<Void> revoke(@RequestBody @Valid RefreshTokenRequest req) {
@@ -54,15 +52,11 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    // ── ADMIN: list pending hotel manager registrations ───────────────────────
-
     @GetMapping("/pending-managers")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> getPendingManagers() {
         return ResponseEntity.ok(authService.getPendingManagers());
     }
-
-    // ── ADMIN: approve a hotel manager registration ───────────────────────────
 
     @PatchMapping("/managers/{userId}/approve")
     @PreAuthorize("hasRole('ADMIN')")
@@ -71,8 +65,6 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
-    // ── ADMIN: reject a hotel manager registration ────────────────────────────
-
     @PatchMapping("/managers/{userId}/reject")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> rejectManager(
@@ -80,5 +72,20 @@ public class AuthController {
             @RequestParam(required = false) String reason) {
         authService.rejectManager(userId, reason);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserProfileDto.Response> getMe() {
+        Long userId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(authService.getProfile(userId));
+    }
+
+    @PutMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserProfileDto.Response> updateMe(
+            @RequestBody UserProfileDto.UpdateRequest request) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        return ResponseEntity.ok(authService.updateProfile(userId, request));
     }
 }

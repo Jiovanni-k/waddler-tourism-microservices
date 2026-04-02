@@ -6,7 +6,6 @@ import java.util.List;
 
 public class LoyaltyResponseDto {
 
-
     @Data @Builder @NoArgsConstructor @AllArgsConstructor
     public static class AccountView {
         private Long pointsBalance;
@@ -17,7 +16,6 @@ public class LoyaltyResponseDto {
         private LoyaltyStatus status;
         private LocalDateTime createdAt;
     }
-
 
     @Data @Builder @NoArgsConstructor @AllArgsConstructor
     public static class TransactionView {

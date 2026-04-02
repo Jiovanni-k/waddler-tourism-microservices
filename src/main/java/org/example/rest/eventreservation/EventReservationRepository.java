@@ -14,6 +14,8 @@ public interface EventReservationRepository extends JpaRepository<EventReservati
         JpaSpecificationExecutor<EventReservation> {
 
     List<EventReservation> findByEvent_IdAndStatus(Long eventId, EventReservationStatus status);
+
+    List<EventReservation> findByEvent_Id(Long eventId);
     boolean existsByEvent_IdAndStatus(Long eventId, EventReservationStatus status);
     Optional<EventReservation> findByReservationCode(String reservationCode);
     List<EventReservation> findByDifficultyLevel(DifficultyLevel difficultyLevel);

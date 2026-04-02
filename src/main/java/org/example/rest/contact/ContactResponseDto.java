@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 
 public class ContactResponseDto {
 
-    // ── What the USER sees ────────────────────────────────────────────────────
-
     @Data
     @Builder
     @NoArgsConstructor
@@ -16,11 +14,9 @@ public class ContactResponseDto {
         private String message;
         private ContactCategory category;
         private ContactStatus status;
-        private String resolutionMessage;  // null until resolved
+        private String resolutionMessage;
         private LocalDateTime createdAt;
     }
-
-    // ── What the ADMIN sees ───────────────────────────────────────────────────
 
     @Data
     @Builder
@@ -28,7 +24,6 @@ public class ContactResponseDto {
     @AllArgsConstructor
     public static class AdminView {
         private Long id;
-        private Long userId;
         private String senderName;
         private String senderEmail;
         private String subject;
@@ -38,7 +33,6 @@ public class ContactResponseDto {
         private ContactPriority priority;
         private String adminNotes;
         private String resolutionMessage;
-        private Long resolvedBy;
         private LocalDateTime resolvedAt;
         private LocalDateTime createdAt;
         private LocalDateTime updatedAt;

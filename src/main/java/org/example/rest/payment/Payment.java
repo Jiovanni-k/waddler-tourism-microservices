@@ -35,7 +35,6 @@ public class Payment {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    // relation to booking — no cascade, payment has its own lifecycle
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "booking_id", nullable = false)
     private Booking booking;
@@ -66,8 +65,6 @@ public class Payment {
     @Column(name = "transaction_id", length = 100)
     private String transactionId;
 
-    // JSON array of split payment info: [{"userId": 1, "amount": 50.00}, ...]
-    // only populated when paymentMethod = SPLIT
     @Column(name = "split_between_users", columnDefinition = "TEXT")
     private String splitBetweenUsers;
 

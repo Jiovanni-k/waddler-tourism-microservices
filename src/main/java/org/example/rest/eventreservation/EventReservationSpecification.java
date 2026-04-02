@@ -59,10 +59,10 @@ public class EventReservationSpecification {
                 : cb.lessThanOrEqualTo(root.get("totalAmount"), maxAmount);
     }
 
-    public static Specification<EventReservation> hasEventIdIn(List<Long> eventIds) {
+    public static Specification<EventReservation> hasHotelIdIn(List<Long> hotelIds) {
         return (root, query, cb) -> {
-            if (eventIds == null || eventIds.isEmpty()) return cb.disjunction();
-            return root.join("event", JoinType.INNER).get("id").in(eventIds);
+            if (hotelIds == null || hotelIds.isEmpty()) return cb.disjunction();
+            return root.join("event", JoinType.INNER).join("hotel", JoinType.INNER).get("id").in(hotelIds);
         };
     }
 }

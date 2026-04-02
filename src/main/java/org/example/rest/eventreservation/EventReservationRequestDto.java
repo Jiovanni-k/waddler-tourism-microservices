@@ -3,8 +3,6 @@ package org.example.rest.eventreservation;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
-import java.math.BigDecimal;
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,14 +14,6 @@ public class EventReservationRequestDto {
     @Min(value = 1, message = "Participants count must be at least 1")
     @Max(value = 100, message = "Participants count cannot exceed 100")
     private Integer participantsCount = 1;
-
-    @NotNull(message = "Total amount is required")
-    @DecimalMin(value = "0.00", message = "Total amount must be 0 or greater")
-    private BigDecimal totalAmount;
-
-    @NotBlank(message = "Currency is required")
-    @Size(min = 3, max = 3, message = "Currency must be a 3-letter ISO code")
-    private String currency = "USD";
 
     private AgeRestriction ageRestriction = AgeRestriction.ALL_AGES;
 

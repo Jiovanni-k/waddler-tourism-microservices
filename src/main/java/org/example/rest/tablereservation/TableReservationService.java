@@ -9,10 +9,11 @@ public interface TableReservationService {
 
     TableReservationResponseDto create(Long hotelId, Long userId, TableReservationRequestDto dto);
 
-    TableReservationResponseDto getById(Long hotelId, Long id);
+    TableReservationResponseDto getById(Long hotelId, Long id, Long currentUserId, String role);
 
     PagedResponse<TableReservationResponseDto> list(
             Long hotelId,
+            Long userId,
             TableReservationStatus status,
             TableType tableType,
             SpecialOccasion specialOccasion,
@@ -24,15 +25,15 @@ public interface TableReservationService {
             Pageable pageable
     );
 
-    TableReservationResponseDto update(Long hotelId, Long id, TableReservationRequestDto dto);
+    TableReservationResponseDto update(Long hotelId, Long id, Long currentUserId, String role, TableReservationRequestDto dto);
 
-    TableReservationResponseDto confirm(Long hotelId, Long id);
+    TableReservationResponseDto confirm(Long hotelId, Long id, Long managerId);
 
-    TableReservationResponseDto cancel(Long hotelId, Long id);
+    TableReservationResponseDto cancel(Long hotelId, Long id, Long currentUserId, String role);
 
-    TableReservationResponseDto complete(Long hotelId, Long id);
+    TableReservationResponseDto complete(Long hotelId, Long id, Long managerId);
 
-    TableReservationResponseDto noShow(Long hotelId, Long id);
+    TableReservationResponseDto noShow(Long hotelId, Long id, Long managerId);
 
     void delete(Long hotelId, Long id);
 }
