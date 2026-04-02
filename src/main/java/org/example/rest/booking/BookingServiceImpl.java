@@ -50,6 +50,9 @@ public class BookingServiceImpl implements BookingService {
             throw new BookingForbiddenActionException(
                     "Room id=" + room.getId() + " is not available for booking. It may be under maintenance or temporarily unavailable.");
 
+        validateBookingRequest(dto, room);
+        validateNoOverlap(room.getId(), dto.getCheckInDate(), dto.getCheckOutDate());
+
         Booking booking = mapper.toEntity(dto, userId, room);
 
         if (Objects.nonNull(room.getCancellationPolicyId())) {
@@ -297,6 +300,13 @@ public class BookingServiceImpl implements BookingService {
 
             booking.setRoom(room);
         }
+        validateBookingRequest(dto, booking.getRoom());
+        validateNoOverlapForUpdate(
+                booking.getId(),
+                booking.getRoom().getId(),
+                dto.getCheckInDate(),
+                dto.getCheckOutDate()
+        );
 
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
@@ -313,5 +323,59 @@ public class BookingServiceImpl implements BookingService {
             throw new BookingNotFoundException(id);
         repository.deleteById(id);
         log.info("Deleted booking id={}", id);
+    }
+
+    private void validateBookingRequest(BookingRequestDto dto, Room room) {
+        if (dto.getCheckInDate() == null || dto.getCheckOutDate() == null) {
+            throw new BookingForbiddenActionException("Check-in and check-out dates are required");
+        }
+
+        if (!dto.getCheckInDate().isBefore(dto.getCheckOutDate())) {
+            throw new BookingForbiddenActionException("Check-out date must be after check-in date");
+        }
+
+        if (dto.getCheckInDate().isBefore(LocalDate.now())) {
+            throw new BookingForbiddenActionException("Check-in date cannot be in the past");
+        }
+
+        if (dto.getNumberOfGuests() == null || dto.getNumberOfGuests() < 1) {
+            throw new BookingForbiddenActionException("Number of guests must be at least 1");
+        }
+
+        if (room.getMaxCapacity() != null && dto.getNumberOfGuests() > room.getMaxCapacity()) {
+            throw new BookingForbiddenActionException(
+                    "Number of guests exceeds room capacity of " + room.getMaxCapacity());
+        }
+
+        if (dto.getTotalPrice() == null || dto.getTotalPrice() <= 0) {
+            throw new BookingForbiddenActionException("Total price must be greater than 0");
+        }
+    }
+
+    private void validateNoOverlap(Long roomId, LocalDate checkInDate, LocalDate checkOutDate) {
+        boolean overlapping = repository.existsOverlappingBooking(
+                roomId,
+                checkInDate,
+                checkOutDate,
+                List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED)
+        );
+
+        if (overlapping) {
+            throw new BookingConflictException("This room is already booked for the selected dates");
+        }
+    }
+
+    private void validateNoOverlapForUpdate(Long bookingId, Long roomId, LocalDate checkInDate, LocalDate checkOutDate) {
+        boolean overlapping = repository.existsOverlappingBookingExcludingCurrent(
+                bookingId,
+                roomId,
+                checkInDate,
+                checkOutDate,
+                List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED)
+        );
+
+        if (overlapping) {
+            throw new BookingConflictException("This room is already booked for the selected dates");
+        }
     }
 }

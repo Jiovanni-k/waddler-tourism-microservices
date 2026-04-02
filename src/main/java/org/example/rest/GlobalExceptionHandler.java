@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.amenity.AmenityNotFoundException;
 import org.example.rest.amenity.DuplicateAmenityException;
+import org.example.rest.booking.BookingConflictException;
 import org.example.rest.booking.BookingForbiddenActionException;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
@@ -108,7 +109,8 @@ public class GlobalExceptionHandler {
             DuplicateAmenityException.class,
             DuplicateCancellationPolicyException.class,
             DuplicatePaymentException.class,
-            DuplicateRoomException.class
+            DuplicateRoomException.class,
+            BookingConflictException.class
     })
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);
