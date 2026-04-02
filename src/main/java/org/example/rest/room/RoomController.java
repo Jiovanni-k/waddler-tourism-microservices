@@ -91,7 +91,6 @@ public class RoomController {
         return ResponseEntity.ok(roomService.activate(hotelId, id, managerId));
     }
 
-
     @PatchMapping("/{id}/deactivate")
     @PreAuthorize("hasAuthority('UPDATE_ROOM')")
     public ResponseEntity<RoomResponseDto> deactivate(
