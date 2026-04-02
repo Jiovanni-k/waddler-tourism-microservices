@@ -18,7 +18,6 @@ public class ReviewController {
 
     private final ReviewService service;
 
-
     @PostMapping("/hotels/{hotelId}/reviews")
     @PreAuthorize("hasAuthority('CREATE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> addHotelReview(
@@ -46,7 +45,6 @@ public class ReviewController {
     public ResponseEntity<ReviewSummaryResponseDto> hotelSummary(@PathVariable Long hotelId) {
         return ResponseEntity.ok(service.summary(ReviewTargetType.HOTEL, hotelId));
     }
-
 
     @PostMapping("/events/{eventId}/reviews")
     @PreAuthorize("hasAuthority('CREATE_REVIEW')")
@@ -76,7 +74,6 @@ public class ReviewController {
         return ResponseEntity.ok(service.summary(ReviewTargetType.EVENT, eventId));
     }
 
-
     @PutMapping("/reviews/{reviewId}")
     @PreAuthorize("hasAuthority('UPDATE_REVIEW')")
     public ResponseEntity<ReviewResponseDto> updateMyReview(
@@ -97,7 +94,6 @@ public class ReviewController {
         return ResponseEntity.noContent().build();
     }
 
-
     @PostMapping("/reviews/{reviewId}/report")
     @PreAuthorize("hasAuthority('VIEW_REVIEW')")
     public ResponseEntity<ReviewResponseDto> report(
@@ -106,7 +102,6 @@ public class ReviewController {
     ) {
         return ResponseEntity.ok(service.report(reviewId, reason));
     }
-
 
     @PatchMapping("/reviews/{reviewId}/hide")
     @PreAuthorize("hasAuthority('DELETE_REVIEW')")
