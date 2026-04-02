@@ -10,8 +10,7 @@ public interface BookingService {
 
     BookingResponseDto create(BookingRequestDto dto, Long userId);
 
-    BookingResponseDto getById(Long id);
-
+    BookingResponseDto getById(Long id, Long currentUserId, String role);
 
     PagedResponse<BookingResponseDto> list(
             Long userId,
@@ -23,7 +22,6 @@ public interface BookingService {
             Pageable pageable
     );
 
-
     PagedResponse<BookingResponseDto> listByHotelIds(
             List<Long> hotelIds,
             BookingStatus status,
@@ -33,13 +31,10 @@ public interface BookingService {
             Pageable pageable
     );
 
-    BookingResponseDto update(Long id, BookingRequestDto dto);
-
-    BookingResponseDto confirm(Long id);
-
+    BookingResponseDto update(Long id, BookingRequestDto dto, Long currentUserId, String role);
+    BookingResponseDto confirm(Long id, Long currentUserId, String role);
     BookingResponseDto complete(Long id);
-
-    BookingResponseDto cancel(Long id);
+    BookingResponseDto cancel(Long id, Long currentUserId, String role);
 
     void delete(Long id);
 }

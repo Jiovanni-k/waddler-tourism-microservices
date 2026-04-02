@@ -27,6 +27,15 @@ public class BookingController {
     private final BookingService service;
     private final HotelRepository hotelRepository;
 
+    private static final List<String> ALLOWED_SORT_FIELDS = List.of(
+            "id",
+            "bookingDate",
+            "checkInDate",
+            "checkOutDate",
+            "totalPrice",
+            "status"
+    );
+
     @PreAuthorize("hasAuthority('CREATE_BOOKING')")
     @PostMapping
     public ResponseEntity<BookingResponseDto> create(@Valid @RequestBody BookingRequestDto dto) {
@@ -38,7 +47,14 @@ public class BookingController {
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
     @GetMapping("/{id}")
     public ResponseEntity<BookingResponseDto> getById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+
+        if (currentUserId == null || role == null) {
+            throw new IllegalArgumentException("Not authenticated");
+        }
+
+        return ResponseEntity.ok(service.getById(id, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
@@ -76,13 +92,28 @@ public class BookingController {
     public ResponseEntity<BookingResponseDto> update(
             @PathVariable Long id,
             @Valid @RequestBody BookingRequestDto dto) {
-        return ResponseEntity.ok(service.update(id, dto));
+
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+
+        if (currentUserId == null || role == null) {
+            throw new IllegalArgumentException("Not authenticated");
+        }
+
+        return ResponseEntity.ok(service.update(id, dto, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     @PatchMapping("/{id}/confirm")
     public ResponseEntity<BookingResponseDto> confirm(@PathVariable Long id) {
-        return ResponseEntity.ok(service.confirm(id));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+
+        if (currentUserId == null || role == null) {
+            throw new IllegalArgumentException("Not authenticated");
+        }
+
+        return ResponseEntity.ok(service.confirm(id, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
@@ -94,7 +125,14 @@ public class BookingController {
     @PreAuthorize("hasAuthority('CANCEL_BOOKING')")
     @PatchMapping("/{id}/cancel")
     public ResponseEntity<BookingResponseDto> cancel(@PathVariable Long id) {
-        return ResponseEntity.ok(service.cancel(id));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+
+        if (currentUserId == null || role == null) {
+            throw new IllegalArgumentException("Not authenticated");
+        }
+
+        return ResponseEntity.ok(service.cancel(id, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('DELETE_BOOKING')")
@@ -105,9 +143,31 @@ public class BookingController {
     }
 
     private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
-        Sort sort = sortDir.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
+
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number must be 0 or greater");
+        }
+
+        if (size < 1) {
+            throw new IllegalArgumentException("Page size must be at least 1");
+        }
+
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sortBy field: " + sortBy);
+        }
+
+        Sort.Direction direction;
+        if ("asc".equalsIgnoreCase(sortDir)) {
+            direction = Sort.Direction.ASC;
+        } else if ("desc".equalsIgnoreCase(sortDir)) {
+            direction = Sort.Direction.DESC;
+        } else {
+            throw new IllegalArgumentException("Invalid sortDir value: " + sortDir);
+        }
+
+        Sort sort = Sort.by(direction, sortBy)
+                .and(Sort.by(direction, "id"));
+
         return PageRequest.of(page, size, sort);
     }
 }
