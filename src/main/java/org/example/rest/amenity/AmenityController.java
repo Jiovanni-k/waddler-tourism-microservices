@@ -29,11 +29,13 @@ public class AmenityController {
     }
 
     @GetMapping("/all")
+    @PreAuthorize("hasAuthority('VIEW_AMENITY')")
     public ResponseEntity<List<AmenityResponseDto.Response>> getAllAmenities() {
         return ResponseEntity.ok(amenityService.getAllAmenities());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('VIEW_AMENITY')")
     public ResponseEntity<AmenityResponseDto.DetailResponse> getAmenity(@PathVariable Long id) {
         return ResponseEntity.ok(amenityService.getAmenityById(id));
     }

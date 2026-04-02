@@ -1,6 +1,5 @@
 package org.example.rest.amenity;
 
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -9,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -22,7 +20,7 @@ public class AmenityServiceImpl implements AmenityService {
     @Override
     public AmenityResponseDto.DetailResponse createAmenity(AmenityRequestDto dto) {
         if (amenityRepository.existsByName(dto.getName())) {
-            throw new IllegalArgumentException("Amenity with name '" + dto.getName() + "' already exists");
+            throw new DuplicateAmenityException();
         }
 
         Amenity amenity = AmenityMapper.toEntity(dto);
@@ -36,7 +34,7 @@ public class AmenityServiceImpl implements AmenityService {
         Amenity amenity = findById(id);
 
         if (!amenity.getName().equals(dto.getName()) && amenityRepository.existsByName(dto.getName())) {
-            throw new IllegalArgumentException("Amenity with name '" + dto.getName() + "' already exists");
+            throw new DuplicateAmenityException();
         }
 
         AmenityMapper.applyUpdate(dto, amenity);
@@ -76,6 +74,6 @@ public class AmenityServiceImpl implements AmenityService {
 
     private Amenity findById(Long id) {
         return amenityRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Amenity not found: " + id));
+                .orElseThrow(() -> new AmenityNotFoundException(id));
     }
 }
