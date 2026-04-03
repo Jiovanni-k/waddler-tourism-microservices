@@ -12,7 +12,7 @@ public record SignUpRequest(
         @NotBlank @Size(min = 8) String password,
         @NotBlank @Size(max = 100) String firstName,
         @NotBlank @Size(max = 100) String lastName,
-        @NotNull LocalDate birthDate,
+        @NotNull @PastOrPresent(message = "Birth date must be a valid past or present date") LocalDate birthDate,
         @NotNull UserGender gender,
         String phone,
         String passportId,
