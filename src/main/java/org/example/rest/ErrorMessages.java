@@ -21,6 +21,9 @@ public final class ErrorMessages {
     public static String amenityNotFound(Long id)          { return "Amenity not found with id: " + id; }
     public static final String DUPLICATE_AMENITY           = "An amenity with this name already exists.";
 
+    public static String hotelNotFound(Long id)            { return "Hotel not found with id: " + id; }
+    public static String roomNotFound(Long id)             { return "Room not found with id: " + id; }
+
     public static final String USER_NOT_FOUND              = "User not found.";
     public static String userNotFoundByEmail(String email) { return "User not found with email: " + email; }
     public static String userNotFoundById(Long id)         { return "User not found with id: " + id; }

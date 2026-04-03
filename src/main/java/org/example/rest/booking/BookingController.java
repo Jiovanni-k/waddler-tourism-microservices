@@ -15,6 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -28,12 +29,7 @@ public class BookingController {
     private final HotelRepository hotelRepository;
 
     private static final List<String> ALLOWED_SORT_FIELDS = List.of(
-            "id",
-            "bookingDate",
-            "checkInDate",
-            "checkOutDate",
-            "totalPrice",
-            "status"
+            "id", "bookingDate", "checkInDate", "checkOutDate", "totalPrice", "status"
     );
 
     @PreAuthorize("hasAuthority('CREATE_BOOKING')")
@@ -49,42 +45,63 @@ public class BookingController {
     public ResponseEntity<BookingResponseDto> getById(@PathVariable Long id) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
-
-        if (currentUserId == null || role == null) {
-            throw new IllegalArgumentException("Not authenticated");
-        }
-
+        if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.getById(id, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
     @GetMapping
     public ResponseEntity<PagedResponse<BookingResponseDto>> list(
-            @RequestParam(required = false) BookingStatus status,
-            @RequestParam(required = false) Long hotelId,
-            @RequestParam(required = false) Double minPrice,
-            @RequestParam(required = false) Double maxPrice,
-            @RequestParam(required = false) CancellationPolicyName policyName,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String hotelId,
+            @RequestParam(required = false) String minPrice,
+            @RequestParam(required = false) String maxPrice,
+            @RequestParam(required = false) String policyName,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "bookingDate") String sortBy,
             @RequestParam(defaultValue = "desc") String sortDir
     ) {
+        // Collect ALL empty-field errors before throwing
+        List<String> emptyFields = new ArrayList<>();
+        if (status != null && status.isBlank())     emptyFields.add("status");
+        if (hotelId != null && hotelId.isBlank())   emptyFields.add("hotelId");
+        if (minPrice != null && minPrice.isBlank())  emptyFields.add("minPrice");
+        if (maxPrice != null && maxPrice.isBlank())  emptyFields.add("maxPrice");
+        if (policyName != null && policyName.isBlank()) emptyFields.add("policyName");
+
+        if (!emptyFields.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "The following filter(s) were provided but have no value: " + emptyFields
+                            + ". Please supply a valid value or omit the parameter.");
+        }
+
+        BookingStatus parsedStatus   = parseEnum("status", status, BookingStatus.class);
+        Long parsedHotelId           = parseLong("hotelId", hotelId);
+        Double parsedMinPrice        = parseDouble("minPrice", minPrice);
+        Double parsedMaxPrice        = parseDouble("maxPrice", maxPrice);
+        CancellationPolicyName parsedPolicyName = parseEnum("policyName", policyName, CancellationPolicyName.class);
+
         Pageable pageable = buildPageable(page, size, sortBy, sortDir);
         String role = SecurityUtil.getCurrentUserRole();
         Long currentUserId = SecurityUtil.getCurrentUserId();
 
         if ("ADMIN".equals(role)) {
-            return ResponseEntity.ok(service.list(null, status, hotelId, minPrice, maxPrice, policyName, pageable));
+            if (parsedStatus == null && parsedHotelId == null && parsedMinPrice == null
+                    && parsedMaxPrice == null && parsedPolicyName == null) {
+                throw new IllegalArgumentException(
+                        "At least one filter is required (status, hotelId, minPrice, maxPrice, policyName)");
+            }
+            return ResponseEntity.ok(service.list(null, parsedStatus, parsedHotelId, parsedMinPrice, parsedMaxPrice, parsedPolicyName, pageable));
         }
 
         if ("HOTEL_MANAGER".equals(role)) {
             List<Long> hotelIds = hotelRepository.findByManagerId(currentUserId)
                     .stream().map(h -> h.getId()).toList();
-            return ResponseEntity.ok(service.listByHotelIds(hotelIds, status, minPrice, maxPrice, policyName, pageable));
+            return ResponseEntity.ok(service.listByHotelIds(hotelIds, parsedStatus, parsedMinPrice, parsedMaxPrice, parsedPolicyName, pageable));
         }
 
-        return ResponseEntity.ok(service.list(currentUserId, status, hotelId, minPrice, maxPrice, policyName, pageable));
+        return ResponseEntity.ok(service.list(currentUserId, parsedStatus, null, parsedMinPrice, parsedMaxPrice, parsedPolicyName, pageable));
     }
 
     @PreAuthorize("hasAuthority('UPDATE_BOOKING')")
@@ -92,14 +109,9 @@ public class BookingController {
     public ResponseEntity<BookingResponseDto> update(
             @PathVariable Long id,
             @Valid @RequestBody BookingRequestDto dto) {
-
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
-
-        if (currentUserId == null || role == null) {
-            throw new IllegalArgumentException("Not authenticated");
-        }
-
+        if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.update(id, dto, currentUserId, role));
     }
 
@@ -108,11 +120,7 @@ public class BookingController {
     public ResponseEntity<BookingResponseDto> confirm(@PathVariable Long id) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
-
-        if (currentUserId == null || role == null) {
-            throw new IllegalArgumentException("Not authenticated");
-        }
-
+        if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.confirm(id, currentUserId, role));
     }
 
@@ -127,11 +135,7 @@ public class BookingController {
     public ResponseEntity<BookingResponseDto> cancel(@PathVariable Long id) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
-
-        if (currentUserId == null || role == null) {
-            throw new IllegalArgumentException("Not authenticated");
-        }
-
+        if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(service.cancel(id, currentUserId, role));
     }
 
@@ -142,19 +146,42 @@ public class BookingController {
         return ResponseEntity.noContent().build();
     }
 
+    private Double parseDouble(String paramName, String value) {
+        if (value == null) return null;
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "'" + paramName + "' must be a valid number, got: '" + value + "'");
+        }
+    }
+
+    private Long parseLong(String paramName, String value) {
+        if (value == null) return null;
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "'" + paramName + "' must be a valid integer, got: '" + value + "'");
+        }
+    }
+
+    private <E extends Enum<E>> E parseEnum(String paramName, String value, Class<E> enumClass) {
+        if (value == null) return null;
+        try {
+            return Enum.valueOf(enumClass, value.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "'" + paramName + "' has an invalid value: '" + value + "'");
+        }
+    }
+
     private Pageable buildPageable(int page, int size, String sortBy, String sortDir) {
+        if (page < 0) throw new IllegalArgumentException("Page number must be 0 or greater");
+        if (size < 1) throw new IllegalArgumentException("Page size must be at least 1");
 
-        if (page < 0) {
-            throw new IllegalArgumentException("Page number must be 0 or greater");
-        }
-
-        if (size < 1) {
-            throw new IllegalArgumentException("Page size must be at least 1");
-        }
-
-        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy))
             throw new IllegalArgumentException("Invalid sortBy field: " + sortBy);
-        }
 
         Sort.Direction direction;
         if ("asc".equalsIgnoreCase(sortDir)) {
@@ -165,9 +192,6 @@ public class BookingController {
             throw new IllegalArgumentException("Invalid sortDir value: " + sortDir);
         }
 
-        Sort sort = Sort.by(direction, sortBy)
-                .and(Sort.by(direction, "id"));
-
-        return PageRequest.of(page, size, sort);
+        return PageRequest.of(page, size, Sort.by(direction, sortBy).and(Sort.by(direction, "id")));
     }
 }

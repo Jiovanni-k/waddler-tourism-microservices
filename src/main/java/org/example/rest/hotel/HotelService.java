@@ -1,5 +1,6 @@
 package org.example.rest.hotel;
 
+import org.example.rest.amenity.AmenityDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -32,4 +33,6 @@ public interface HotelService {
     HotelResponseDto.DetailResponse reactivateHotel(Long hotelId);
 
     List<HotelResponseDto.SummaryResponse> getPendingHotels();
+
+    List<AmenityDto> getHotelAmenities(Long hotelId);
 }

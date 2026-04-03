@@ -1,9 +1,11 @@
 package org.example.rest.room;
 
+import org.example.rest.amenity.AmenityDto;
 import org.example.rest.PagedResponse;
 import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public interface RoomService {
 
@@ -29,4 +31,6 @@ public interface RoomService {
     RoomResponseDto activate(Long hotelId, Long id, Long managerId);
 
     RoomResponseDto deactivate(Long hotelId, Long id, Long managerId);
+
+    List<AmenityDto> getRoomAmenities(Long hotelId, Long roomId);
 }

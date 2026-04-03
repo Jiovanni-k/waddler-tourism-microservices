@@ -2,6 +2,7 @@ package org.example.rest.hotel;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.rest.amenity.AmenityDto;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -52,6 +53,11 @@ public class HotelController {
     @GetMapping("/{id}")
     public ResponseEntity<HotelResponseDto.DetailResponse> getHotel(@PathVariable Long id) {
         return ResponseEntity.ok(service.getHotelById(id));
+    }
+
+    @GetMapping("/{id}/amenities")
+    public ResponseEntity<List<AmenityDto>> getHotelAmenities(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getHotelAmenities(id));
     }
 
     @GetMapping("/my")
