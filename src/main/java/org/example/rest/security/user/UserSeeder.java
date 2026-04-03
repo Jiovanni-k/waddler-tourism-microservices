@@ -51,6 +51,24 @@ public class UserSeeder {
                 log.info("Seeded HOTEL_MANAGER: salmamahmoudao@gmail.com / Manager@123");
             }
 
+            if (!userRepository.existsByEmail("jkitlo2005@gmail.com")) {
+                AppUser manager = new AppUser();
+                manager.setEmail("jkitlo2005@gmail.com");
+                manager.setPasswordHash(passwordEncoder.encode("Manager@123"));
+                manager.setFirstName("Jiovanni");
+                manager.setLastName("Elya");
+                manager.setBirthDate(LocalDate.of(2005, 1, 1));
+                manager.setGender(UserGender.MALE);
+                manager.setMaritalStatus(MaritalStatus.SINGLE);
+                manager.setPassportId("MGR67");
+                manager.setPhone("+970591233214");
+                manager.setNationality("Palestinian");
+                manager.setRole(UserRole.HOTEL_MANAGER);
+                manager.setStatus(UserStatus.ACTIVE);
+                userRepository.save(manager);
+                log.info("Seeded HOTEL_MANAGER: jkitlo2005@gmail.com / Manager@123");
+            }
+
             // ── REGULAR USER ──────────────────────────────────────────────────
             if (!userRepository.existsByEmail("202302878@bethlehem.edu")) {
                 AppUser user = new AppUser();
@@ -70,6 +88,26 @@ public class UserSeeder {
                 user.setStatus(UserStatus.ACTIVE);
                 userRepository.save(user);
                 log.info("Seeded USER: 202302878@bethlehem.edu / User@1234");
+            }
+
+            if (!userRepository.existsByEmail("202404659@bethlehem.edu")) {
+                AppUser user = new AppUser();
+                user.setEmail("202404659@bethlehem.edu");
+                user.setPasswordHash(passwordEncoder.encode("User@1234"));
+                user.setFirstName("Jiovanni");
+                user.setLastName("Kitlo");
+                user.setBirthDate(LocalDate.of(2005, 1, 1));
+                user.setGender(UserGender.MALE);
+                user.setMaritalStatus(MaritalStatus.SINGLE);
+                user.setPassportId("USR67");
+                user.setPhone("+970599844443");
+                user.setNationality("Palestinian");
+                user.setFamilyMembersCount(1);
+                user.setHasKids(false);
+                user.setRole(UserRole.USER);
+                user.setStatus(UserStatus.ACTIVE);
+                userRepository.save(user);
+                log.info("Seeded USER: 202404659@bethlehem.edu / User@1234");
             }
         };
     }
