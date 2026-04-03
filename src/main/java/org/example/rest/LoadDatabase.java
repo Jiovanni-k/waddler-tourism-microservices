@@ -69,6 +69,7 @@ class LoadDatabase {
                     .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
 
+
             Hotel ramallah = Hotel.builder()
                     .name("Ramallah City Hotel")
                     .description("A modern hotel in central Ramallah, perfect for business and leisure travelers.")
