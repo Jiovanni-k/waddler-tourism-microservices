@@ -100,7 +100,7 @@ class LoadDatabase {
                     .city("Jerusalem").region("West Bank").starRating(4)
                     .phoneNumber("+970-2-6271234").email("heritage@jerusalemhotel.ps")
                     .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jerusalem);
 
             Hotel hebron = Hotel.builder()
@@ -111,7 +111,7 @@ class LoadDatabase {
                     .city("Hebron").region("West Bank").starRating(3)
                     .phoneNumber("+970-2-2221234").email("info@hebronhillsresort.ps")
                     .coverImageUrl("https://example.com/hotels/hebron1.jpg")
-                    .managerId(4L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(hebron);
 
             Hotel jericho = Hotel.builder()
@@ -133,7 +133,7 @@ class LoadDatabase {
                     .city("Jenin").region("West Bank").starRating(2)
                     .phoneNumber("+970-4-2501234").email("lodge@jenincultural.ps")
                     .coverImageUrl("https://example.com/hotels/jenin1.jpg")
-                    .managerId(5L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(jenin);
 
             Hotel tulkarm = Hotel.builder()
@@ -155,7 +155,7 @@ class LoadDatabase {
                     .city("Qalqilya").region("West Bank").starRating(2)
                     .phoneNumber("+970-9-2941234").email("frontier@qalqilyahotel.ps")
                     .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
-                    .managerId(4L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(qalqilya);
 
             Hotel salfit = Hotel.builder()
@@ -166,7 +166,7 @@ class LoadDatabase {
                     .city("Salfit").region("West Bank").starRating(3)
                     .phoneNumber("+970-9-2511234").email("stay@salfitecoreteat.ps")
                     .coverImageUrl("https://example.com/hotels/salfit1.jpg")
-                    .managerId(5L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(salfit);
 
             // Step 1: save hotels without amenities first
@@ -885,7 +885,7 @@ class LoadDatabase {
 
                 // b1: user (id=3) books Deluxe King, check-in +14, check-out +17 (3 nights)
                 Booking b1 = new Booking();
-                b1.setUserId(3L);
+                b1.setUserId(5L);
                 b1.setRoom(roomDeluxe);
                 b1.setNumberOfGuests(2);
                 b1.setTotalPrice(450.00); // 3 nights x 150
@@ -900,7 +900,7 @@ class LoadDatabase {
 
                 // b2: user (id=3) books Executive Suite, check-in +30, check-out +32 (2 nights)
                 Booking b2 = new Booking();
-                b2.setUserId(3L);
+                b2.setUserId(5L);
                 b2.setRoom(roomSuite);
                 b2.setNumberOfGuests(2);
                 b2.setTotalPrice(500.00); // 2 nights x 250
@@ -915,7 +915,7 @@ class LoadDatabase {
 
                 // b3: manager (id=2) books Standard Twin — already CANCELLED, no inventory impact
                 Booking b3 = new Booking();
-                b3.setUserId(2L);
+                b3.setUserId(5L);
                 b3.setRoom(roomTwin);
                 b3.setNumberOfGuests(2);
                 b3.setTotalPrice(270.00); // 3 nights x 90
@@ -931,7 +931,7 @@ class LoadDatabase {
 
                 // b4: admin (id=1) books Standard Double, check-in +50, check-out +52 (2 nights)
                 Booking b4 = new Booking();
-                b4.setUserId(1L);
+                b4.setUserId(5L);
                 b4.setRoom(roomDouble);
                 b4.setNumberOfGuests(2);
                 b4.setTotalPrice(160.00); // 2 nights x 80
