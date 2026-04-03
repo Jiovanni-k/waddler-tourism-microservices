@@ -16,7 +16,6 @@ public class UserSeeder {
     CommandLineRunner seedUsers(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
 
-            // ── ADMIN ─────────────────────────────────────────────────────────
             if (!userRepository.existsByEmail("waddler.info@gmail.com")) {
                 AppUser admin = new AppUser();
                 admin.setEmail("waddler.info@gmail.com");
@@ -32,7 +31,6 @@ public class UserSeeder {
                 log.info("Seeded ADMIN: waddler.info@gmail.com / Admin@123");
             }
 
-            // ── HOTEL MANAGER ─────────────────────────────────────────────────
             if (!userRepository.existsByEmail("salmamahmoudao@gmail.com")) {
                 AppUser manager = new AppUser();
                 manager.setEmail("salmamahmoudao@gmail.com");
@@ -69,7 +67,6 @@ public class UserSeeder {
                 log.info("Seeded HOTEL_MANAGER: jkitlo2005@gmail.com / Manager@123");
             }
 
-            // ── REGULAR USER ──────────────────────────────────────────────────
             if (!userRepository.existsByEmail("202302878@bethlehem.edu")) {
                 AppUser user = new AppUser();
                 user.setEmail("202302878@bethlehem.edu");
@@ -108,6 +105,23 @@ public class UserSeeder {
                 user.setStatus(UserStatus.ACTIVE);
                 userRepository.save(user);
                 log.info("Seeded USER: 202404659@bethlehem.edu / User@1234");
+            }
+
+            if (!userRepository.existsByEmail("202303706@bethlehem.edu")) {
+                AppUser user = new AppUser();
+                user.setEmail("202303706@bethlehem.edu");
+                user.setPasswordHash(passwordEncoder.encode("User@1234"));
+                user.setFirstName("Zeina");
+                user.setLastName("Ibrahim");
+                user.setBirthDate(LocalDate.of(2005, 1, 1));
+                user.setGender(UserGender.FEMALE);
+                user.setMaritalStatus(MaritalStatus.SINGLE);
+                user.setPassportId("USR303");
+                user.setNationality("Palestinian");
+                user.setRole(UserRole.USER);
+                user.setStatus(UserStatus.SUSPENDED);
+                userRepository.save(user);
+                log.info("Seeded SUSPENDED USER: 202303706@bethlehem.edu / User@1234");
             }
         };
     }

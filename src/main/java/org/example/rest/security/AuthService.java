@@ -178,7 +178,6 @@ public class AuthService {
         refreshTokenRepository.deleteByUser(user);
     }
 
-    // FIX: no longer reveals whether an email/passport exists — always returns silently
     @Transactional
     public void forgotPassword(ForgotPasswordRequest req) {
         userRepository.findByEmail(req.email()).ifPresent(user -> {
@@ -200,7 +199,6 @@ public class AuthService {
                 log.error("Failed to send new password email to {}: {}", user.getEmail(), e.getMessage());
             }
         });
-        // Always returns normally — caller gets the same response regardless of outcome
     }
 
     private String createRefreshToken(AppUser user) {

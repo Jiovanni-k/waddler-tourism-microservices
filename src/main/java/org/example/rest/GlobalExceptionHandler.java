@@ -53,8 +53,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // ── 404 Not Found ─────────────────────────────────────────────────────────
-
     @ExceptionHandler({
             EventNotFoundException.class,
             EventReservationNotFoundException.class,
@@ -75,8 +73,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ErrorMessages.NOT_FOUND, ex.getMessage(), request);
     }
 
-    // ── 400 Bad Request (forbidden actions) ───────────────────────────────────
-
     @ExceptionHandler({
             EventForbiddenActionException.class,
             EventReservationForbiddenActionException.class,
@@ -93,15 +89,11 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
     }
 
-    // ── 403 Forbidden (user not eligible) ───────────────────────────────────────
-
     @ExceptionHandler(ReviewNotEligibleException.class)
     public ResponseEntity<ApiError> handleNotEligible(ReviewNotEligibleException ex, HttpServletRequest request) {
         logger.warn("Review eligibility denied at {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.FORBIDDEN, ErrorMessages.FORBIDDEN, ex.getMessage(), request);
     }
-
-    // ── 409 Conflict ──────────────────────────────────────────────────────────
 
     @ExceptionHandler({
             AlreadyReviewedException.class,
@@ -115,8 +107,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);
     }
 
-    // ── 400 Bad Request ───────────────────────────────────────────────────────
-
     @ExceptionHandler({
             IllegalArgumentException.class,
             InvalidPriceRangeException.class,
@@ -125,8 +115,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
     }
-
-    // ── 400 Validation (@Valid failures) ──────────────────────────────────────
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -150,16 +138,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // ── 400 Malformed JSON ────────────────────────────────────────────────────
-
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         logger.warn("Malformed request at {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
-                ErrorMessages.MALFORMED_JSON + ex.getMostSpecificCause().getMessage(), request);
+                ErrorMessages.MALFORMED_JSON, request);
     }
-
-    // ── 500 Generic fallback ──────────────────────────────────────────────────
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex, HttpServletRequest request) {
@@ -167,7 +151,7 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.INTERNAL_SERVER_ERROR,
                 ErrorMessages.SOMETHING_WENT_WRONG, request);
     }
-    // ── 403 authorization fails ──────────────────────────────────────────────────
+
     @ExceptionHandler({AccessDeniedException.class, BookingAccessDeniedException.class})
     public ResponseEntity<ApiError> handleAccessDenied(RuntimeException ex, HttpServletRequest request) {
         return build(
