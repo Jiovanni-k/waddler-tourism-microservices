@@ -100,7 +100,7 @@ class LoadDatabase {
                     .city("Jerusalem").region("West Bank").starRating(4)
                     .phoneNumber("+970-2-6271234").email("heritage@jerusalemhotel.ps")
                     .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jerusalem);
 
             Hotel hebron = Hotel.builder()
@@ -111,7 +111,7 @@ class LoadDatabase {
                     .city("Hebron").region("West Bank").starRating(3)
                     .phoneNumber("+970-2-2221234").email("info@hebronhillsresort.ps")
                     .coverImageUrl("https://example.com/hotels/hebron1.jpg")
-                    .managerId(4L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(hebron);
 
             Hotel jericho = Hotel.builder()
@@ -133,7 +133,7 @@ class LoadDatabase {
                     .city("Jenin").region("West Bank").starRating(2)
                     .phoneNumber("+970-4-2501234").email("lodge@jenincultural.ps")
                     .coverImageUrl("https://example.com/hotels/jenin1.jpg")
-                    .managerId(5L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(jenin);
 
             Hotel tulkarm = Hotel.builder()
@@ -155,7 +155,7 @@ class LoadDatabase {
                     .city("Qalqilya").region("West Bank").starRating(2)
                     .phoneNumber("+970-9-2941234").email("frontier@qalqilyahotel.ps")
                     .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
-                    .managerId(4L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(qalqilya);
 
             Hotel salfit = Hotel.builder()
@@ -166,7 +166,7 @@ class LoadDatabase {
                     .city("Salfit").region("West Bank").starRating(3)
                     .phoneNumber("+970-9-2511234").email("stay@salfitecoreteat.ps")
                     .coverImageUrl("https://example.com/hotels/salfit1.jpg")
-                    .managerId(5L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(salfit);
 
             // Step 1: save hotels without amenities first
