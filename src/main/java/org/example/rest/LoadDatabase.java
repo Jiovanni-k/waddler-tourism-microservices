@@ -822,49 +822,49 @@ class LoadDatabase {
             org.example.rest.room.Room roomDouble = savedRooms.get(3);
 
             // ── Pricing rules ─────────────────────────────────────────────────
-            // One rule per room covering today + 90 days — enough for any test booking.
+            // One rule per room covering today + 400 days — enough for any test booking.
             // Priority 1 so it's always picked up by PricingRuleService.
 
             LocalDate today = LocalDate.now();
-            LocalDate ninetyDaysAhead = today.plusDays(90);
+            LocalDate fourHundredDaysAhead = today.plusDays(400);
 
             List<org.example.rest.pricingrule.PricingRule> pricingRules = List.of(
                     org.example.rest.pricingrule.PricingRule.builder()
                             .room(roomDeluxe).name("Standard Rate")
                             .description("Standard nightly rate for Deluxe King")
-                            .startDate(today).endDate(ninetyDaysAhead)
+                            .startDate(today).endDate(fourHundredDaysAhead)
                             .pricePerNight(new BigDecimal("150.00")).priority(1).active(true).build(),
 
                     org.example.rest.pricingrule.PricingRule.builder()
                             .room(roomTwin).name("Standard Rate")
                             .description("Standard nightly rate for Standard Twin")
-                            .startDate(today).endDate(ninetyDaysAhead)
+                            .startDate(today).endDate(fourHundredDaysAhead)
                             .pricePerNight(new BigDecimal("90.00")).priority(1).active(true).build(),
 
                     org.example.rest.pricingrule.PricingRule.builder()
                             .room(roomSuite).name("Standard Rate")
                             .description("Standard nightly rate for Executive Suite")
-                            .startDate(today).endDate(ninetyDaysAhead)
+                            .startDate(today).endDate(fourHundredDaysAhead)
                             .pricePerNight(new BigDecimal("250.00")).priority(1).active(true).build(),
 
                     org.example.rest.pricingrule.PricingRule.builder()
                             .room(roomDouble).name("Standard Rate")
                             .description("Standard nightly rate for Standard Double")
-                            .startDate(today).endDate(ninetyDaysAhead)
+                            .startDate(today).endDate(fourHundredDaysAhead)
                             .pricePerNight(new BigDecimal("80.00")).priority(1).active(true).build()
             );
             pricingRuleRepository.saveAll(pricingRules);
             log.info("Loaded {} pricing rules", pricingRules.size());
 
             // ── Inventory ─────────────────────────────────────────────────────
-            // One inventory record per room per day for the next 90 days.
+            // One inventory record per room per day for the next 400 days.
             // availableRooms starts at totalRooms (fully available).
 
             List<org.example.rest.inventory.Inventory> inventories = new ArrayList<>();
             List<org.example.rest.room.Room> roomsToInventory = List.of(roomDeluxe, roomTwin, roomSuite, roomDouble);
 
             for (org.example.rest.room.Room room : roomsToInventory) {
-                for (int i = 0; i < 90; i++) {
+                for (int i = 0; i < 400; i++) {
                     inventories.add(org.example.rest.inventory.Inventory.builder()
                             .room(room)
                             .date(today.plusDays(i))
@@ -874,7 +874,7 @@ class LoadDatabase {
                 }
             }
             inventoryRepository.saveAll(inventories);
-            log.info("Loaded {} inventory records ({} rooms x 90 days)", inventories.size(), roomsToInventory.size());
+            log.info("Loaded {} inventory records ({} rooms x 400 days)", inventories.size(), roomsToInventory.size());
 
             // ── Bookings ──────────────────────────────────────────────────────
             // FIX: use real seeded user IDs (1=admin, 2=manager, 3=user).
