@@ -1,14 +1,14 @@
 package org.example.rest.security;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.example.rest.security.user.UserProfileDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.example.rest.security.SecurityUtil;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/auth")
@@ -54,7 +54,7 @@ public class AuthController {
 
     @GetMapping("/pending-managers")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> getPendingManagers() {
+    public ResponseEntity<List<UserProfileDto.Response>> getPendingManagers() {
         return ResponseEntity.ok(authService.getPendingManagers());
     }
 
