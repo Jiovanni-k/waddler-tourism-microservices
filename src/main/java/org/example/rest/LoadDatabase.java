@@ -885,7 +885,7 @@ class LoadDatabase {
 
                 // b1: user (id=3) books Deluxe King, check-in +14, check-out +17 (3 nights)
                 Booking b1 = new Booking();
-                b1.setUserId(3L);
+                b1.setUserId(5L);
                 b1.setRoom(roomDeluxe);
                 b1.setNumberOfGuests(2);
                 b1.setTotalPrice(450.00); // 3 nights x 150
@@ -900,7 +900,7 @@ class LoadDatabase {
 
                 // b2: user (id=3) books Executive Suite, check-in +30, check-out +32 (2 nights)
                 Booking b2 = new Booking();
-                b2.setUserId(3L);
+                b2.setUserId(5L);
                 b2.setRoom(roomSuite);
                 b2.setNumberOfGuests(2);
                 b2.setTotalPrice(500.00); // 2 nights x 250
@@ -915,7 +915,7 @@ class LoadDatabase {
 
                 // b3: manager (id=2) books Standard Twin — already CANCELLED, no inventory impact
                 Booking b3 = new Booking();
-                b3.setUserId(2L);
+                b3.setUserId(5L);
                 b3.setRoom(roomTwin);
                 b3.setNumberOfGuests(2);
                 b3.setTotalPrice(270.00); // 3 nights x 90
@@ -931,7 +931,7 @@ class LoadDatabase {
 
                 // b4: admin (id=1) books Standard Double, check-in +50, check-out +52 (2 nights)
                 Booking b4 = new Booking();
-                b4.setUserId(1L);
+                b4.setUserId(5L);
                 b4.setRoom(roomDouble);
                 b4.setNumberOfGuests(2);
                 b4.setTotalPrice(160.00); // 2 nights x 80
