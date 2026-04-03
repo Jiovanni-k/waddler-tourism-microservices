@@ -160,6 +160,8 @@ public class BookingServiceImpl implements BookingService {
             CancellationPolicyName policyName,
             Pageable pageable) {
 
+        validatePriceRange(minPrice, maxPrice);
+
         Specification<Booking> spec = Specification
                 .where(BookingSpecification.hasUserId(userId))
                 .and(BookingSpecification.hasStatus(status))
@@ -352,6 +354,8 @@ public class BookingServiceImpl implements BookingService {
             Double maxPrice,
             CancellationPolicyName policyName,
             Pageable pageable) {
+
+        validatePriceRange(minPrice, maxPrice);
 
         Specification<Booking> spec = Specification
                 .where(BookingSpecification.hasHotelIdIn(hotelIds))
@@ -581,5 +585,19 @@ public class BookingServiceImpl implements BookingService {
         }
 
         log.info("Released inventory for roomId={} from {} to {}", room.getId(), checkInDate, checkOutDate);
+    }
+
+    private void validatePriceRange(Double minPrice, Double maxPrice) {
+        if (minPrice != null && minPrice < 0) {
+            throw new InvalidPriceRangeException("minPrice cannot be negative");
+        }
+
+        if (maxPrice != null && maxPrice < 0) {
+            throw new InvalidPriceRangeException("maxPrice cannot be negative");
+        }
+
+        if (minPrice != null && maxPrice != null && minPrice > maxPrice) {
+            throw new InvalidPriceRangeException("minPrice cannot be greater than maxPrice");
+        }
     }
 }
