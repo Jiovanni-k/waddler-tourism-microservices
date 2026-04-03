@@ -66,7 +66,7 @@ class LoadDatabase {
                     .phoneNumber("+970-9-2341234").email("info@grandpalacenablus.ps")
                     .websiteUrl("https://grandpalacenablus.ps")
                     .coverImageUrl("https://example.com/hotels/nablus1.jpg")
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
 
             Hotel ramallah = Hotel.builder()

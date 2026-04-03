@@ -59,7 +59,6 @@ public class BookingServiceImpl implements BookingService {
         }
 
         validateBookingRequest(dto, room);
-        validateNoOverlap(room.getId(), dto.getCheckInDate(), dto.getCheckOutDate());
 
         BigDecimal calculatedPrice = pricingRuleService.calculateTotalPrice(
                 room.getId(),
@@ -408,12 +407,6 @@ public class BookingServiceImpl implements BookingService {
         }
 
         validateBookingRequest(dto, targetRoom);
-        validateNoOverlapForUpdate(
-                booking.getId(),
-                targetRoom.getId(),
-                dto.getCheckInDate(),
-                dto.getCheckOutDate()
-        );
 
         BigDecimal recalculated = pricingRuleService.calculateTotalPrice(
                 targetRoom.getId(),
@@ -479,32 +472,6 @@ public class BookingServiceImpl implements BookingService {
         }
     }
 
-    private void validateNoOverlap(Long roomId, LocalDate checkInDate, LocalDate checkOutDate) {
-        boolean overlapping = repository.existsOverlappingBooking(
-                roomId,
-                checkInDate,
-                checkOutDate,
-                List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED)
-        );
-
-        if (overlapping) {
-            throw new BookingConflictException("This room is already booked for the selected dates");
-        }
-    }
-
-    private void validateNoOverlapForUpdate(Long bookingId, Long roomId, LocalDate checkInDate, LocalDate checkOutDate) {
-        boolean overlapping = repository.existsOverlappingBookingExcludingCurrent(
-                bookingId,
-                roomId,
-                checkInDate,
-                checkOutDate,
-                List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED)
-        );
-
-        if (overlapping) {
-            throw new BookingConflictException("This room is already booked for the selected dates");
-        }
-    }
 
     private void validateBookingAccess(Booking booking, Long currentUserId, String role) {
         if ("ADMIN".equals(role)) {
@@ -544,9 +511,12 @@ public class BookingServiceImpl implements BookingService {
                     ));
 
             if (!inv.hasAvailability(1)) {
-                throw new BookingForbiddenActionException(
-                        "Room is fully booked on " + night + ". Please choose different dates.");
+                throw new BookingConflictException(
+                        "No available rooms remain for room id=" + room.getId() + " on " + night
+                                + ". Please choose different dates."
+                );
             }
+
             cursor = cursor.plusDays(1);
         }
     }
