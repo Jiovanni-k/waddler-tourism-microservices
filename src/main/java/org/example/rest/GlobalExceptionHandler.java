@@ -8,10 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.amenity.AmenityNotFoundException;
 import org.example.rest.amenity.DuplicateAmenityException;
-import org.example.rest.booking.BookingAccessDeniedException;
-import org.example.rest.booking.BookingConflictException;
-import org.example.rest.booking.BookingForbiddenActionException;
-import org.example.rest.booking.BookingNotFoundException;
+import org.example.rest.booking.*;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotBelongToHotelException;
 import org.example.rest.cancellationpolicy.DuplicateCancellationPolicyException;
@@ -122,6 +119,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             IllegalArgumentException.class,
+            InvalidPriceRangeException.class,
             AuthException.class
     })
     public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex, HttpServletRequest request) {
