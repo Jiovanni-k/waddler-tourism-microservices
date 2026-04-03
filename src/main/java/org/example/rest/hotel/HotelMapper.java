@@ -47,7 +47,6 @@ public class HotelMapper {
         if (Objects.nonNull(dto.getGalleryImageUrls())) hotel.setGalleryImageUrls(dto.getGalleryImageUrls());
     }
 
-
     public static HotelResponseDto.DetailResponse toDetailResponse(Hotel hotel) {
         if (Objects.isNull(hotel)) return null;
 
@@ -72,6 +71,15 @@ public class HotelMapper {
                         .basePrice(rt.getBasePrice())
                         .bedType(rt.getBedType())
                         .active(rt.getActive())
+                        .amenities(rt.getAmenities().stream()
+                                .map(a -> AmenityDto.builder()
+                                        .id(a.getId())
+                                        .name(a.getName())
+                                        .description(a.getDescription())
+                                        .iconCode(a.getIconCode())
+                                        .category(a.getCategory())
+                                        .build())
+                                .collect(Collectors.toList()))
                         .build())
                 .collect(Collectors.toList());
 
@@ -97,7 +105,6 @@ public class HotelMapper {
                 .updatedAt(hotel.getUpdatedAt())
                 .build();
     }
-
 
     public static HotelResponseDto.SummaryResponse toSummaryResponse(Hotel hotel) {
         if (Objects.isNull(hotel)) return null;

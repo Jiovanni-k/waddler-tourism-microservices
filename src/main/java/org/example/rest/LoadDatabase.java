@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -34,6 +35,7 @@ class LoadDatabase {
     private static final Logger log = LoggerFactory.getLogger(LoadDatabase.class);
 
     @Bean
+    @Order(2)
     CommandLineRunner initHotels(HotelRepository hotelRepository, AmenityRepository amenityRepository) {
         return args -> {
             // Amenities should be loaded first via initAmenities bean
@@ -60,24 +62,11 @@ class LoadDatabase {
                     .description("A luxury hotel in the heart of Nablus with stunning mountain views.")
                     .historicalBackground("Built on the site of an ancient caravanserai dating back to the Ottoman era.")
                     .address("1 Al-Najah Street, Nablus")
-                    .city("Nablus")
-                    .region("West Bank")
-                    .starRating(5)
-                    .phoneNumber("+970-9-2341234")
-                    .email("info@grandpalacenablus.ps")
+                    .city("Nablus").region("West Bank").starRating(5)
+                    .phoneNumber("+970-9-2341234").email("info@grandpalacenablus.ps")
                     .websiteUrl("https://grandpalacenablus.ps")
                     .coverImageUrl("https://example.com/hotels/nablus1.jpg")
-                    .managerId(1L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) grandPalace.addAmenity(wifi);
-            if (parking != null) grandPalace.addAmenity(parking);
-            if (pool != null) grandPalace.addAmenity(pool);
-            if (gym != null) grandPalace.addAmenity(gym);
-            if (restaurant != null) grandPalace.addAmenity(restaurant);
-            if (spa != null) grandPalace.addAmenity(spa);
-            if (concierge != null) grandPalace.addAmenity(concierge);
-            if (business != null) grandPalace.addAmenity(business);
+                    .managerId(1L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
 
             Hotel ramallah = Hotel.builder()
@@ -85,20 +74,10 @@ class LoadDatabase {
                     .description("A modern hotel in central Ramallah, perfect for business and leisure travelers.")
                     .historicalBackground("Located in the modern downtown district, close to cultural landmarks.")
                     .address("15 Al-Manara Square, Ramallah")
-                    .city("Ramallah")
-                    .region("West Bank")
-                    .starRating(4)
-                    .phoneNumber("+970-2-2981234")
-                    .email("stay@ramallahcityhotel.ps")
+                    .city("Ramallah").region("West Bank").starRating(4)
+                    .phoneNumber("+970-2-2981234").email("stay@ramallahcityhotel.ps")
                     .coverImageUrl("https://example.com/hotels/ramallah1.jpg")
-                    .managerId(2L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) ramallah.addAmenity(wifi);
-            if (parking != null) ramallah.addAmenity(parking);
-            if (gym != null) ramallah.addAmenity(gym);
-            if (business != null) ramallah.addAmenity(business);
-            if (concierge != null) ramallah.addAmenity(concierge);
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(ramallah);
 
             Hotel bethlehem = Hotel.builder()
@@ -106,18 +85,10 @@ class LoadDatabase {
                     .description("A charming boutique hotel steps away from the Church of the Nativity.")
                     .historicalBackground("The building dates back to the early 1900s, originally a merchant's house.")
                     .address("Manger Square, Bethlehem")
-                    .city("Bethlehem")
-                    .region("West Bank")
-                    .starRating(3)
-                    .phoneNumber("+970-2-2741234")
-                    .email("info@bethlehemstarinn.ps")
+                    .city("Bethlehem").region("West Bank").starRating(3)
+                    .phoneNumber("+970-2-2741234").email("info@bethlehemstarinn.ps")
                     .coverImageUrl("https://example.com/hotels/bethlehem1.jpg")
-                    .managerId(3L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) bethlehem.addAmenity(wifi);
-            if (restaurant != null) bethlehem.addAmenity(restaurant);
-            if (concierge != null) bethlehem.addAmenity(concierge);
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(bethlehem);
 
             Hotel jerusalem = Hotel.builder()
@@ -125,19 +96,10 @@ class LoadDatabase {
                     .description("Experience the magic of Jerusalem with a stay in our heritage property.")
                     .historicalBackground("A restored 19th-century Ottoman-era building in the heart of the Old City.")
                     .address("12 Christian Quarter Road, Jerusalem")
-                    .city("Jerusalem")
-                    .region("West Bank")
-                    .starRating(4)
-                    .phoneNumber("+970-2-6271234")
-                    .email("heritage@jerusalemhotel.ps")
+                    .city("Jerusalem").region("West Bank").starRating(4)
+                    .phoneNumber("+970-2-6271234").email("heritage@jerusalemhotel.ps")
                     .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
-                    .managerId(1L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) jerusalem.addAmenity(wifi);
-            if (concierge != null) jerusalem.addAmenity(concierge);
-            if (restaurant != null) jerusalem.addAmenity(restaurant);
-            if (business != null) jerusalem.addAmenity(business);
+                    .managerId(1L).status(HotelStatus.ACTIVE).build();
             hotels.add(jerusalem);
 
             Hotel hebron = Hotel.builder()
@@ -145,18 +107,10 @@ class LoadDatabase {
                     .description("Escape to the tranquil hills of Hebron — ideal for nature lovers.")
                     .historicalBackground("Surrounded by centuries-old olive groves with breathtaking valley views.")
                     .address("Old City Road, Hebron")
-                    .city("Hebron")
-                    .region("West Bank")
-                    .starRating(3)
-                    .phoneNumber("+970-2-2221234")
-                    .email("info@hebronhillsresort.ps")
+                    .city("Hebron").region("West Bank").starRating(3)
+                    .phoneNumber("+970-2-2221234").email("info@hebronhillsresort.ps")
                     .coverImageUrl("https://example.com/hotels/hebron1.jpg")
-                    .managerId(4L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) hebron.addAmenity(wifi);
-            if (pool != null) hebron.addAmenity(pool);
-            if (parking != null) hebron.addAmenity(parking);
+                    .managerId(4L).status(HotelStatus.ACTIVE).build();
             hotels.add(hebron);
 
             Hotel jericho = Hotel.builder()
@@ -164,19 +118,10 @@ class LoadDatabase {
                     .description("A serene retreat in the world's oldest city, featuring lush gardens and a large pool.")
                     .historicalBackground("Jericho has been continuously inhabited for over 10,000 years.")
                     .address("Ein Al-Sultan Road, Jericho")
-                    .city("Jericho")
-                    .region("West Bank")
-                    .starRating(4)
-                    .phoneNumber("+970-2-2321234")
-                    .email("oasis@jerichohotel.ps")
+                    .city("Jericho").region("West Bank").starRating(4)
+                    .phoneNumber("+970-2-2321234").email("oasis@jerichohotel.ps")
                     .coverImageUrl("https://example.com/hotels/jericho1.jpg")
-                    .managerId(2L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) jericho.addAmenity(wifi);
-            if (pool != null) jericho.addAmenity(pool);
-            if (restaurant != null) jericho.addAmenity(restaurant);
-            if (spa != null) jericho.addAmenity(spa);
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jericho);
 
             Hotel jenin = Hotel.builder()
@@ -184,17 +129,10 @@ class LoadDatabase {
                     .description("A cozy lodge celebrating Jenin's rich cultural and artistic heritage.")
                     .historicalBackground("Jenin is known for its famous Freedom Theatre and vibrant arts scene.")
                     .address("22 Freedom Theatre Street, Jenin")
-                    .city("Jenin")
-                    .region("West Bank")
-                    .starRating(2)
-                    .phoneNumber("+970-4-2501234")
-                    .email("lodge@jenincultural.ps")
+                    .city("Jenin").region("West Bank").starRating(2)
+                    .phoneNumber("+970-4-2501234").email("lodge@jenincultural.ps")
                     .coverImageUrl("https://example.com/hotels/jenin1.jpg")
-                    .managerId(5L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) jenin.addAmenity(wifi);
-            if (concierge != null) jenin.addAmenity(concierge);
+                    .managerId(5L).status(HotelStatus.ACTIVE).build();
             hotels.add(jenin);
 
             Hotel tulkarm = Hotel.builder()
@@ -202,18 +140,10 @@ class LoadDatabase {
                     .description("A comfortable mid-range hotel surrounded by citrus groves.")
                     .historicalBackground("Tulkarm is historically known as the Bride of the West Bank for its greenery.")
                     .address("5 Garden Street, Tulkarm")
-                    .city("Tulkarm")
-                    .region("West Bank")
-                    .starRating(3)
-                    .phoneNumber("+970-9-2671234")
-                    .email("info@tulkarmgarden.ps")
+                    .city("Tulkarm").region("West Bank").starRating(3)
+                    .phoneNumber("+970-9-2671234").email("info@tulkarmgarden.ps")
                     .coverImageUrl("https://example.com/hotels/tulkarm1.jpg")
-                    .managerId(3L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) tulkarm.addAmenity(wifi);
-            if (parking != null) tulkarm.addAmenity(parking);
-            if (restaurant != null) tulkarm.addAmenity(restaurant);
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(tulkarm);
 
             Hotel qalqilya = Hotel.builder()
@@ -221,17 +151,10 @@ class LoadDatabase {
                     .description("A welcoming hotel serving the agricultural heartland of Palestine.")
                     .historicalBackground("A gateway city with deep agricultural roots and a famous zoo.")
                     .address("1 Main Road, Qalqilya")
-                    .city("Qalqilya")
-                    .region("West Bank")
-                    .starRating(2)
-                    .phoneNumber("+970-9-2941234")
-                    .email("frontier@qalqilyahotel.ps")
+                    .city("Qalqilya").region("West Bank").starRating(2)
+                    .phoneNumber("+970-9-2941234").email("frontier@qalqilyahotel.ps")
                     .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
-                    .managerId(4L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) qalqilya.addAmenity(wifi);
-            if (parking != null) qalqilya.addAmenity(parking);
+                    .managerId(4L).status(HotelStatus.ACTIVE).build();
             hotels.add(qalqilya);
 
             Hotel salfit = Hotel.builder()
@@ -239,19 +162,65 @@ class LoadDatabase {
                     .description("A sustainable eco-retreat nestled in the olive-tree-covered hills of Salfit.")
                     .historicalBackground("Salfit sits amid one of Palestine's oldest olive groves, some trees over 4000 years old.")
                     .address("Olive Grove Road, Salfit")
-                    .city("Salfit")
-                    .region("West Bank")
-                    .starRating(3)
-                    .phoneNumber("+970-9-2511234")
-                    .email("stay@salfitecoreteat.ps")
+                    .city("Salfit").region("West Bank").starRating(3)
+                    .phoneNumber("+970-9-2511234").email("stay@salfitecoreteat.ps")
                     .coverImageUrl("https://example.com/hotels/salfit1.jpg")
-                    .managerId(5L)
-                    .status(HotelStatus.ACTIVE)
-                    .build();
-            if (wifi != null) salfit.addAmenity(wifi);
-            if (parking != null) salfit.addAmenity(parking);
-            if (gym != null) salfit.addAmenity(gym);
+                    .managerId(5L).status(HotelStatus.ACTIVE).build();
             hotels.add(salfit);
+
+            // Step 1: save hotels without amenities first
+            hotelRepository.saveAll(hotels);
+
+            // Step 2: link amenities after hotels are persisted — avoids
+            // "detached entity passed to persist" since amenities were loaded
+            // in a different CommandLineRunner session. Then save again to
+            // write the hotel_amenities join table rows.
+            if (wifi != null) grandPalace.getAmenities().add(wifi);
+            if (parking != null) grandPalace.getAmenities().add(parking);
+            if (pool != null) grandPalace.getAmenities().add(pool);
+            if (gym != null) grandPalace.getAmenities().add(gym);
+            if (restaurant != null) grandPalace.getAmenities().add(restaurant);
+            if (spa != null) grandPalace.getAmenities().add(spa);
+            if (concierge != null) grandPalace.getAmenities().add(concierge);
+            if (business != null) grandPalace.getAmenities().add(business);
+
+            if (wifi != null) ramallah.getAmenities().add(wifi);
+            if (parking != null) ramallah.getAmenities().add(parking);
+            if (gym != null) ramallah.getAmenities().add(gym);
+            if (business != null) ramallah.getAmenities().add(business);
+            if (concierge != null) ramallah.getAmenities().add(concierge);
+
+            if (wifi != null) bethlehem.getAmenities().add(wifi);
+            if (restaurant != null) bethlehem.getAmenities().add(restaurant);
+            if (concierge != null) bethlehem.getAmenities().add(concierge);
+
+            if (wifi != null) jerusalem.getAmenities().add(wifi);
+            if (concierge != null) jerusalem.getAmenities().add(concierge);
+            if (restaurant != null) jerusalem.getAmenities().add(restaurant);
+            if (business != null) jerusalem.getAmenities().add(business);
+
+            if (wifi != null) hebron.getAmenities().add(wifi);
+            if (pool != null) hebron.getAmenities().add(pool);
+            if (parking != null) hebron.getAmenities().add(parking);
+
+            if (wifi != null) jericho.getAmenities().add(wifi);
+            if (pool != null) jericho.getAmenities().add(pool);
+            if (restaurant != null) jericho.getAmenities().add(restaurant);
+            if (spa != null) jericho.getAmenities().add(spa);
+
+            if (wifi != null) jenin.getAmenities().add(wifi);
+            if (concierge != null) jenin.getAmenities().add(concierge);
+
+            if (wifi != null) tulkarm.getAmenities().add(wifi);
+            if (parking != null) tulkarm.getAmenities().add(parking);
+            if (restaurant != null) tulkarm.getAmenities().add(restaurant);
+
+            if (wifi != null) qalqilya.getAmenities().add(wifi);
+            if (parking != null) qalqilya.getAmenities().add(parking);
+
+            if (wifi != null) salfit.getAmenities().add(wifi);
+            if (parking != null) salfit.getAmenities().add(parking);
+            if (gym != null) salfit.getAmenities().add(gym);
 
             hotelRepository.saveAll(hotels);
             log.info("Loaded {} hotels", hotels.size());
@@ -259,6 +228,7 @@ class LoadDatabase {
     }
 
     @Bean
+    @Order(1)
     CommandLineRunner initAmenities(AmenityRepository amenityRepository) {
         return args -> {
             if (amenityRepository.count() > 0) {
@@ -379,6 +349,7 @@ class LoadDatabase {
     }
 
     @Bean
+    @Order(4)
     CommandLineRunner initDatabase(
             EventRepository eventRepository,
             ReviewRepository reviewRepository,
@@ -492,6 +463,7 @@ class LoadDatabase {
     }
 
     @Bean
+    @Order(5)
     CommandLineRunner initTableReservations(
             TableReservationRepository tableReservationRepository,
             HotelRepository hotelRepository) {
@@ -591,6 +563,7 @@ class LoadDatabase {
     }
 
     @Bean
+    @Order(6)
     CommandLineRunner initEventReservations(
             EventReservationRepository eventReservationRepository,
             EventRepository eventRepository) {
@@ -688,12 +661,15 @@ class LoadDatabase {
     }
 
     @Bean
+    @Order(3)
     CommandLineRunner initRoomsAndBookings(
             org.example.rest.room.RoomRepository roomRepository,
             org.example.rest.hotel.HotelRepository hotelRepository,
             org.example.rest.amenity.AmenityRepository amenityRepository,
             org.example.rest.cancellationpolicy.CancellationPolicyRepository cancellationPolicyRepository,
-            BookingRepository bookingRepository) {
+            BookingRepository bookingRepository,
+            org.example.rest.pricingrule.PricingRuleRepository pricingRuleRepository,
+            org.example.rest.inventory.InventoryRepository inventoryRepository) {
         return args -> {
 
             if (roomRepository.count() > 0) {
@@ -714,62 +690,45 @@ class LoadDatabase {
                 return;
             }
 
+            // ── Room amenities ────────────────────────────────────────────────
+
             java.util.function.BiFunction<String, org.example.rest.amenity.Amenity, org.example.rest.amenity.Amenity> findOrCreate =
                     (amenityName, newAmenity) -> amenityRepository.findByName(amenityName)
                             .orElseGet(() -> amenityRepository.save(newAmenity));
 
             org.example.rest.amenity.Amenity aWifi = findOrCreate.apply("WiFi",
                     org.example.rest.amenity.Amenity.builder()
-                            .name("WiFi")
-                            .description("High-speed wireless internet")
-                            .iconCode("wifi")
-                            .category(org.example.rest.amenity.AmenityCategory.WIFI)
-                            .build());
+                            .name("WiFi").description("High-speed wireless internet")
+                            .iconCode("wifi").category(org.example.rest.amenity.AmenityCategory.WIFI).build());
 
             org.example.rest.amenity.Amenity aTv = findOrCreate.apply("Smart TV",
                     org.example.rest.amenity.Amenity.builder()
-                            .name("Smart TV")
-                            .description("55-inch smart TV with streaming apps")
-                            .iconCode("tv")
-                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
-                            .build());
+                            .name("Smart TV").description("55-inch smart TV with streaming apps")
+                            .iconCode("tv").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
 
             org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar",
                     org.example.rest.amenity.Amenity.builder()
-                            .name("Minibar")
-                            .description("Stocked minibar with beverages and snacks")
-                            .iconCode("minibar")
-                            .category(org.example.rest.amenity.AmenityCategory.ROOM_SERVICE)
-                            .build());
+                            .name("Minibar").description("Stocked minibar with beverages and snacks")
+                            .iconCode("minibar").category(org.example.rest.amenity.AmenityCategory.ROOM_SERVICE).build());
 
             org.example.rest.amenity.Amenity aAc = findOrCreate.apply("Air Conditioning",
                     org.example.rest.amenity.Amenity.builder()
-                            .name("Air Conditioning")
-                            .description("Climate-controlled room")
-                            .iconCode("ac")
-                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
-                            .build());
+                            .name("Air Conditioning").description("Climate-controlled room")
+                            .iconCode("ac").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
 
             org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony",
                     org.example.rest.amenity.Amenity.builder()
-                            .name("Balcony")
-                            .description("Private balcony with mountain views")
-                            .iconCode("balcony")
-                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
-                            .build());
+                            .name("Balcony").description("Private balcony with mountain views")
+                            .iconCode("balcony").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
 
             org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub",
                     org.example.rest.amenity.Amenity.builder()
-                            .name("Bathtub")
-                            .description("Luxury soaking bathtub")
-                            .iconCode("bathtub")
-                            .category(org.example.rest.amenity.AmenityCategory.OTHER)
-                            .build());
+                            .name("Bathtub").description("Luxury soaking bathtub")
+                            .iconCode("bathtub").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
 
-            log.info("Amenities ready (created or reused)");
+            log.info("Room amenities ready (created or reused)");
 
-
-            log.info("Amenities ready (created or reused)");
+            // ── Cancellation policies ─────────────────────────────────────────
 
             org.example.rest.cancellationpolicy.CancellationPolicy policyFlexible =
                     cancellationPolicyRepository.findByHotel_IdAndName(
@@ -815,59 +774,41 @@ class LoadDatabase {
 
             log.info("Cancellation policies ready (created or reused)");
 
+            // ── Rooms ─────────────────────────────────────────────────────────
+
             org.example.rest.room.Room deluxeKing = org.example.rest.room.Room.builder()
-                    .hotel(grandPalace)
-                    .name("Deluxe King")
+                    .hotel(grandPalace).name("Deluxe King")
                     .roomType(org.example.rest.room.RoomType.DELUXE)
                     .description("Spacious king room with mountain views and luxury amenities.")
-                    .maxCapacity(2)
-                    .totalRooms(10)
-                    .basePrice(new BigDecimal("150.00"))
-                    .bedType("King")
-                    .active(true)
-                    .cancellationPolicyId(policyFlexible.getId())
+                    .maxCapacity(2).totalRooms(10).basePrice(new BigDecimal("150.00"))
+                    .bedType("King").active(true).cancellationPolicyId(policyFlexible.getId())
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBalcony)))
                     .build();
 
             org.example.rest.room.Room standardTwin = org.example.rest.room.Room.builder()
-                    .hotel(grandPalace)
-                    .name("Standard Twin")
+                    .hotel(grandPalace).name("Standard Twin")
                     .roomType(org.example.rest.room.RoomType.TWIN)
                     .description("Comfortable twin room with garden views.")
-                    .maxCapacity(2)
-                    .totalRooms(15)
-                    .basePrice(new BigDecimal("90.00"))
-                    .bedType("Twin")
-                    .active(true)
-                    .cancellationPolicyId(policyStrict.getId())
+                    .maxCapacity(2).totalRooms(15).basePrice(new BigDecimal("90.00"))
+                    .bedType("Twin").active(true).cancellationPolicyId(policyStrict.getId())
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
                     .build();
 
             org.example.rest.room.Room suite = org.example.rest.room.Room.builder()
-                    .hotel(ramallahCity)
-                    .name("Executive Suite")
+                    .hotel(ramallahCity).name("Executive Suite")
                     .roomType(org.example.rest.room.RoomType.SUITE)
                     .description("Luxury suite with separate living area, bathtub, and city views.")
-                    .maxCapacity(3)
-                    .totalRooms(5)
-                    .basePrice(new BigDecimal("250.00"))
-                    .bedType("King")
-                    .active(true)
-                    .cancellationPolicyId(policyModerate.getId())
+                    .maxCapacity(3).totalRooms(5).basePrice(new BigDecimal("250.00"))
+                    .bedType("King").active(true).cancellationPolicyId(policyModerate.getId())
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBathtub)))
                     .build();
 
             org.example.rest.room.Room standardDouble = org.example.rest.room.Room.builder()
-                    .hotel(ramallahCity)
-                    .name("Standard Double")
+                    .hotel(ramallahCity).name("Standard Double")
                     .roomType(org.example.rest.room.RoomType.DOUBLE)
                     .description("Modern double room in the heart of Ramallah.")
-                    .maxCapacity(2)
-                    .totalRooms(20)
-                    .basePrice(new BigDecimal("80.00"))
-                    .bedType("Double")
-                    .active(true)
-                    .cancellationPolicyId(policyModerate.getId())
+                    .maxCapacity(2).totalRooms(20).basePrice(new BigDecimal("80.00"))
+                    .bedType("Double").active(true).cancellationPolicyId(policyModerate.getId())
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
                     .build();
 
@@ -875,20 +816,80 @@ class LoadDatabase {
                     List.of(deluxeKing, standardTwin, suite, standardDouble));
             log.info("Loaded {} rooms", savedRooms.size());
 
-            org.example.rest.room.Room roomDeluxe  = savedRooms.get(0);
-            org.example.rest.room.Room roomTwin    = savedRooms.get(1);
-            org.example.rest.room.Room roomSuite   = savedRooms.get(2);
-            org.example.rest.room.Room roomDouble  = savedRooms.get(3);
+            org.example.rest.room.Room roomDeluxe = savedRooms.get(0);
+            org.example.rest.room.Room roomTwin   = savedRooms.get(1);
+            org.example.rest.room.Room roomSuite  = savedRooms.get(2);
+            org.example.rest.room.Room roomDouble = savedRooms.get(3);
+
+            // ── Pricing rules ─────────────────────────────────────────────────
+            // One rule per room covering today + 90 days — enough for any test booking.
+            // Priority 1 so it's always picked up by PricingRuleService.
+
+            LocalDate today = LocalDate.now();
+            LocalDate ninetyDaysAhead = today.plusDays(90);
+
+            List<org.example.rest.pricingrule.PricingRule> pricingRules = List.of(
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomDeluxe).name("Standard Rate")
+                            .description("Standard nightly rate for Deluxe King")
+                            .startDate(today).endDate(ninetyDaysAhead)
+                            .pricePerNight(new BigDecimal("150.00")).priority(1).active(true).build(),
+
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomTwin).name("Standard Rate")
+                            .description("Standard nightly rate for Standard Twin")
+                            .startDate(today).endDate(ninetyDaysAhead)
+                            .pricePerNight(new BigDecimal("90.00")).priority(1).active(true).build(),
+
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomSuite).name("Standard Rate")
+                            .description("Standard nightly rate for Executive Suite")
+                            .startDate(today).endDate(ninetyDaysAhead)
+                            .pricePerNight(new BigDecimal("250.00")).priority(1).active(true).build(),
+
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomDouble).name("Standard Rate")
+                            .description("Standard nightly rate for Standard Double")
+                            .startDate(today).endDate(ninetyDaysAhead)
+                            .pricePerNight(new BigDecimal("80.00")).priority(1).active(true).build()
+            );
+            pricingRuleRepository.saveAll(pricingRules);
+            log.info("Loaded {} pricing rules", pricingRules.size());
+
+            // ── Inventory ─────────────────────────────────────────────────────
+            // One inventory record per room per day for the next 90 days.
+            // availableRooms starts at totalRooms (fully available).
+
+            List<org.example.rest.inventory.Inventory> inventories = new ArrayList<>();
+            List<org.example.rest.room.Room> roomsToInventory = List.of(roomDeluxe, roomTwin, roomSuite, roomDouble);
+
+            for (org.example.rest.room.Room room : roomsToInventory) {
+                for (int i = 0; i < 90; i++) {
+                    inventories.add(org.example.rest.inventory.Inventory.builder()
+                            .room(room)
+                            .date(today.plusDays(i))
+                            .totalRooms(room.getTotalRooms())
+                            .availableRooms(room.getTotalRooms())
+                            .build());
+                }
+            }
+            inventoryRepository.saveAll(inventories);
+            log.info("Loaded {} inventory records ({} rooms x 90 days)", inventories.size(), roomsToInventory.size());
+
+            // ── Bookings ──────────────────────────────────────────────────────
+            // FIX: use real seeded user IDs (1=admin, 2=manager, 3=user).
+            // Also reduce inventory for the booked nights to keep data consistent.
 
             if (bookingRepository.count() == 0) {
 
+                // b1: user (id=3) books Deluxe King, check-in +14, check-out +17 (3 nights)
                 Booking b1 = new Booking();
-                b1.setUserId(100L);
+                b1.setUserId(3L);
                 b1.setRoom(roomDeluxe);
                 b1.setNumberOfGuests(2);
-                b1.setTotalPrice(300.00);
-                b1.setCheckInDate(LocalDate.now().plusDays(14));
-                b1.setCheckOutDate(LocalDate.now().plusDays(17));
+                b1.setTotalPrice(450.00); // 3 nights x 150
+                b1.setCheckInDate(today.plusDays(14));
+                b1.setCheckOutDate(today.plusDays(17));
                 b1.setBookingDate(LocalDateTime.now().minusDays(2));
                 b1.setStatus(BookingStatus.CONFIRMED);
                 b1.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
@@ -896,13 +897,14 @@ class LoadDatabase {
                 b1.setCancellationDaysBeforeCheckin(7);
                 b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
+                // b2: user (id=3) books Executive Suite, check-in +30, check-out +32 (2 nights)
                 Booking b2 = new Booking();
-                b2.setUserId(101L);
+                b2.setUserId(3L);
                 b2.setRoom(roomSuite);
-                b2.setNumberOfGuests(1);
-                b2.setTotalPrice(500.00);
-                b2.setCheckInDate(LocalDate.now().plusDays(10));
-                b2.setCheckOutDate(LocalDate.now().plusDays(12));
+                b2.setNumberOfGuests(2);
+                b2.setTotalPrice(500.00); // 2 nights x 250
+                b2.setCheckInDate(today.plusDays(30));
+                b2.setCheckOutDate(today.plusDays(32));
                 b2.setBookingDate(LocalDateTime.now().minusDays(1));
                 b2.setStatus(BookingStatus.PENDING);
                 b2.setCancellationPolicyName(CancellationPolicyName.MODERATE);
@@ -910,13 +912,14 @@ class LoadDatabase {
                 b2.setCancellationDaysBeforeCheckin(5);
                 b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
+                // b3: manager (id=2) books Standard Twin — already CANCELLED, no inventory impact
                 Booking b3 = new Booking();
-                b3.setUserId(102L);
+                b3.setUserId(2L);
                 b3.setRoom(roomTwin);
                 b3.setNumberOfGuests(2);
-                b3.setTotalPrice(270.00);
-                b3.setCheckInDate(LocalDate.now().plusDays(2));
-                b3.setCheckOutDate(LocalDate.now().plusDays(5));
+                b3.setTotalPrice(270.00); // 3 nights x 90
+                b3.setCheckInDate(today.plusDays(40));
+                b3.setCheckOutDate(today.plusDays(43));
                 b3.setBookingDate(LocalDateTime.now().minusDays(5));
                 b3.setStatus(BookingStatus.CANCELLED);
                 b3.setCancellationPolicyName(CancellationPolicyName.STRICT);
@@ -925,13 +928,14 @@ class LoadDatabase {
                 b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
                 b3.setRefundAmount(new BigDecimal("0.00"));
 
+                // b4: admin (id=1) books Standard Double, check-in +50, check-out +52 (2 nights)
                 Booking b4 = new Booking();
-                b4.setUserId(103L);
+                b4.setUserId(1L);
                 b4.setRoom(roomDouble);
                 b4.setNumberOfGuests(2);
-                b4.setTotalPrice(160.00);
-                b4.setCheckInDate(LocalDate.now().plusDays(20));
-                b4.setCheckOutDate(LocalDate.now().plusDays(22));
+                b4.setTotalPrice(160.00); // 2 nights x 80
+                b4.setCheckInDate(today.plusDays(50));
+                b4.setCheckOutDate(today.plusDays(52));
                 b4.setBookingDate(LocalDateTime.now().minusHours(3));
                 b4.setStatus(BookingStatus.CONFIRMED);
                 b4.setCancellationPolicyName(CancellationPolicyName.MODERATE);
@@ -941,6 +945,26 @@ class LoadDatabase {
 
                 bookingRepository.saveAll(List.of(b1, b2, b3, b4));
                 log.info("Loaded 4 bookings");
+
+                // Reduce inventory for active bookings (CONFIRMED/PENDING) to keep data consistent
+                // b1: roomDeluxe nights +14, +15, +16
+                for (int i = 14; i < 17; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i))
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
+                }
+                // b2: roomSuite nights +30, +31
+                for (int i = 30; i < 32; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomSuite.getId(), today.plusDays(i))
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
+                }
+                // b3 is CANCELLED — no inventory deduction needed
+                // b4: roomDouble nights +50, +51
+                for (int i = 50; i < 52; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
+                }
+                log.info("Inventory adjusted for active bookings");
+
             } else {
                 log.info("Bookings already exist, skipping booking seed");
             }

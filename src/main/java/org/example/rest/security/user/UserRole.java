@@ -70,9 +70,6 @@ public enum UserRole {
                     UserAuthority.MANAGE_PAYMENT,
                     UserAuthority.VIEW_REFUND,
                     UserAuthority.VIEW_CONTACT,
-                    UserAuthority.CREATE_AMENITY,
-                    UserAuthority.UPDATE_AMENITY,
-                    UserAuthority.DELETE_AMENITY,
                     UserAuthority.VIEW_AMENITY
             );
         }

@@ -3,6 +3,8 @@ package org.example.rest.hotel;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.rest.amenity.AmenityDto;
+import org.example.rest.amenity.AmenityMapper;
 import org.example.rest.amenity.AmenityRepository;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
@@ -135,6 +137,15 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public void refreshAverageRating(Long hotelId) {
         log.debug("refreshAverageRating called for hotelId={}", hotelId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AmenityDto> getHotelAmenities(Long hotelId) {
+        Hotel hotel = findById(hotelId);
+        return hotel.getAmenities().stream()
+                .map(AmenityMapper::toDto)
+                .toList();
     }
 
     private Hotel findById(Long hotelId) {

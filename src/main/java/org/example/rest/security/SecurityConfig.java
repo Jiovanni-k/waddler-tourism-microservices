@@ -52,13 +52,19 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
+                        // Public hotel browsing
                         .requestMatchers(HttpMethod.GET, "/hotels").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/search").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{id}").permitAll()
+                        // FIX: hotel amenities and room amenities are public (needed for browsing)
+                        .requestMatchers(HttpMethod.GET, "/hotels/{id}/amenities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms/{id}/amenities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/cancellation-policies").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/cancellation-policies/{id}").permitAll()
+                        // FIX: global amenity listing is also public
+                        .requestMatchers(HttpMethod.GET, "/amenities/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/contact").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
