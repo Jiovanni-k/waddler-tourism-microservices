@@ -7,11 +7,15 @@ import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
+import org.example.rest.contact.*;
 import org.example.rest.event.*;
 import org.example.rest.eventreservation.*;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.hotel.HotelRepository;
 import org.example.rest.hotel.HotelStatus;
+import org.example.rest.loyalty.*;
+import org.example.rest.payment.*;
+import org.example.rest.payment.refund.*;
 import org.example.rest.review.*;
 import org.example.rest.security.user.AppUser;
 import org.example.rest.security.user.UserRepository;
@@ -38,14 +42,12 @@ class LoadDatabase {
     @Order(2)
     CommandLineRunner initHotels(HotelRepository hotelRepository, AmenityRepository amenityRepository) {
         return args -> {
-            // Amenities should be loaded first via initAmenities bean
 
             if (hotelRepository.count() > 0) {
                 log.info("Database already initialized (hotels exist), skipping hotels load");
                 return;
             }
 
-            // Pre-load common amenities for hotels using findByName for filtering
             Amenity wifi = amenityRepository.findByName("WiFi").orElse(null);
             Amenity parking = amenityRepository.findByName("Parking").orElse(null);
             Amenity pool = amenityRepository.findByName("Swimming Pool").orElse(null);
@@ -65,10 +67,12 @@ class LoadDatabase {
                     .city("Nablus").region("West Bank").starRating(5)
                     .phoneNumber("+970-9-2341234").email("info@grandpalacenablus.ps")
                     .websiteUrl("https://grandpalacenablus.ps")
-                    .coverImageUrl("https://example.com/hotels/nablus1.jpg")
+                    .coverImageUrl("https://media.assettype.com/gulfnews%2Fimport%2F2019%2F02%2F12%2F20190212_HouseofPalestine_resources1_16a4a15e9c8_large.jpg?w=640&auto=format%2Ccompress&fit=max")
+                    .galleryImageUrls(List.of(
+                            "https://media.assettype.com/gulfnews%2Fimport%2F2019%2F02%2F12%2F20190212_HouseofPalestine_resources1_16a4a15e9c8_large.jpg?w=640&auto=format%2Ccompress&fit=max"
+                    ))
                     .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
-
 
             Hotel ramallah = Hotel.builder()
                     .name("Ramallah City Hotel")
@@ -77,7 +81,11 @@ class LoadDatabase {
                     .address("15 Al-Manara Square, Ramallah")
                     .city("Ramallah").region("West Bank").starRating(4)
                     .phoneNumber("+970-2-2981234").email("stay@ramallahcityhotel.ps")
-                    .coverImageUrl("https://example.com/hotels/ramallah1.jpg")
+                    .coverImageUrl("https://images.trvl-media.com/lodging/12000000/11810000/11801600/11801592/3b7ab331.jpg?impolicy=resizecrop&rw=1200&ra=fit")
+                    .galleryImageUrls(List.of(
+                            "https://images.trvl-media.com/lodging/12000000/11810000/11801600/11801592/3b7ab331.jpg?impolicy=resizecrop&rw=1200&ra=fit",
+                            "https://images.trvl-media.com/lodging/12000000/11810000/11801600/11801592/0fe49c4d.jpg?impolicy=resizecrop&rw=1200&ra=fit"
+                    ))
                     .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(ramallah);
 
@@ -88,7 +96,10 @@ class LoadDatabase {
                     .address("Manger Square, Bethlehem")
                     .city("Bethlehem").region("West Bank").starRating(3)
                     .phoneNumber("+970-2-2741234").email("info@bethlehemstarinn.ps")
-                    .coverImageUrl("https://example.com/hotels/bethlehem1.jpg")
+                    .coverImageUrl("https://media-cdn.tripadvisor.com/media/photo-s/06/9c/97/e2/bethlehem-star-hotel.jpg")
+                    .galleryImageUrls(List.of(
+                            "https://media-cdn.tripadvisor.com/media/photo-s/06/9c/97/e2/bethlehem-star-hotel.jpg"
+                    ))
                     .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(bethlehem);
 
@@ -99,7 +110,10 @@ class LoadDatabase {
                     .address("12 Christian Quarter Road, Jerusalem")
                     .city("Jerusalem").region("West Bank").starRating(4)
                     .phoneNumber("+970-2-6271234").email("heritage@jerusalemhotel.ps")
-                    .coverImageUrl("https://example.com/hotels/jerusalem1.jpg")
+                    .coverImageUrl("https://www.jerusalemstory.com/sites/default/files/styles/width_1000/public/2024-11/IMG_2667-rsfw.jpg?itok=2NXj6jBU")
+                    .galleryImageUrls(List.of(
+                            "https://www.jerusalemstory.com/sites/default/files/styles/width_1000/public/2024-11/IMG_2667-rsfw.jpg?itok=2NXj6jBU"
+                    ))
                     .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jerusalem);
 
@@ -110,7 +124,10 @@ class LoadDatabase {
                     .address("Old City Road, Hebron")
                     .city("Hebron").region("West Bank").starRating(3)
                     .phoneNumber("+970-2-2221234").email("info@hebronhillsresort.ps")
-                    .coverImageUrl("https://example.com/hotels/hebron1.jpg")
+                    .coverImageUrl("https://content.skyscnr.com/available/1256654155/1256654155_WxH.jpg")
+                    .galleryImageUrls(List.of(
+                            "https://content.skyscnr.com/available/1256654155/1256654155_WxH.jpg"
+                    ))
                     .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(hebron);
 
@@ -121,7 +138,10 @@ class LoadDatabase {
                     .address("Ein Al-Sultan Road, Jericho")
                     .city("Jericho").region("West Bank").starRating(4)
                     .phoneNumber("+970-2-2321234").email("oasis@jerichohotel.ps")
-                    .coverImageUrl("https://example.com/hotels/jericho1.jpg")
+                    .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/02/56/dc/65/hotel-swimming-facilities.jpg?w=700&h=-1&s=1")
+                    .galleryImageUrls(List.of(
+                            "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/02/56/dc/65/hotel-swimming-facilities.jpg?w=700&h=-1&s=1"
+                    ))
                     .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jericho);
 
@@ -132,7 +152,10 @@ class LoadDatabase {
                     .address("22 Freedom Theatre Street, Jenin")
                     .city("Jenin").region("West Bank").starRating(2)
                     .phoneNumber("+970-4-2501234").email("lodge@jenincultural.ps")
-                    .coverImageUrl("https://example.com/hotels/jenin1.jpg")
+                    .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/14/32/b4/ae/haddad-tourism-village.jpg?w=900&h=500&s=1")
+                    .galleryImageUrls(List.of(
+                            "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/14/32/b4/ae/haddad-tourism-village.jpg?w=900&h=500&s=1"
+                    ))
                     .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(jenin);
 
@@ -143,7 +166,10 @@ class LoadDatabase {
                     .address("5 Garden Street, Tulkarm")
                     .city("Tulkarm").region("West Bank").starRating(3)
                     .phoneNumber("+970-9-2671234").email("info@tulkarmgarden.ps")
-                    .coverImageUrl("https://example.com/hotels/tulkarm1.jpg")
+                    .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/05/ec/40/11/the-main-swimming-pool.jpg?w=1400&h=1400&s=1")
+                    .galleryImageUrls(List.of(
+                            "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/05/ec/40/11/the-main-swimming-pool.jpg?w=1400&h=1400&s=1"
+                    ))
                     .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(tulkarm);
 
@@ -154,7 +180,10 @@ class LoadDatabase {
                     .address("1 Main Road, Qalqilya")
                     .city("Qalqilya").region("West Bank").starRating(2)
                     .phoneNumber("+970-9-2941234").email("frontier@qalqilyahotel.ps")
-                    .coverImageUrl("https://example.com/hotels/qalqilya1.jpg")
+                    .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/01/fc/28/caption.jpg?w=1200&h=-1&s=1")
+                    .galleryImageUrls(List.of(
+                            "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/01/fc/28/caption.jpg?w=1200&h=-1&s=1"
+                    ))
                     .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(qalqilya);
 
@@ -165,17 +194,15 @@ class LoadDatabase {
                     .address("Olive Grove Road, Salfit")
                     .city("Salfit").region("West Bank").starRating(3)
                     .phoneNumber("+970-9-2511234").email("stay@salfitecoreteat.ps")
-                    .coverImageUrl("https://example.com/hotels/salfit1.jpg")
+                    .coverImageUrl("https://scontent.fjrs25-1.fna.fbcdn.net/v/t39.30808-6/518456849_1186943310113801_838564493441982595_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=110&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=s7nvoWoMrswQ7kNvwF0f-9r&_nc_oc=AdpgUT6CYLQYlMPHeA00izCV355aEmtQ4-GsZw_Gg15wpMC8Xt9KxrcDZ17sgERMjsA&_nc_zt=23&_nc_ht=scontent.fjrs25-1.fna&_nc_gid=CvoLedeahQM5VWIds5b10w&_nc_ss=7a3a8&oh=00_Af2Dc2b9Kx1E9Kkz0LDSQkvtQw3aQjcSQF37aTqOoIbCNw&oe=69D5A4ED")
+                    .galleryImageUrls(List.of(
+                            "https://scontent.fjrs25-1.fna.fbcdn.net/v/t39.30808-6/518456849_1186943310113801_838564493441982595_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=110&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=s7nvoWoMrswQ7kNvwF0f-9r&_nc_oc=AdpgUT6CYLQYlMPHeA00izCV355aEmtQ4-GsZw_Gg15wpMC8Xt9KxrcDZ17sgERMjsA&_nc_zt=23&_nc_ht=scontent.fjrs25-1.fna&_nc_gid=CvoLedeahQM5VWIds5b10w&_nc_ss=7a3a8&oh=00_Af2Dc2b9Kx1E9Kkz0LDSQkvtQw3aQjcSQF37aTqOoIbCNw&oe=69D5A4ED"
+                    ))
                     .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(salfit);
 
-            // Step 1: save hotels without amenities first
             hotelRepository.saveAll(hotels);
 
-            // Step 2: link amenities after hotels are persisted — avoids
-            // "detached entity passed to persist" since amenities were loaded
-            // in a different CommandLineRunner session. Then save again to
-            // write the hotel_amenities join table rows.
             if (wifi != null) grandPalace.getAmenities().add(wifi);
             if (parking != null) grandPalace.getAmenities().add(parking);
             if (pool != null) grandPalace.getAmenities().add(pool);
@@ -351,120 +378,362 @@ class LoadDatabase {
 
     @Bean
     @Order(4)
-    CommandLineRunner initDatabase(
+    CommandLineRunner initEvents(
             EventRepository eventRepository,
-            ReviewRepository reviewRepository,
-            BookingRepository bookingRepository,
             HotelRepository hotelRepository,
             UserRepository userRepository) {
         return args -> {
 
-            // ── Events ────────────────────────────────────────────────────────
-
-            if (eventRepository.count() == 0) {
-
-                // Event requires a Hotel entity and an AppUser entity — look them up
-                Hotel hotel1 = hotelRepository.findAll().stream()
-                        .filter(h -> h.getName().equals("Grand Palace Nablus"))
-                        .findFirst().orElse(null);
-
-                Hotel hotel2 = hotelRepository.findAll().stream()
-                        .filter(h -> h.getName().equals("Ramallah City Hotel"))
-                        .findFirst().orElse(null);
-
-                AppUser creator1 = userRepository.findById(1L).orElse(null);
-                AppUser creator2 = userRepository.findById(2L).orElse(null);
-
-                if (hotel1 == null || hotel2 == null || creator1 == null || creator2 == null) {
-                    log.warn("Hotels or users not found — skipping event seed");
-                } else {
-                    Event e1 = new Event();
-                    e1.setHotel(hotel1);
-                    e1.setCreatedBy(creator1);
-                    e1.setTitle("Cultural Night");
-                    e1.setDescription("Traditional music and local food.");
-                    e1.setCategory(EventCategory.CULTURE);
-                    e1.setAddress("Hotel Lobby, Bethlehem");
-                    e1.setCity("Bethlehem");
-                    e1.setLocationType(EventLocationType.HOTEL);
-                    e1.setStartDateTime(LocalDateTime.now().plusDays(3));
-                    e1.setEndDateTime(LocalDateTime.now().plusDays(3).plusHours(2));
-                    e1.setPrice(15L);
-                    e1.setCurrency("USD");
-                    e1.setCapacityTotal(50);
-                    e1.setMaxPerUser(5);
-                    e1.setBookingCutoffMinutes(120);
-                    e1.setStatus(EventStatus.PUBLISHED);
-
-                    Event e2 = new Event();
-                    e2.setHotel(hotel2);
-                    e2.setCreatedBy(creator2);
-                    e2.setTitle("Kids Workshop");
-                    e2.setDescription("Fun activities for kids.");
-                    e2.setCategory(EventCategory.KIDS);
-                    e2.setAddress("Main Street, Ramallah");
-                    e2.setCity("Ramallah");
-                    e2.setLocationType(EventLocationType.OUTSIDE);
-                    e2.setStartDateTime(LocalDateTime.now().plusDays(7));
-                    e2.setEndDateTime(LocalDateTime.now().plusDays(7).plusHours(3));
-                    e2.setPrice(0L);
-                    e2.setCurrency("USD");
-                    e2.setCapacityTotal(30);
-                    e2.setMaxPerUser(3);
-                    e2.setBookingCutoffMinutes(60);
-                    e2.setStatus(EventStatus.DRAFT);
-
-                    List<Event> savedEvents = eventRepository.saveAll(List.of(e1, e2));
-                    log.info("Loaded {} events", savedEvents.size());
-                }
-
-            } else {
-                log.info("Events already exist, skipping event seed");
+            if (eventRepository.count() > 0) {
+                log.info("Events already exist, skipping");
+                return;
             }
 
-            // ── Reviews ───────────────────────────────────────────────────────
+            Hotel grandPalace = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Grand Palace Nablus")).findFirst().orElse(null);
+            Hotel ramallahCity = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Ramallah City Hotel")).findFirst().orElse(null);
+            Hotel bethlehemStar = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Bethlehem Star Inn")).findFirst().orElse(null);
+            Hotel jenin = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Jenin Cultural Lodge")).findFirst().orElse(null);
+            Hotel hebron = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Hebron Hills Resort")).findFirst().orElse(null);
 
-            if (reviewRepository.count() == 0) {
+            AppUser creator1 = userRepository.findByEmail("waddler.info@gmail.com").orElse(null);
+            AppUser creator2 = userRepository.findByEmail("salmamahmoudao@gmail.com").orElse(null);
 
-                List<Event> existingEvents = eventRepository.findAll();
-
-                if (existingEvents.isEmpty()) {
-                    log.warn("No events found, skipping review seed");
-                    return;
-                }
-
-                // Review requires an AppUser entity for reviewer — look up by ID
-                AppUser reviewer = userRepository.findById(1L).orElse(null);
-
-                if (reviewer == null) {
-                    log.warn("Reviewer user not found — skipping review seed");
-                    return;
-                }
-
-                Long firstEventId = existingEvents.get(0).getId();
-
-                Review r2 = new Review();
-                r2.setReviewer(reviewer);                        // was: setReviewerUserId(101L)
-                r2.setTargetType(ReviewTargetType.EVENT);
-                r2.setTargetId(firstEventId);
-                r2.setRating(4);
-                r2.setComment("Nice event, but it started a bit late.");
-                r2.setStatus(ReviewStatus.PUBLISHED);
-
-                reviewRepository.saveAll(List.of(r2));
-                log.info("Loaded 1 review");
-
-            } else {
-                log.info("Reviews already exist, skipping review seed");
+            if (grandPalace == null || ramallahCity == null || creator1 == null || creator2 == null) {
+                log.warn("initEvents: hotels or users not found — skipping. grandPalace={} ramallahCity={} creator1={} creator2={}",
+                        grandPalace, ramallahCity, creator1, creator2);
+                return;
             }
 
-            // ── Bookings ──────────────────────────────────────────────────────
-            log.info("Skipping booking seed — requires Room seed to be implemented first");
+            List<Event> events = new ArrayList<>();
+
+            Event e1 = new Event();
+            e1.setHotel(grandPalace);
+            e1.setCreatedBy(creator1);
+            e1.setTitle("Nablus Cultural Night");
+            e1.setDescription("An enchanting evening celebrating the rich cultural heritage of Nablus. Guests will enjoy live dabke performances, traditional Palestinian music played on the oud and tabla, and a curated spread of authentic local dishes including knafeh, mansaf, and musakhan. The event takes place in the grand ballroom of Grand Palace Nablus and is open to all ages.");
+            e1.setCategory(EventCategory.CULTURE);
+            e1.getTags().addAll(List.of("culture", "music", "food", "nablus", "dabke", "heritage"));
+            e1.setAddress("Grand Palace Nablus, 1 Al-Najah Street, Nablus");
+            e1.setCity("Nablus");
+            e1.setLocationType(EventLocationType.HOTEL);
+            e1.setStartDateTime(LocalDateTime.now().plusDays(5));
+            e1.setEndDateTime(LocalDateTime.now().plusDays(5).plusHours(3));
+            e1.setPrice(15L);
+            e1.setCurrency("USD");
+            e1.setCapacityTotal(100);
+            e1.setMaxPerUser(5);
+            e1.setBookingCutoffMinutes(120);
+            e1.setStatus(EventStatus.PUBLISHED);
+            e1.setRefundEnabled(true);
+            e1.setRefundPercent(80);
+            e1.setBannerImageUrl("https://www.newarab.com/sites/default/files/styles/new_arab_overlay_medium_16_9/public/2023-03/MM2.jpg?itok=7mX3Va9j");
+            e1.getPhotos().add("https://www.newarab.com/sites/default/files/styles/new_arab_overlay_medium_16_9/public/2023-03/MM2.jpg?itok=7mX3Va9j");
+            events.add(e1);
+
+            Event e2 = new Event();
+            e2.setHotel(ramallahCity);
+            e2.setCreatedBy(creator2);
+            e2.setTitle("Ramallah Kids Art Workshop");
+            e2.setDescription("A fun and creative workshop designed for children aged 5 to 12. Kids will explore Palestinian art, traditional embroidery patterns, and storytelling through hands-on activities. All materials are provided. Parents are welcome to attend. The workshop is hosted in the garden courtyard of Ramallah City Hotel.");
+            e2.setCategory(EventCategory.KIDS);
+            e2.getTags().addAll(List.of("kids", "family", "art", "workshop", "ramallah", "creative"));
+            e2.setAddress("Ramallah City Hotel, 15 Al-Manara Square, Ramallah");
+            e2.setCity("Ramallah");
+            e2.setLocationType(EventLocationType.HOTEL);
+            e2.setStartDateTime(LocalDateTime.now().plusDays(10));
+            e2.setEndDateTime(LocalDateTime.now().plusDays(10).plusHours(3));
+            e2.setPrice(0L);
+            e2.setCurrency("USD");
+            e2.setCapacityTotal(40);
+            e2.setMaxPerUser(3);
+            e2.setBookingCutoffMinutes(60);
+            e2.setStatus(EventStatus.PUBLISHED);
+            e2.setRefundEnabled(false);
+            e2.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e2.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e2);
+
+            Event e3 = new Event();
+            e3.setHotel(bethlehemStar != null ? bethlehemStar : ramallahCity);
+            e3.setCreatedBy(creator1);
+            e3.setTitle("Bethlehem Christmas Street Festival");
+            e3.setDescription("Experience the magic of Bethlehem during the festive season. Stroll through beautifully decorated streets near Manger Square, enjoy carol performances by local choirs, and browse artisan stalls selling handcrafted olive wood nativity sets, pottery, and embroidered textiles. A warm celebration of faith, culture, and community.");
+            e3.setCategory(EventCategory.CULTURE);
+            e3.getTags().addAll(List.of("christmas", "bethlehem", "festival", "culture", "street", "artisan"));
+            e3.setAddress("Manger Square, Bethlehem");
+            e3.setCity("Bethlehem");
+            e3.setLocationType(EventLocationType.OUTSIDE);
+            e3.setStartDateTime(LocalDateTime.now().plusDays(15));
+            e3.setEndDateTime(LocalDateTime.now().plusDays(15).plusHours(5));
+            e3.setPrice(0L);
+            e3.setCurrency("USD");
+            e3.setCapacityTotal(500);
+            e3.setMaxPerUser(10);
+            e3.setBookingCutoffMinutes(30);
+            e3.setStatus(EventStatus.PUBLISHED);
+            e3.setRefundEnabled(false);
+            e3.setBannerImageUrl("https://www.travelpalestine.ps/public/files/image/festivals/bethlehem%20street.jpeg");
+            e3.getPhotos().add("https://www.travelpalestine.ps/public/files/image/festivals/bethlehem%20street.jpeg");
+            events.add(e3);
+
+            Event e4 = new Event();
+            e4.setHotel(jenin != null ? jenin : grandPalace);
+            e4.setCreatedBy(creator1);
+            e4.setTitle("The Horse of Jenin Theatre Night");
+            e4.setDescription("A powerful theatrical performance by the acclaimed Freedom Theatre of Jenin. The Horse of Jenin is an emotionally stirring production that explores themes of resilience, identity, and hope through the eyes of a Palestinian family. The performance is conducted in Arabic with English subtitles and is recommended for audiences aged 14 and above.");
+            e4.setCategory(EventCategory.CULTURE);
+            e4.getTags().addAll(List.of("theatre", "jenin", "culture", "drama", "arabic"));
+            e4.setAddress("Jenin Cultural Lodge, 22 Freedom Theatre Street, Jenin");
+            e4.setCity("Jenin");
+            e4.setLocationType(EventLocationType.HOTEL);
+            e4.setStartDateTime(LocalDateTime.now().plusDays(20));
+            e4.setEndDateTime(LocalDateTime.now().plusDays(20).plusHours(2));
+            e4.setPrice(10L);
+            e4.setCurrency("USD");
+            e4.setCapacityTotal(80);
+            e4.setMaxPerUser(4);
+            e4.setBookingCutoffMinutes(120);
+            e4.setStatus(EventStatus.PUBLISHED);
+            e4.setRefundEnabled(true);
+            e4.setRefundPercent(100);
+            e4.setBannerImageUrl("https://officiallondontheatre.com/app/uploads/2025/03/THEhorseofjenin-agentassets-nodirector_1200-x-600.jpg");
+            e4.getPhotos().add("https://officiallondontheatre.com/app/uploads/2025/03/THEhorseofjenin-agentassets-nodirector_1200-x-600.jpg");
+            events.add(e4);
+
+            Event e5 = new Event();
+            e5.setHotel(hebron != null ? hebron : grandPalace);
+            e5.setCreatedBy(creator2);
+            e5.setTitle("Hebron Olive Harvest Festival");
+            e5.setDescription("Join us for a full-day celebration of one of Palestine oldest traditions — the olive harvest. Guests will participate in picking olives from groves that are hundreds of years old, learn about the cold-press oil production process, and enjoy a traditional lunch in the fields. The festival concludes with a communal dinner featuring dishes cooked entirely with fresh-pressed olive oil.");
+            e5.setCategory(EventCategory.ADVENTURE);
+            e5.getTags().addAll(List.of("olive", "harvest", "hebron", "tradition", "food", "outdoor"));
+            e5.setAddress("Old City Road, Hebron Hills");
+            e5.setCity("Hebron");
+            e5.setLocationType(EventLocationType.OUTSIDE);
+            e5.setStartDateTime(LocalDateTime.now().plusDays(25));
+            e5.setEndDateTime(LocalDateTime.now().plusDays(25).plusHours(8));
+            e5.setPrice(20L);
+            e5.setCurrency("USD");
+            e5.setCapacityTotal(60);
+            e5.setMaxPerUser(6);
+            e5.setBookingCutoffMinutes(180);
+            e5.setStatus(EventStatus.PUBLISHED);
+            e5.setRefundEnabled(true);
+            e5.setRefundPercent(50);
+            e5.setBannerImageUrl("https://www.jerichocci.org/public/storage/files/resized/500x320/image/2025/11/1-1763649415.jpeg");
+            e5.getPhotos().add("https://www.jerichocci.org/public/storage/files/resized/500x320/image/2025/11/1-1763649415.jpeg");
+            events.add(e5);
+
+            Event e6 = new Event();
+            e6.setHotel(ramallahCity);
+            e6.setCreatedBy(creator1);
+            e6.setTitle("Ramallah Business Networking Conference");
+            e6.setDescription("A premier business networking event bringing together entrepreneurs, investors, and professionals from across Palestine and the diaspora. The conference features keynote speakers, panel discussions on economic development, and structured networking sessions. Lunch and refreshments are included. Business attire required.");
+            e6.setCategory(EventCategory.CONFERENCE);
+            e6.getTags().addAll(List.of("business", "networking", "conference", "ramallah", "economy", "professional"));
+            e6.setAddress("Ramallah City Hotel, Conference Hall, 15 Al-Manara Square");
+            e6.setCity("Ramallah");
+            e6.setLocationType(EventLocationType.HOTEL);
+            e6.setStartDateTime(LocalDateTime.now().plusDays(30));
+            e6.setEndDateTime(LocalDateTime.now().plusDays(30).plusHours(6));
+            e6.setPrice(35L);
+            e6.setCurrency("USD");
+            e6.setCapacityTotal(120);
+            e6.setMaxPerUser(2);
+            e6.setBookingCutoffMinutes(1440);
+            e6.setStatus(EventStatus.PUBLISHED);
+            e6.setRefundEnabled(true);
+            e6.setRefundPercent(60);
+            e6.setRequiresApproval(true);
+            e6.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e6.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e6);
+
+            eventRepository.saveAll(events);
+            log.info("Loaded {} events", events.size());
         };
     }
 
     @Bean
     @Order(5)
+    CommandLineRunner initReviews(
+            ReviewRepository reviewRepository,
+            EventRepository eventRepository,
+            HotelRepository hotelRepository,
+            UserRepository userRepository) {
+        return args -> {
+
+            if (reviewRepository.count() > 0) {
+                log.info("Reviews already exist, skipping");
+                return;
+            }
+
+            AppUser user = userRepository.findByEmail("202302878@bethlehem.edu").orElse(null);
+            AppUser admin = userRepository.findByEmail("waddler.info@gmail.com").orElse(null);
+            AppUser manager = userRepository.findByEmail("salmamahmoudao@gmail.com").orElse(null);
+
+            if (user == null || admin == null || manager == null) {
+                log.warn("initReviews: users not found — skipping");
+                return;
+            }
+
+            List<Hotel> hotels = hotelRepository.findAll();
+            List<Event> events = eventRepository.findAll();
+
+            Hotel grandPalace = hotels.stream().filter(h -> h.getName().equals("Grand Palace Nablus")).findFirst().orElse(null);
+            Hotel ramallahCity = hotels.stream().filter(h -> h.getName().equals("Ramallah City Hotel")).findFirst().orElse(null);
+            Hotel bethlehem = hotels.stream().filter(h -> h.getName().equals("Bethlehem Star Inn")).findFirst().orElse(null);
+            Hotel jericho = hotels.stream().filter(h -> h.getName().equals("Jericho Oasis Hotel")).findFirst().orElse(null);
+            Hotel jenin = hotels.stream().filter(h -> h.getName().equals("Jenin Cultural Lodge")).findFirst().orElse(null);
+
+            Event nabulsCultural = events.stream().filter(e -> e.getTitle().contains("Nablus")).findFirst().orElse(null);
+            Event kidsWorkshop = events.stream().filter(e -> e.getTitle().contains("Kids")).findFirst().orElse(null);
+            Event bethlehemFest = events.stream().filter(e -> e.getTitle().contains("Bethlehem")).findFirst().orElse(null);
+            Event theatreNight = events.stream().filter(e -> e.getTitle().contains("Horse")).findFirst().orElse(null);
+            Event oliveFest = events.stream().filter(e -> e.getTitle().contains("Olive")).findFirst().orElse(null);
+
+            List<Review> reviews = new ArrayList<>();
+
+            if (grandPalace != null) {
+                Review r1 = new Review();
+                r1.setReviewer(user);
+                r1.setTargetType(ReviewTargetType.HOTEL);
+                r1.setTargetId(grandPalace.getId());
+                r1.setRating(5);
+                r1.setComment("Absolutely stunning hotel in the heart of Nablus. The mountain views from our room were breathtaking, the staff were incredibly welcoming, and the breakfast spread featured the best knafeh I have ever had. The spa was world-class. Will definitely return.");
+                r1.setStatus(ReviewStatus.PUBLISHED);
+                r1.getPhotos().add("https://www.newarab.com/sites/default/files/styles/new_arab_overlay_medium_16_9/public/2023-03/MM2.jpg?itok=7mX3Va9j");
+                reviews.add(r1);
+
+                Review r2 = new Review();
+                r2.setReviewer(admin);
+                r2.setTargetType(ReviewTargetType.HOTEL);
+                r2.setTargetId(grandPalace.getId());
+                r2.setRating(4);
+                r2.setComment("Grand Palace lives up to its name. Elegant rooms, attentive concierge, and a great location for exploring Nablus Old City. The pool area could be slightly larger for a 5-star property, but overall an excellent experience.");
+                r2.setStatus(ReviewStatus.PUBLISHED);
+                reviews.add(r2);
+            }
+
+            if (ramallahCity != null) {
+                Review r3 = new Review();
+                r3.setReviewer(user);
+                r3.setTargetType(ReviewTargetType.HOTEL);
+                r3.setTargetId(ramallahCity.getId());
+                r3.setRating(4);
+                r3.setComment("Perfect location right on Al-Manara Square. The rooms are modern and clean, WiFi is fast, and the business center was exactly what I needed for my work trip. The restaurant serves good food though the menu could be more varied. Highly recommend for business travelers.");
+                r3.setStatus(ReviewStatus.PUBLISHED);
+                r3.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+                reviews.add(r3);
+            }
+
+            if (bethlehem != null) {
+                Review r4 = new Review();
+                r4.setReviewer(admin);
+                r4.setTargetType(ReviewTargetType.HOTEL);
+                r4.setTargetId(bethlehem.getId());
+                r4.setRating(5);
+                r4.setComment("Staying at Bethlehem Star Inn was a spiritual and cultural experience unlike any other. Waking up steps away from the Church of the Nativity is something I will never forget. The building itself is a piece of history. Highly recommended for anyone visiting Bethlehem.");
+                r4.setStatus(ReviewStatus.PUBLISHED);
+                r4.getPhotos().add("https://www.travelpalestine.ps/public/files/image/festivals/bethlehem%20street.jpeg");
+                reviews.add(r4);
+            }
+
+            if (jericho != null) {
+                Review r5 = new Review();
+                r5.setReviewer(user);
+                r5.setTargetType(ReviewTargetType.HOTEL);
+                r5.setTargetId(jericho.getId());
+                r5.setRating(4);
+                r5.setComment("A true oasis experience. The pool is enormous and the gardens are lush and peaceful. Perfect for relaxing after visiting the Dead Sea. The spa treatments were exceptional. The only minor issue was that the restaurant closes a bit early. Overall a lovely stay.");
+                r5.setStatus(ReviewStatus.PUBLISHED);
+                reviews.add(r5);
+            }
+
+            if (jenin != null) {
+                Review r6 = new Review();
+                r6.setReviewer(manager);
+                r6.setTargetType(ReviewTargetType.HOTEL);
+                r6.setTargetId(jenin.getId());
+                r6.setRating(4);
+                r6.setComment("The Jenin Cultural Lodge is a hidden gem. The atmosphere celebrates the vibrant arts scene of Jenin beautifully. Local artwork is displayed throughout and the staff are passionate about sharing the city story. Very cozy and affordable.");
+                r6.setStatus(ReviewStatus.PUBLISHED);
+                r6.getPhotos().add("https://officiallondontheatre.com/app/uploads/2025/03/THEhorseofjenin-agentassets-nodirector_1200-x-600.jpg");
+                reviews.add(r6);
+            }
+
+            if (nabulsCultural != null) {
+                Review r7 = new Review();
+                r7.setReviewer(user);
+                r7.setTargetType(ReviewTargetType.EVENT);
+                r7.setTargetId(nabulsCultural.getId());
+                r7.setRating(5);
+                r7.setComment("The Nablus Cultural Night was absolutely magical. The dabke performance was energetic and joyful, the traditional food was incredible, and the atmosphere was warm and welcoming. A perfect way to experience Palestinian culture in one evening.");
+                r7.setStatus(ReviewStatus.PUBLISHED);
+                r7.getPhotos().add("https://www.newarab.com/sites/default/files/styles/new_arab_overlay_medium_16_9/public/2023-03/MM2.jpg?itok=7mX3Va9j");
+                reviews.add(r7);
+            }
+
+            if (kidsWorkshop != null) {
+                Review r8 = new Review();
+                r8.setReviewer(admin);
+                r8.setTargetType(ReviewTargetType.EVENT);
+                r8.setTargetId(kidsWorkshop.getId());
+                r8.setRating(5);
+                r8.setComment("My kids absolutely loved the art workshop. They came home with beautiful embroidery pieces and spent the whole evening telling us stories they had learned. The organizers were patient and creative. A wonderful free event that connects children with their heritage.");
+                r8.setStatus(ReviewStatus.PUBLISHED);
+                reviews.add(r8);
+            }
+
+            if (bethlehemFest != null) {
+                Review r9 = new Review();
+                r9.setReviewer(user);
+                r9.setTargetType(ReviewTargetType.EVENT);
+                r9.setTargetId(bethlehemFest.getId());
+                r9.setRating(5);
+                r9.setComment("The Bethlehem Christmas Street Festival was breathtaking. Manger Square lit up at night is a sight I will carry forever. The carol performances were deeply moving and the artisan stalls had the most beautiful handcrafted items. Truly a once-in-a-lifetime experience.");
+                r9.setStatus(ReviewStatus.PUBLISHED);
+                r9.getPhotos().add("https://www.travelpalestine.ps/public/files/image/festivals/bethlehem%20street.jpeg");
+                reviews.add(r9);
+            }
+
+            if (theatreNight != null) {
+                Review r10 = new Review();
+                r10.setReviewer(manager);
+                r10.setTargetType(ReviewTargetType.EVENT);
+                r10.setTargetId(theatreNight.getId());
+                r10.setRating(5);
+                r10.setComment("The Horse of Jenin left me speechless. The Freedom Theatre delivers a performance that is raw, powerful, and deeply human. The cast was exceptional and the direction was masterful. If you are in Palestine and have the chance to see this production, do not miss it.");
+                r10.setStatus(ReviewStatus.PUBLISHED);
+                r10.getPhotos().add("https://officiallondontheatre.com/app/uploads/2025/03/THEhorseofjenin-agentassets-nodirector_1200-x-600.jpg");
+                reviews.add(r10);
+            }
+
+            if (oliveFest != null) {
+                Review r11 = new Review();
+                r11.setReviewer(user);
+                r11.setTargetType(ReviewTargetType.EVENT);
+                r11.setTargetId(oliveFest.getId());
+                r11.setRating(4);
+                r11.setComment("The Olive Harvest Festival in Hebron was a beautiful and grounding experience. Spending the morning picking olives from ancient trees felt like stepping back in time. The communal dinner was delicious. One note: bring comfortable shoes as the terrain is uneven.");
+                r11.setStatus(ReviewStatus.PUBLISHED);
+                r11.getPhotos().add("https://www.jerichocci.org/public/storage/files/resized/500x320/image/2025/11/1-1763649415.jpeg");
+                reviews.add(r11);
+            }
+
+            reviewRepository.saveAll(reviews);
+            log.info("Loaded {} reviews", reviews.size());
+        };
+    }
+
+
+    @Bean
+    @Order(6)
     CommandLineRunner initTableReservations(
             TableReservationRepository tableReservationRepository,
             HotelRepository hotelRepository) {
@@ -564,7 +833,7 @@ class LoadDatabase {
     }
 
     @Bean
-    @Order(6)
+    @Order(7)
     CommandLineRunner initEventReservations(
             EventReservationRepository eventReservationRepository,
             EventRepository eventRepository) {
@@ -576,11 +845,11 @@ class LoadDatabase {
             }
 
             Event culturalNight = eventRepository.findAll().stream()
-                    .filter(e -> e.getTitle().equals("Cultural Night"))
+                    .filter(e -> e.getTitle().contains("Nablus Cultural"))
                     .findFirst().orElse(null);
 
             Event kidsWorkshop = eventRepository.findAll().stream()
-                    .filter(e -> e.getTitle().equals("Kids Workshop"))
+                    .filter(e -> e.getTitle().contains("Kids"))
                     .findFirst().orElse(null);
 
             if (culturalNight == null || kidsWorkshop == null) {
@@ -691,8 +960,6 @@ class LoadDatabase {
                 return;
             }
 
-            // ── Room amenities ────────────────────────────────────────────────
-
             java.util.function.BiFunction<String, org.example.rest.amenity.Amenity, org.example.rest.amenity.Amenity> findOrCreate =
                     (amenityName, newAmenity) -> amenityRepository.findByName(amenityName)
                             .orElseGet(() -> amenityRepository.save(newAmenity));
@@ -728,8 +995,6 @@ class LoadDatabase {
                             .iconCode("bathtub").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
 
             log.info("Room amenities ready (created or reused)");
-
-            // ── Cancellation policies ─────────────────────────────────────────
 
             org.example.rest.cancellationpolicy.CancellationPolicy policyFlexible =
                     cancellationPolicyRepository.findByHotel_IdAndName(
@@ -775,8 +1040,6 @@ class LoadDatabase {
 
             log.info("Cancellation policies ready (created or reused)");
 
-            // ── Rooms ─────────────────────────────────────────────────────────
-
             org.example.rest.room.Room deluxeKing = org.example.rest.room.Room.builder()
                     .hotel(grandPalace).name("Deluxe King")
                     .roomType(org.example.rest.room.RoomType.DELUXE)
@@ -813,8 +1076,6 @@ class LoadDatabase {
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
                     .build();
 
-            // ── Inactive rooms for testing ───────────────────────────────
-
             org.example.rest.room.Room inactiveRoom1 = org.example.rest.room.Room.builder()
                     .hotel(grandPalace)
                     .name("Inactive Deluxe")
@@ -824,21 +1085,21 @@ class LoadDatabase {
                     .totalRooms(5)
                     .basePrice(new BigDecimal("120.00"))
                     .bedType("Queen")
-                    .active(false) // IMPORTANT
+                    .active(false)
                     .cancellationPolicyId(policyFlexible.getId())
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
                     .build();
 
             org.example.rest.room.Room inactiveRoom2 = org.example.rest.room.Room.builder()
                     .hotel(ramallahCity)
-                    .name("Inactive Standard")
+                    .name("Inactive Double")
                     .roomType(org.example.rest.room.RoomType.DOUBLE)
-                    .description("Inactive standard room for testing.")
+                    .description("Inactive double room for testing.")
                     .maxCapacity(2)
                     .totalRooms(3)
                     .basePrice(new BigDecimal("80.00"))
                     .bedType("Twin")
-                    .active(false) // IMPORTANT
+                    .active(false)
                     .cancellationPolicyId(policyModerate.getId())
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aAc)))
                     .build();
@@ -851,10 +1112,6 @@ class LoadDatabase {
             org.example.rest.room.Room roomTwin   = savedRooms.get(1);
             org.example.rest.room.Room roomSuite  = savedRooms.get(2);
             org.example.rest.room.Room roomDouble = savedRooms.get(3);
-
-            // ── Pricing rules ─────────────────────────────────────────────────
-            // One rule per room covering today + 400 days — enough for any test booking.
-            // Priority 1 so it's always picked up by PricingRuleService.
 
             LocalDate today = LocalDate.now();
             LocalDate fourHundredDaysAhead = today.plusDays(400);
@@ -887,10 +1144,6 @@ class LoadDatabase {
             pricingRuleRepository.saveAll(pricingRules);
             log.info("Loaded {} pricing rules", pricingRules.size());
 
-            // ── Inventory ─────────────────────────────────────────────────────
-            // One inventory record per room per day for the next 400 days.
-            // availableRooms starts at totalRooms (fully available).
-
             List<org.example.rest.inventory.Inventory> inventories = new ArrayList<>();
             List<org.example.rest.room.Room> roomsToInventory = List.of(roomDeluxe, roomTwin, roomSuite, roomDouble);
 
@@ -907,18 +1160,14 @@ class LoadDatabase {
             inventoryRepository.saveAll(inventories);
             log.info("Loaded {} inventory records ({} rooms x 400 days)", inventories.size(), roomsToInventory.size());
 
-            // ── Bookings ──────────────────────────────────────────────────────
-            // FIX: use real seeded user IDs (1=admin, 2=manager, 3=user).
-            // Also reduce inventory for the booked nights to keep data consistent.
-
             if (bookingRepository.count() == 0) {
 
-                // b1: user (id=3) books Deluxe King, check-in +14, check-out +17 (3 nights)
+                // regular users only in booking seed: 4L and 5L
                 Booking b1 = new Booking();
                 b1.setUserId(5L);
                 b1.setRoom(roomDeluxe);
                 b1.setNumberOfGuests(2);
-                b1.setTotalPrice(450.00); // 3 nights x 150
+                b1.setTotalPrice(450.00);
                 b1.setCheckInDate(today.plusDays(14));
                 b1.setCheckOutDate(today.plusDays(17));
                 b1.setBookingDate(LocalDateTime.now().minusDays(2));
@@ -928,12 +1177,11 @@ class LoadDatabase {
                 b1.setCancellationDaysBeforeCheckin(7);
                 b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
-                // b2: user (id=3) books Executive Suite, check-in +30, check-out +32 (2 nights)
                 Booking b2 = new Booking();
-                b2.setUserId(5L);
+                b2.setUserId(4L);
                 b2.setRoom(roomSuite);
                 b2.setNumberOfGuests(2);
-                b2.setTotalPrice(500.00); // 2 nights x 250
+                b2.setTotalPrice(500.00);
                 b2.setCheckInDate(today.plusDays(30));
                 b2.setCheckOutDate(today.plusDays(32));
                 b2.setBookingDate(LocalDateTime.now().minusDays(1));
@@ -943,12 +1191,11 @@ class LoadDatabase {
                 b2.setCancellationDaysBeforeCheckin(5);
                 b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
-                // b3: manager (id=2) books Standard Twin — already CANCELLED, no inventory impact
                 Booking b3 = new Booking();
                 b3.setUserId(5L);
                 b3.setRoom(roomTwin);
                 b3.setNumberOfGuests(2);
-                b3.setTotalPrice(270.00); // 3 nights x 90
+                b3.setTotalPrice(270.00);
                 b3.setCheckInDate(today.plusDays(40));
                 b3.setCheckOutDate(today.plusDays(43));
                 b3.setBookingDate(LocalDateTime.now().minusDays(5));
@@ -959,12 +1206,11 @@ class LoadDatabase {
                 b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
                 b3.setRefundAmount(new BigDecimal("0.00"));
 
-                // b4: admin (id=1) books Standard Double, check-in +50, check-out +52 (2 nights)
                 Booking b4 = new Booking();
                 b4.setUserId(5L);
                 b4.setRoom(roomDouble);
                 b4.setNumberOfGuests(2);
-                b4.setTotalPrice(160.00); // 2 nights x 80
+                b4.setTotalPrice(160.00);
                 b4.setCheckInDate(today.plusDays(50));
                 b4.setCheckOutDate(today.plusDays(52));
                 b4.setBookingDate(LocalDateTime.now().minusHours(3));
@@ -978,7 +1224,7 @@ class LoadDatabase {
                 b5.setUserId(4L);
                 b5.setRoom(roomDouble);
                 b5.setNumberOfGuests(2);
-                b5.setTotalPrice(160.00); // 2 nights x 80
+                b5.setTotalPrice(160.00);
                 b5.setCheckInDate(today.plusDays(50));
                 b5.setCheckOutDate(today.plusDays(55));
                 b5.setBookingDate(LocalDateTime.now().minusHours(6));
@@ -995,8 +1241,8 @@ class LoadDatabase {
                 b6.setTotalPrice(450.00);
                 b6.setCheckInDate(today.plusDays(14));
                 b6.setCheckOutDate(today.plusDays(17));
-                b6.setBookingDate(LocalDateTime.now().minusHours(11));
-                b6.setStatus(BookingStatus.CONFIRMED);
+                b6.setBookingDate(LocalDateTime.now().minusHours(10));
+                b6.setStatus(BookingStatus.PENDING);
                 b6.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b6.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b6.setCancellationDaysBeforeCheckin(7);
@@ -1009,8 +1255,8 @@ class LoadDatabase {
                 b7.setTotalPrice(450.00);
                 b7.setCheckInDate(today.plusDays(14));
                 b7.setCheckOutDate(today.plusDays(17));
-                b7.setBookingDate(LocalDateTime.now().minusHours(12));
-                b7.setStatus(BookingStatus.CONFIRMED);
+                b7.setBookingDate(LocalDateTime.now().minusHours(11));
+                b7.setStatus(BookingStatus.PENDING);
                 b7.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b7.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b7.setCancellationDaysBeforeCheckin(7);
@@ -1023,8 +1269,8 @@ class LoadDatabase {
                 b8.setTotalPrice(450.00);
                 b8.setCheckInDate(today.plusDays(14));
                 b8.setCheckOutDate(today.plusDays(17));
-                b8.setBookingDate(LocalDateTime.now().minusHours(13));
-                b8.setStatus(BookingStatus.CONFIRMED);
+                b8.setBookingDate(LocalDateTime.now().minusHours(12));
+                b8.setStatus(BookingStatus.PENDING);
                 b8.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b8.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b8.setCancellationDaysBeforeCheckin(7);
@@ -1037,8 +1283,8 @@ class LoadDatabase {
                 b9.setTotalPrice(450.00);
                 b9.setCheckInDate(today.plusDays(14));
                 b9.setCheckOutDate(today.plusDays(17));
-                b9.setBookingDate(LocalDateTime.now().minusHours(14));
-                b9.setStatus(BookingStatus.CONFIRMED);
+                b9.setBookingDate(LocalDateTime.now().minusHours(13));
+                b9.setStatus(BookingStatus.PENDING);
                 b9.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b9.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b9.setCancellationDaysBeforeCheckin(7);
@@ -1051,8 +1297,8 @@ class LoadDatabase {
                 b10.setTotalPrice(450.00);
                 b10.setCheckInDate(today.plusDays(14));
                 b10.setCheckOutDate(today.plusDays(17));
-                b10.setBookingDate(LocalDateTime.now().minusHours(15));
-                b10.setStatus(BookingStatus.CONFIRMED);
+                b10.setBookingDate(LocalDateTime.now().minusHours(14));
+                b10.setStatus(BookingStatus.PENDING);
                 b10.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b10.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b10.setCancellationDaysBeforeCheckin(7);
@@ -1065,8 +1311,8 @@ class LoadDatabase {
                 b11.setTotalPrice(450.00);
                 b11.setCheckInDate(today.plusDays(14));
                 b11.setCheckOutDate(today.plusDays(17));
-                b11.setBookingDate(LocalDateTime.now().minusHours(16));
-                b11.setStatus(BookingStatus.CONFIRMED);
+                b11.setBookingDate(LocalDateTime.now().minusHours(15));
+                b11.setStatus(BookingStatus.PENDING);
                 b11.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b11.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b11.setCancellationDaysBeforeCheckin(7);
@@ -1079,7 +1325,7 @@ class LoadDatabase {
                 b12.setTotalPrice(450.00);
                 b12.setCheckInDate(today.plusDays(14));
                 b12.setCheckOutDate(today.plusDays(17));
-                b12.setBookingDate(LocalDateTime.now().minusHours(17));
+                b12.setBookingDate(LocalDateTime.now().minusHours(16));
                 b12.setStatus(BookingStatus.PENDING);
                 b12.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b12.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
@@ -1093,7 +1339,7 @@ class LoadDatabase {
                 b13.setTotalPrice(450.00);
                 b13.setCheckInDate(today.plusDays(14));
                 b13.setCheckOutDate(today.plusDays(17));
-                b13.setBookingDate(LocalDateTime.now().minusHours(18));
+                b13.setBookingDate(LocalDateTime.now().minusHours(17));
                 b13.setStatus(BookingStatus.PENDING);
                 b13.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b13.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
@@ -1104,10 +1350,10 @@ class LoadDatabase {
                 b14.setUserId(4L);
                 b14.setRoom(roomDeluxe);
                 b14.setNumberOfGuests(2);
-                b14.setTotalPrice(450.00); // 3 nights x 150
+                b14.setTotalPrice(450.00);
                 b14.setCheckInDate(today.plusDays(14));
                 b14.setCheckOutDate(today.plusDays(17));
-                b14.setBookingDate(LocalDateTime.now().minusHours(10));
+                b14.setBookingDate(LocalDateTime.now().minusHours(18));
                 b14.setStatus(BookingStatus.PENDING);
                 b14.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b14.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
@@ -1115,13 +1361,11 @@ class LoadDatabase {
                 b14.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
                 bookingRepository.saveAll(List.of(
-                        b1, b2, b3, b4,
-                        b5, b6, b7, b8, b9, b10, b11, b12, b13,b14
+                        b1, b2, b3, b4, b5,
+                        b6, b7, b8, b9, b10, b11, b12, b13, b14
                 ));
                 log.info("Loaded 14 bookings");
 
-                // Reduce inventory for active bookings (CONFIRMED/PENDING) to keep data consistent
-                // b1: roomDeluxe nights +14, +15, +16
                 for (int i = 14; i < 17; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i))
                             .ifPresent(inv -> {
@@ -1131,23 +1375,22 @@ class LoadDatabase {
                                 inventoryRepository.save(inv);
                             });
                 }
-                // b2: roomSuite nights +30, +31
+
                 for (int i = 30; i < 32; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomSuite.getId(), today.plusDays(i))
                             .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
                 }
-                // b3 is CANCELLED — no inventory deduction needed
-                // b4: roomDouble nights +50, +51
+
                 for (int i = 50; i < 52; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
                             .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
                 }
 
-                // b5: roomDouble nights +50, +51, +52, +53, +54 (5 nights)
                 for (int i = 50; i < 55; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
                             .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
                 }
+
                 log.info("Inventory adjusted for active bookings");
 
             } else {
@@ -1155,4 +1398,289 @@ class LoadDatabase {
             }
         };
     }
+
+    @Bean
+    @Order(8)
+    CommandLineRunner initContacts(
+            ContactRepository contactRepository,
+            UserRepository userRepository) {
+        return args -> {
+            if (contactRepository.count() > 0) {
+                log.info("Contacts already exist, skipping");
+                return;
+            }
+
+            Long userId1 = userRepository.findByEmail("202302878@bethlehem.edu").map(u -> u.getId()).orElse(null);
+            Long userId2 = userRepository.findByEmail("waddler.info@gmail.com").map(u -> u.getId()).orElse(null);
+            Long userId3 = userRepository.findByEmail("salmamahmoudao@gmail.com").map(u -> u.getId()).orElse(null);
+
+            List<Contact> contacts = new ArrayList<>();
+
+            Contact c1 = new Contact();
+            c1.setUserId(userId1);
+            c1.setSenderName("Salma Abu Odeh");
+            c1.setSenderEmail("202302878@bethlehem.edu");
+            c1.setSubject("Question about booking cancellation policy");
+            c1.setMessage("Hello, I would like to know more about the cancellation policy for my upcoming booking at Grand Palace Nablus. Can I get a full refund if I cancel 10 days before check-in?");
+            c1.setCategory(ContactCategory.BOOKING_SUPPORT);
+            c1.setStatus(ContactStatus.RESOLVED);
+            c1.setPriority(ContactPriority.HIGH);
+            c1.setResolutionMessage("Hi Salma, yes you are eligible for a full refund under our Flexible policy if you cancel at least 7 days before check-in. Please proceed via your bookings page.");
+            contacts.add(c1);
+
+            Contact c2 = new Contact();
+            c2.setUserId(userId3);
+            c2.setSenderName("Salma Mahmoud");
+            c2.setSenderEmail("salmamahmoudao@gmail.com");
+            c2.setSubject("Partnership opportunity - travel agency");
+            c2.setMessage("We are a travel agency based in Ramallah interested in a bulk booking partnership. Please contact us to discuss rates and availability.");
+            c2.setCategory(ContactCategory.PARTNERSHIP);
+            c2.setStatus(ContactStatus.IN_PROGRESS);
+            c2.setPriority(ContactPriority.MEDIUM);
+            contacts.add(c2);
+
+            Contact c3 = new Contact();
+            c3.setUserId(null);
+            c3.setSenderName("Fatima Hassan");
+            c3.setSenderEmail("fatima.h@outlook.com");
+            c3.setSubject("App is not loading on my phone");
+            c3.setMessage("I have been trying to access the booking page on my phone for the past two days but it keeps giving me an error. Please help.");
+            c3.setCategory(ContactCategory.TECHNICAL_ISSUE);
+            c3.setStatus(ContactStatus.NEW);
+            c3.setPriority(ContactPriority.URGENT);
+            contacts.add(c3);
+
+            Contact c4 = new Contact();
+            c4.setUserId(userId2);
+            c4.setSenderName("Admin Waddler");
+            c4.setSenderEmail("waddler.info@gmail.com");
+            c4.setSubject("Great experience at Jericho Oasis Hotel");
+            c4.setMessage("Just wanted to share that we had a wonderful stay at the Jericho Oasis Hotel. The pool and service were exceptional. Keep up the great work!");
+            c4.setCategory(ContactCategory.FEEDBACK);
+            c4.setStatus(ContactStatus.CLOSED);
+            c4.setPriority(ContactPriority.LOW);
+            contacts.add(c4);
+
+            Contact c5 = new Contact();
+            c5.setUserId(null);
+            c5.setSenderName("Nour Mansour");
+            c5.setSenderEmail("nour.mansour@gmail.com");
+            c5.setSubject("General inquiry about available rooms");
+            c5.setMessage("Hi, I am planning a family trip to Bethlehem in July and would like to know what family rooms are available. Do you have rooms that accommodate 4 people?");
+            c5.setCategory(ContactCategory.GENERAL_INQUIRY);
+            c5.setStatus(ContactStatus.NEW);
+            c5.setPriority(ContactPriority.MEDIUM);
+            contacts.add(c5);
+
+            contactRepository.saveAll(contacts);
+            log.info("Loaded {} contacts", contacts.size());
+        };
+    }
+
+    @Bean
+    @Order(9)
+    CommandLineRunner initLoyalty(
+            LoyaltyAccountRepository loyaltyAccountRepository,
+            LoyaltyTransactionRepository loyaltyTransactionRepository,
+            UserRepository userRepository) {
+        return args -> {
+            if (loyaltyAccountRepository.count() > 0) {
+                log.info("Loyalty accounts already exist, skipping");
+                return;
+            }
+
+            Long userIdSalma = userRepository.findByEmail("202302878@bethlehem.edu").map(u -> u.getId()).orElse(null);
+            Long userIdAdmin = userRepository.findByEmail("waddler.info@gmail.com").map(u -> u.getId()).orElse(null);
+            Long userIdManager = userRepository.findByEmail("salmamahmoudao@gmail.com").map(u -> u.getId()).orElse(null);
+
+            if (userIdSalma == null || userIdAdmin == null || userIdManager == null) {
+                log.warn("initLoyalty: users not found — skipping");
+                return;
+            }
+
+            LoyaltyAccount account1 = LoyaltyAccount.builder()
+                    .userId(userIdSalma)
+                    .pointsBalance(350L)
+                    .lifetimePoints(350L)
+                    .tier(LoyaltyTier.BRONZE)
+                    .status(LoyaltyStatus.ACTIVE)
+                    .build();
+
+            LoyaltyAccount account2 = LoyaltyAccount.builder()
+                    .userId(userIdAdmin)
+                    .pointsBalance(1200L)
+                    .lifetimePoints(1500L)
+                    .tier(LoyaltyTier.GOLD)
+                    .status(LoyaltyStatus.ACTIVE)
+                    .build();
+
+            LoyaltyAccount account3 = LoyaltyAccount.builder()
+                    .userId(userIdManager)
+                    .pointsBalance(0L)
+                    .lifetimePoints(0L)
+                    .tier(LoyaltyTier.NONE)
+                    .status(LoyaltyStatus.ACTIVE)
+                    .build();
+
+            loyaltyAccountRepository.saveAll(List.of(account1, account2, account3));
+            log.info("Loaded 3 loyalty accounts");
+
+            List<LoyaltyTransaction> transactions = new ArrayList<>();
+
+            LoyaltyTransaction t1 = new LoyaltyTransaction();
+            t1.setUserId(userIdSalma);
+            t1.setPoints(200L);
+            t1.setType(LoyaltyTransactionType.EARN);
+            t1.setRewardType(LoyaltyRewardType.BOOKING_CONFIRMED);
+            t1.setRelatedId(1L);
+            t1.setNote("Points earned for confirmed booking #1");
+            t1.setBalanceAfter(200L);
+            transactions.add(t1);
+
+            LoyaltyTransaction t2 = new LoyaltyTransaction();
+            t2.setUserId(userIdSalma);
+            t2.setPoints(150L);
+            t2.setType(LoyaltyTransactionType.EARN);
+            t2.setRewardType(LoyaltyRewardType.BOOKING_CONFIRMED);
+            t2.setRelatedId(2L);
+            t2.setNote("Points earned for confirmed booking #2");
+            t2.setBalanceAfter(350L);
+            transactions.add(t2);
+
+            LoyaltyTransaction t3 = new LoyaltyTransaction();
+            t3.setUserId(userIdAdmin);
+            t3.setPoints(1500L);
+            t3.setType(LoyaltyTransactionType.EARN);
+            t3.setRewardType(LoyaltyRewardType.BOOKING_CONFIRMED);
+            t3.setRelatedId(4L);
+            t3.setNote("Points earned for confirmed booking #4");
+            t3.setBalanceAfter(1500L);
+            transactions.add(t3);
+
+            LoyaltyTransaction t4 = new LoyaltyTransaction();
+            t4.setUserId(userIdAdmin);
+            t4.setPoints(300L);
+            t4.setType(LoyaltyTransactionType.REDEEM);
+            t4.setRewardType(LoyaltyRewardType.BOOKING_DISCOUNT);
+            t4.setNote("Points redeemed for discount on booking");
+            t4.setBalanceAfter(1200L);
+            transactions.add(t4);
+
+            loyaltyTransactionRepository.saveAll(transactions);
+            log.info("Loaded {} loyalty transactions", transactions.size());
+        };
+    }
+
+    @Bean
+    @Order(10)
+    CommandLineRunner initPaymentsAndRefunds(
+            PaymentRepository paymentRepository,
+            RefundRepository refundRepository,
+            BookingRepository bookingRepository) {
+        return args -> {
+            if (paymentRepository.count() > 0) {
+                log.info("Payments already exist, skipping");
+                return;
+            }
+
+            List<Booking> bookings = bookingRepository.findAll();
+            if (bookings.isEmpty()) {
+                log.warn("No bookings found — skipping payments seed");
+                return;
+            }
+
+            Booking b1 = bookings.stream().filter(b -> b.getUserId().equals(5L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
+            Booking b2 = bookings.stream().filter(b -> b.getUserId().equals(5L) && b.getStatus() == BookingStatus.PENDING).findFirst().orElse(null);
+            Booking b3 = bookings.stream().filter(b -> b.getStatus() == BookingStatus.CANCELLED).findFirst().orElse(null);
+            Booking b4 = bookings.stream().filter(b -> b.getUserId().equals(4L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
+
+            List<Payment> payments = new ArrayList<>();
+
+            if (b1 != null) {
+                Payment p1 = new Payment();
+                p1.setPaymentCode("PAY-A1B2C3D4");
+                p1.setUserId(b1.getUserId());
+                p1.setBooking(b1);
+                p1.setAmount(new BigDecimal("450.00"));
+                p1.setCurrency("USD");
+                p1.setPaymentMethod(PaymentMethod.CREDIT_CARD);
+                p1.setPaymentStatus(PaymentStatus.SUCCEEDED);
+                p1.setProcessedAt(LocalDateTime.now().minusDays(2));
+                p1.setTransactionId("TXN-001-CONFIRMED");
+                p1.setFraudDetectionFlag(false);
+                payments.add(p1);
+            }
+
+            if (b2 != null) {
+                Payment p2 = new Payment();
+                p2.setPaymentCode("PAY-E5F6G7H8");
+                p2.setUserId(b2.getUserId());
+                p2.setBooking(b2);
+                p2.setAmount(new BigDecimal("500.00"));
+                p2.setCurrency("USD");
+                p2.setPaymentMethod(PaymentMethod.ONLINE_WALLET);
+                p2.setPaymentStatus(PaymentStatus.PENDING);
+                p2.setFraudDetectionFlag(false);
+                payments.add(p2);
+            }
+
+            if (b3 != null) {
+                Payment p3 = new Payment();
+                p3.setPaymentCode("PAY-I9J0K1L2");
+                p3.setUserId(b3.getUserId());
+                p3.setBooking(b3);
+                p3.setAmount(new BigDecimal("270.00"));
+                p3.setCurrency("USD");
+                p3.setPaymentMethod(PaymentMethod.DEBIT_CARD);
+                p3.setPaymentStatus(PaymentStatus.REFUNDED);
+                p3.setProcessedAt(LocalDateTime.now().minusDays(5));
+                p3.setTransactionId("TXN-003-CANCELLED");
+                p3.setFraudDetectionFlag(false);
+                payments.add(p3);
+            }
+
+            if (b4 != null) {
+                Payment p4 = new Payment();
+                p4.setPaymentCode("PAY-M3N4O5P6");
+                p4.setUserId(b4.getUserId());
+                p4.setBooking(b4);
+                p4.setAmount(new BigDecimal("160.00"));
+                p4.setCurrency("USD");
+                p4.setPaymentMethod(PaymentMethod.APPLE_PAY);
+                p4.setPaymentStatus(PaymentStatus.SUCCEEDED);
+                p4.setProcessedAt(LocalDateTime.now().minusHours(3));
+                p4.setTransactionId("TXN-004-CONFIRMED");
+                p4.setFraudDetectionFlag(false);
+                payments.add(p4);
+            }
+
+            List<Payment> savedPayments = paymentRepository.saveAll(payments);
+            log.info("Loaded {} payments", savedPayments.size());
+
+            if (refundRepository.count() > 0) {
+                log.info("Refunds already exist, skipping");
+                return;
+            }
+
+            Payment cancelledPayment = savedPayments.stream()
+                    .filter(p -> p.getPaymentStatus() == PaymentStatus.REFUNDED)
+                    .findFirst().orElse(null);
+
+            if (cancelledPayment != null) {
+                Refund r1 = new Refund();
+                r1.setPayment(cancelledPayment);
+                r1.setRefundCode("REF-A1B2C3D4");
+                r1.setAmount(new BigDecimal("0.00"));
+                r1.setCurrency("USD");
+                r1.setRefundPercentage(new BigDecimal("0.00"));
+                r1.setReason("Cancelled under STRICT policy — no refund applicable");
+                r1.setStatus(RefundStatus.COMPLETED);
+                r1.setProcessedAt(LocalDateTime.now().minusDays(4));
+
+                refundRepository.save(r1);
+                log.info("Loaded 1 refund");
+            }
+        };
+    }
+
 }
