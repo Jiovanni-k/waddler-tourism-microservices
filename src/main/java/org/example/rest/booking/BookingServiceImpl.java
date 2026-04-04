@@ -8,6 +8,9 @@ import org.example.rest.inventory.Inventory;
 import org.example.rest.inventory.InventoryRepository;
 import org.example.rest.loyalty.LoyaltyService;
 import org.example.rest.notification.EmailService;
+import org.example.rest.payment.Payment;
+import org.example.rest.payment.PaymentRepository;
+import org.example.rest.payment.refund.RefundRepository;
 import org.example.rest.pricingrule.PricingRuleService;
 import org.example.rest.room.Room;
 import org.example.rest.room.RoomRepository;
@@ -42,6 +45,8 @@ public class BookingServiceImpl implements BookingService {
     private final LoyaltyService loyaltyService;
     private final PricingRuleService pricingRuleService;
     private final InventoryRepository inventoryRepository;
+    private final PaymentRepository paymentRepository;
+    private final RefundRepository refundRepository;
 
     @Override
     @Transactional
@@ -228,9 +233,11 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
-    public BookingResponseDto complete(Long id) {
+    public BookingResponseDto complete(Long id, Long currentUserId, String role) {
         Booking booking = repository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException(id));
+
+        validateBookingAccess(booking, currentUserId, role);
 
         if (!Objects.equals(booking.getStatus(), BookingStatus.CONFIRMED)) {
             throw new BookingForbiddenActionException("Only CONFIRMED bookings can be marked as completed");
@@ -445,7 +452,17 @@ public class BookingServiceImpl implements BookingService {
             releaseInventory(booking.getRoom(), booking.getCheckInDate(), booking.getCheckOutDate());
         }
 
-        repository.deleteById(id);
+        List<Payment> payments = paymentRepository.findByBooking_Id(id);
+
+        for (Payment payment : payments) {
+            refundRepository.deleteAll(refundRepository.findByPaymentId(payment.getId()));
+        }
+
+        if (!payments.isEmpty()) {
+            paymentRepository.deleteAll(payments);
+        }
+
+        repository.delete(booking);
         log.info("Deleted booking id={}", id);
     }
 
