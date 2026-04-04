@@ -143,6 +143,24 @@ public class UserSeeder {
                 userRepository.save(manager);
                 log.info("Seeded PENDING_APPROVAL HOTEL_MANAGER: raidazawahra@gmail.com / Manager@123");
             }
+
+            if (!userRepository.existsByEmail("omarhaddad@gmail.com")) {
+                AppUser manager = new AppUser();
+                manager.setEmail("omarhaddad@gmail.com");
+                manager.setPasswordHash(passwordEncoder.encode("Manager@123"));
+                manager.setFirstName("Omar");
+                manager.setLastName("Haddad");
+                manager.setBirthDate(LocalDate.of(1998, 3, 20));
+                manager.setGender(UserGender.MALE);
+                manager.setMaritalStatus(MaritalStatus.SINGLE);
+                manager.setPassportId("MGR888");
+                manager.setPhone("+970593456789");
+                manager.setNationality("Palestinian");
+                manager.setRole(UserRole.HOTEL_MANAGER);
+                manager.setStatus(UserStatus.PENDING_APPROVAL);
+                userRepository.save(manager);
+                log.info("Seeded PENDING_APPROVAL HOTEL_MANAGER: omarhaddad@gmail.com / Manager@123");
+            }
         };
     }
 }

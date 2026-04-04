@@ -265,6 +265,7 @@ public class AuthService {
 
     private UserProfileDto.Response toProfileResponse(AppUser user) {
         return UserProfileDto.Response.builder()
+                .id(user.getId())
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
