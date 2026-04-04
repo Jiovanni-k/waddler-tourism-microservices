@@ -74,7 +74,6 @@ class LoadDatabase {
                     .managerId(1L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
 
-
             Hotel ramallah = Hotel.builder()
                     .name("Ramallah City Hotel")
                     .description("A modern hotel in central Ramallah, perfect for business and leisure travelers.")
@@ -1077,38 +1076,8 @@ class LoadDatabase {
                     .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
                     .build();
 
-            // ── Inactive rooms for testing ───────────────────────────────
-
-            org.example.rest.room.Room inactiveRoom1 = org.example.rest.room.Room.builder()
-                    .hotel(grandPalace)
-                    .name("Inactive Deluxe")
-                    .roomType(org.example.rest.room.RoomType.DELUXE)
-                    .description("Inactive room for testing booking restrictions.")
-                    .maxCapacity(2)
-                    .totalRooms(5)
-                    .basePrice(new BigDecimal("120.00"))
-                    .bedType("Queen")
-                    .active(false) // IMPORTANT
-                    .cancellationPolicyId(policyFlexible.getId())
-                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
-                    .build();
-
-            org.example.rest.room.Room inactiveRoom2 = org.example.rest.room.Room.builder()
-                    .hotel(ramallahCity)
-                    .name("Inactive Standard")
-                    .roomType(org.example.rest.room.RoomType.DOUBLE)
-                    .description("Inactive standard room for testing.")
-                    .maxCapacity(2)
-                    .totalRooms(3)
-                    .basePrice(new BigDecimal("80.00"))
-                    .bedType("Twin")
-                    .active(false) // IMPORTANT
-                    .cancellationPolicyId(policyModerate.getId())
-                    .amenities(new java.util.HashSet<>(List.of(aWifi, aAc)))
-                    .build();
-
             List<org.example.rest.room.Room> savedRooms = roomRepository.saveAll(
-                    List.of(deluxeKing, standardTwin, suite, standardDouble, inactiveRoom1, inactiveRoom2));
+                    List.of(deluxeKing, standardTwin, suite, standardDouble));
             log.info("Loaded {} rooms", savedRooms.size());
 
             org.example.rest.room.Room roomDeluxe = savedRooms.get(0);
@@ -1166,7 +1135,7 @@ class LoadDatabase {
             if (bookingRepository.count() == 0) {
 
                 Booking b1 = new Booking();
-                b1.setUserId(5L);
+                b1.setUserId(3L);
                 b1.setRoom(roomDeluxe);
                 b1.setNumberOfGuests(2);
                 b1.setTotalPrice(450.00);
@@ -1180,7 +1149,7 @@ class LoadDatabase {
                 b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
                 Booking b2 = new Booking();
-                b2.setUserId(5L);
+                b2.setUserId(3L);
                 b2.setRoom(roomSuite);
                 b2.setNumberOfGuests(2);
                 b2.setTotalPrice(500.00);
@@ -1194,7 +1163,7 @@ class LoadDatabase {
                 b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
                 Booking b3 = new Booking();
-                b3.setUserId(5L);
+                b3.setUserId(2L);
                 b3.setRoom(roomTwin);
                 b3.setNumberOfGuests(2);
                 b3.setTotalPrice(270.00);
@@ -1209,7 +1178,7 @@ class LoadDatabase {
                 b3.setRefundAmount(new BigDecimal("0.00"));
 
                 Booking b4 = new Booking();
-                b4.setUserId(5L);
+                b4.setUserId(1L);
                 b4.setRoom(roomDouble);
                 b4.setNumberOfGuests(2);
                 b4.setTotalPrice(160.00);
@@ -1222,172 +1191,18 @@ class LoadDatabase {
                 b4.setCancellationDaysBeforeCheckin(5);
                 b4.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
-                Booking b5 = new Booking();
-                b5.setUserId(4L);
-                b5.setRoom(roomDouble);
-                b5.setNumberOfGuests(2);
-                b5.setTotalPrice(160.00); // 2 nights x 80
-                b5.setCheckInDate(today.plusDays(50));
-                b5.setCheckOutDate(today.plusDays(55));
-                b5.setBookingDate(LocalDateTime.now().minusHours(6));
-                b5.setStatus(BookingStatus.CONFIRMED);
-                b5.setCancellationPolicyName(CancellationPolicyName.MODERATE);
-                b5.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
-                b5.setCancellationDaysBeforeCheckin(5);
-                b5.setCancellationRefundPercentage(new BigDecimal("50.00"));
-
-                Booking b6 = new Booking();
-                b6.setUserId(4L);
-                b6.setRoom(roomDeluxe);
-                b6.setNumberOfGuests(2);
-                b6.setTotalPrice(450.00);
-                b6.setCheckInDate(today.plusDays(14));
-                b6.setCheckOutDate(today.plusDays(17));
-                b6.setBookingDate(LocalDateTime.now().minusHours(11));
-                b6.setStatus(BookingStatus.CONFIRMED);
-                b6.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b6.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b6.setCancellationDaysBeforeCheckin(7);
-                b6.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b7 = new Booking();
-                b7.setUserId(5L);
-                b7.setRoom(roomDeluxe);
-                b7.setNumberOfGuests(2);
-                b7.setTotalPrice(450.00);
-                b7.setCheckInDate(today.plusDays(14));
-                b7.setCheckOutDate(today.plusDays(17));
-                b7.setBookingDate(LocalDateTime.now().minusHours(12));
-                b7.setStatus(BookingStatus.CONFIRMED);
-                b7.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b7.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b7.setCancellationDaysBeforeCheckin(7);
-                b7.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b8 = new Booking();
-                b8.setUserId(4L);
-                b8.setRoom(roomDeluxe);
-                b8.setNumberOfGuests(2);
-                b8.setTotalPrice(450.00);
-                b8.setCheckInDate(today.plusDays(14));
-                b8.setCheckOutDate(today.plusDays(17));
-                b8.setBookingDate(LocalDateTime.now().minusHours(13));
-                b8.setStatus(BookingStatus.CONFIRMED);
-                b8.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b8.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b8.setCancellationDaysBeforeCheckin(7);
-                b8.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b9 = new Booking();
-                b9.setUserId(5L);
-                b9.setRoom(roomDeluxe);
-                b9.setNumberOfGuests(2);
-                b9.setTotalPrice(450.00);
-                b9.setCheckInDate(today.plusDays(14));
-                b9.setCheckOutDate(today.plusDays(17));
-                b9.setBookingDate(LocalDateTime.now().minusHours(14));
-                b9.setStatus(BookingStatus.CONFIRMED);
-                b9.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b9.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b9.setCancellationDaysBeforeCheckin(7);
-                b9.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b10 = new Booking();
-                b10.setUserId(4L);
-                b10.setRoom(roomDeluxe);
-                b10.setNumberOfGuests(2);
-                b10.setTotalPrice(450.00);
-                b10.setCheckInDate(today.plusDays(14));
-                b10.setCheckOutDate(today.plusDays(17));
-                b10.setBookingDate(LocalDateTime.now().minusHours(15));
-                b10.setStatus(BookingStatus.CONFIRMED);
-                b10.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b10.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b10.setCancellationDaysBeforeCheckin(7);
-                b10.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b11 = new Booking();
-                b11.setUserId(5L);
-                b11.setRoom(roomDeluxe);
-                b11.setNumberOfGuests(2);
-                b11.setTotalPrice(450.00);
-                b11.setCheckInDate(today.plusDays(14));
-                b11.setCheckOutDate(today.plusDays(17));
-                b11.setBookingDate(LocalDateTime.now().minusHours(16));
-                b11.setStatus(BookingStatus.CONFIRMED);
-                b11.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b11.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b11.setCancellationDaysBeforeCheckin(7);
-                b11.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b12 = new Booking();
-                b12.setUserId(4L);
-                b12.setRoom(roomDeluxe);
-                b12.setNumberOfGuests(2);
-                b12.setTotalPrice(450.00);
-                b12.setCheckInDate(today.plusDays(14));
-                b12.setCheckOutDate(today.plusDays(17));
-                b12.setBookingDate(LocalDateTime.now().minusHours(17));
-                b12.setStatus(BookingStatus.CONFIRMED);
-                b12.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b12.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b12.setCancellationDaysBeforeCheckin(7);
-                b12.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b13 = new Booking();
-                b13.setUserId(5L);
-                b13.setRoom(roomDeluxe);
-                b13.setNumberOfGuests(2);
-                b13.setTotalPrice(450.00);
-                b13.setCheckInDate(today.plusDays(14));
-                b13.setCheckOutDate(today.plusDays(17));
-                b13.setBookingDate(LocalDateTime.now().minusHours(18));
-                b13.setStatus(BookingStatus.CONFIRMED);
-                b13.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b13.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b13.setCancellationDaysBeforeCheckin(7);
-                b13.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                Booking b14 = new Booking();
-                b14.setUserId(4L);
-                b14.setRoom(roomDeluxe);
-                b14.setNumberOfGuests(2);
-                b14.setTotalPrice(450.00); // 3 nights x 150
-                b14.setCheckInDate(today.plusDays(14));
-                b14.setCheckOutDate(today.plusDays(17));
-                b14.setBookingDate(LocalDateTime.now().minusHours(10));
-                b14.setStatus(BookingStatus.CONFIRMED);
-                b14.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
-                b14.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b14.setCancellationDaysBeforeCheckin(7);
-                b14.setCancellationRefundPercentage(new BigDecimal("100.00"));
-
-                bookingRepository.saveAll(List.of(
-                        b1, b2, b3, b4,
-                        b5, b6, b7, b8, b9, b10, b11, b12, b13,b14
-                ));
-                log.info("Loaded 14 bookings");
+                bookingRepository.saveAll(List.of(b1, b2, b3, b4));
+                log.info("Loaded 4 bookings");
 
                 for (int i = 14; i < 17; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i))
-                            .ifPresent(inv -> {
-                                for (int j = 0; j < 10; j++) {
-                                    inv.reserve(1);
-                                }
-                                inventoryRepository.save(inv);
-                            });
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
                 }
                 for (int i = 30; i < 32; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomSuite.getId(), today.plusDays(i))
                             .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
                 }
                 for (int i = 50; i < 52; i++) {
-                    inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
-                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
-                }
-
-                // b5: roomDouble nights +50, +51, +52, +53, +54 (5 nights)
-                for (int i = 50; i < 55; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
                             .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
                 }
@@ -1481,15 +1296,25 @@ class LoadDatabase {
     @Order(9)
     CommandLineRunner initLoyalty(
             LoyaltyAccountRepository loyaltyAccountRepository,
-            LoyaltyTransactionRepository loyaltyTransactionRepository) {
+            LoyaltyTransactionRepository loyaltyTransactionRepository,
+            UserRepository userRepository) {
         return args -> {
             if (loyaltyAccountRepository.count() > 0) {
                 log.info("Loyalty accounts already exist, skipping");
                 return;
             }
 
+            Long userIdSalma = userRepository.findByEmail("202302878@bethlehem.edu").map(u -> u.getId()).orElse(null);
+            Long userIdAdmin = userRepository.findByEmail("waddler.info@gmail.com").map(u -> u.getId()).orElse(null);
+            Long userIdManager = userRepository.findByEmail("salmamahmoudao@gmail.com").map(u -> u.getId()).orElse(null);
+
+            if (userIdSalma == null || userIdAdmin == null || userIdManager == null) {
+                log.warn("initLoyalty: users not found — skipping");
+                return;
+            }
+
             LoyaltyAccount account1 = LoyaltyAccount.builder()
-                    .userId(3L)
+                    .userId(userIdSalma)
                     .pointsBalance(350L)
                     .lifetimePoints(350L)
                     .tier(LoyaltyTier.BRONZE)
@@ -1497,7 +1322,7 @@ class LoadDatabase {
                     .build();
 
             LoyaltyAccount account2 = LoyaltyAccount.builder()
-                    .userId(1L)
+                    .userId(userIdAdmin)
                     .pointsBalance(1200L)
                     .lifetimePoints(1500L)
                     .tier(LoyaltyTier.GOLD)
@@ -1505,7 +1330,7 @@ class LoadDatabase {
                     .build();
 
             LoyaltyAccount account3 = LoyaltyAccount.builder()
-                    .userId(2L)
+                    .userId(userIdManager)
                     .pointsBalance(0L)
                     .lifetimePoints(0L)
                     .tier(LoyaltyTier.NONE)
@@ -1518,7 +1343,7 @@ class LoadDatabase {
             List<LoyaltyTransaction> transactions = new ArrayList<>();
 
             LoyaltyTransaction t1 = new LoyaltyTransaction();
-            t1.setUserId(3L);
+            t1.setUserId(userIdSalma);
             t1.setPoints(200L);
             t1.setType(LoyaltyTransactionType.EARN);
             t1.setRewardType(LoyaltyRewardType.BOOKING_CONFIRMED);
@@ -1528,7 +1353,7 @@ class LoadDatabase {
             transactions.add(t1);
 
             LoyaltyTransaction t2 = new LoyaltyTransaction();
-            t2.setUserId(3L);
+            t2.setUserId(userIdSalma);
             t2.setPoints(150L);
             t2.setType(LoyaltyTransactionType.EARN);
             t2.setRewardType(LoyaltyRewardType.BOOKING_CONFIRMED);
@@ -1538,7 +1363,7 @@ class LoadDatabase {
             transactions.add(t2);
 
             LoyaltyTransaction t3 = new LoyaltyTransaction();
-            t3.setUserId(1L);
+            t3.setUserId(userIdAdmin);
             t3.setPoints(1500L);
             t3.setType(LoyaltyTransactionType.EARN);
             t3.setRewardType(LoyaltyRewardType.BOOKING_CONFIRMED);
@@ -1548,7 +1373,7 @@ class LoadDatabase {
             transactions.add(t3);
 
             LoyaltyTransaction t4 = new LoyaltyTransaction();
-            t4.setUserId(1L);
+            t4.setUserId(userIdAdmin);
             t4.setPoints(300L);
             t4.setType(LoyaltyTransactionType.REDEEM);
             t4.setRewardType(LoyaltyRewardType.BOOKING_DISCOUNT);
@@ -1579,17 +1404,17 @@ class LoadDatabase {
                 return;
             }
 
-            Booking b1 = bookings.stream().filter(b -> b.getUserId().equals(3L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
-            Booking b2 = bookings.stream().filter(b -> b.getUserId().equals(3L) && b.getStatus() == BookingStatus.PENDING).findFirst().orElse(null);
+            Booking b1 = bookings.stream().filter(b -> b.getUserId().equals(5L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
+            Booking b2 = bookings.stream().filter(b -> b.getUserId().equals(5L) && b.getStatus() == BookingStatus.PENDING).findFirst().orElse(null);
             Booking b3 = bookings.stream().filter(b -> b.getStatus() == BookingStatus.CANCELLED).findFirst().orElse(null);
-            Booking b4 = bookings.stream().filter(b -> b.getUserId().equals(1L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
+            Booking b4 = bookings.stream().filter(b -> b.getUserId().equals(4L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
 
             List<Payment> payments = new ArrayList<>();
 
             if (b1 != null) {
                 Payment p1 = new Payment();
                 p1.setPaymentCode("PAY-A1B2C3D4");
-                p1.setUserId(3L);
+                p1.setUserId(b1.getUserId());
                 p1.setBooking(b1);
                 p1.setAmount(new BigDecimal("450.00"));
                 p1.setCurrency("USD");
@@ -1604,7 +1429,7 @@ class LoadDatabase {
             if (b2 != null) {
                 Payment p2 = new Payment();
                 p2.setPaymentCode("PAY-E5F6G7H8");
-                p2.setUserId(3L);
+                p2.setUserId(b2.getUserId());
                 p2.setBooking(b2);
                 p2.setAmount(new BigDecimal("500.00"));
                 p2.setCurrency("USD");
@@ -1632,7 +1457,7 @@ class LoadDatabase {
             if (b4 != null) {
                 Payment p4 = new Payment();
                 p4.setPaymentCode("PAY-M3N4O5P6");
-                p4.setUserId(1L);
+                p4.setUserId(b4.getUserId());
                 p4.setBooking(b4);
                 p4.setAmount(new BigDecimal("160.00"));
                 p4.setCurrency("USD");
