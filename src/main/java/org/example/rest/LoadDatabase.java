@@ -129,7 +129,7 @@ class LoadDatabase {
                     .websiteUrl("https://grandpalacenablus.ps")
                     .coverImageUrl("https://media.assettype.com/gulfnews%2Fimport%2F2019%2F02%2F12%2F20190212_HouseofPalestine_resources1_16a4a15e9c8_large.jpg?w=640&auto=format%2Ccompress&fit=max")
                     .galleryImageUrls(List.of("https://media.assettype.com/gulfnews%2Fimport%2F2019%2F02%2F12%2F20190212_HouseofPalestine_resources1_16a4a15e9c8_large.jpg?w=640&auto=format%2Ccompress&fit=max"))
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
 
             Hotel ramallah = Hotel.builder()
@@ -164,7 +164,7 @@ class LoadDatabase {
                     .phoneNumber("+970-2-6271234").email("heritage@jerusalemhotel.ps")
                     .coverImageUrl("https://www.jerusalemstory.com/sites/default/files/styles/width_1000/public/2024-11/IMG_2667-rsfw.jpg?itok=2NXj6jBU")
                     .galleryImageUrls(List.of("https://www.jerusalemstory.com/sites/default/files/styles/width_1000/public/2024-11/IMG_2667-rsfw.jpg?itok=2NXj6jBU"))
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jerusalem);
 
             Hotel hebron = Hotel.builder()
@@ -175,7 +175,7 @@ class LoadDatabase {
                     .phoneNumber("+970-2-2221234").email("info@hebronhillsresort.ps")
                     .coverImageUrl("https://content.skyscnr.com/available/1256654155/1256654155_WxH.jpg")
                     .galleryImageUrls(List.of("https://content.skyscnr.com/available/1256654155/1256654155_WxH.jpg"))
-                    .managerId(2L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(hebron);
 
             Hotel jericho = Hotel.builder()
@@ -186,7 +186,7 @@ class LoadDatabase {
                     .phoneNumber("+970-2-2321234").email("oasis@jerichohotel.ps")
                     .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/02/56/dc/65/hotel-swimming-facilities.jpg?w=700&h=-1&s=1")
                     .galleryImageUrls(List.of("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/02/56/dc/65/hotel-swimming-facilities.jpg?w=700&h=-1&s=1"))
-                    .managerId(3L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(jericho);
 
             Hotel jenin = Hotel.builder()
@@ -197,7 +197,7 @@ class LoadDatabase {
                     .phoneNumber("+970-4-2501234").email("lodge@jenincultural.ps")
                     .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/14/32/b4/ae/haddad-tourism-village.jpg?w=900&h=500&s=1")
                     .galleryImageUrls(List.of("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/14/32/b4/ae/haddad-tourism-village.jpg?w=900&h=500&s=1"))
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(jenin);
 
             Hotel tulkarm = Hotel.builder()
@@ -208,7 +208,7 @@ class LoadDatabase {
                     .phoneNumber("+970-9-2671234").email("info@tulkarmgarden.ps")
                     .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/05/ec/40/11/the-main-swimming-pool.jpg?w=1400&h=1400&s=1")
                     .galleryImageUrls(List.of("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/05/ec/40/11/the-main-swimming-pool.jpg?w=1400&h=1400&s=1"))
-                    .managerId(2L).status(HotelStatus.ACTIVE).build();
+                    .managerId(3L).status(HotelStatus.ACTIVE).build();
             hotels.add(tulkarm);
 
             Hotel qalqilya = Hotel.builder()
@@ -219,7 +219,7 @@ class LoadDatabase {
                     .phoneNumber("+970-9-2941234").email("frontier@qalqilyahotel.ps")
                     .coverImageUrl("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/01/fc/28/caption.jpg?w=1200&h=-1&s=1")
                     .galleryImageUrls(List.of("https://dynamic-media-cdn.tripadvisor.com/media/photo-o/29/01/fc/28/caption.jpg?w=1200&h=-1&s=1"))
-                    .managerId(3L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(qalqilya);
 
             Hotel salfit = Hotel.builder()
@@ -230,7 +230,7 @@ class LoadDatabase {
                     .phoneNumber("+970-9-2511234").email("stay@salfitecoreteat.ps")
                     .coverImageUrl("https://scontent.fjrs25-1.fna.fbcdn.net/v/t39.30808-6/518456849_1186943310113801_838564493441982595_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=110&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=s7nvoWoMrswQ7kNvwF0f-9r&_nc_oc=AdpgUT6CYLQYlMPHeA00izCV355aEmtQ4-GsZw_Gg15wpMC8Xt9KxrcDZ17sgERMjsA&_nc_zt=23&_nc_ht=scontent.fjrs25-1.fna&_nc_gid=CvoLedeahQM5VWIds5b10w&_nc_ss=7a3a8&oh=00_Af2Dc2b9Kx1E9Kkz0LDSQkvtQw3aQjcSQF37aTqOoIbCNw&oe=69D5A4ED")
                     .galleryImageUrls(List.of("https://scontent.fjrs25-1.fna.fbcdn.net/v/t39.30808-6/518456849_1186943310113801_838564493441982595_n.jpg?stp=cp6_dst-jpg_tt6&_nc_cat=110&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=s7nvoWoMrswQ7kNvwF0f-9r&_nc_oc=AdpgUT6CYLQYlMPHeA00izCV355aEmtQ4-GsZw_Gg15wpMC8Xt9KxrcDZ17sgERMjsA&_nc_zt=23&_nc_ht=scontent.fjrs25-1.fna&_nc_gid=CvoLedeahQM5VWIds5b10w&_nc_ss=7a3a8&oh=00_Af2Dc2b9Kx1E9Kkz0LDSQkvtQw3aQjcSQF37aTqOoIbCNw&oe=69D5A4ED"))
-                    .managerId(1L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(salfit);
 
             hotelRepository.saveAll(hotels);
@@ -298,13 +298,19 @@ class LoadDatabase {
             org.example.rest.pricingrule.PricingRuleRepository pricingRuleRepository,
             org.example.rest.inventory.InventoryRepository inventoryRepository) {
         return args -> {
+
             if (roomRepository.count() > 0) {
                 log.info("Database already initialized (rooms exist), skipping rooms and bookings load");
                 return;
             }
 
-            Hotel grandPalace  = hotelRepository.findAll().stream().filter(h -> h.getName().equals("Grand Palace Nablus")).findFirst().orElse(null);
-            Hotel ramallahCity = hotelRepository.findAll().stream().filter(h -> h.getName().equals("Ramallah City Hotel")).findFirst().orElse(null);
+            Hotel grandPalace = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Grand Palace Nablus"))
+                    .findFirst().orElse(null);
+
+            Hotel ramallahCity = hotelRepository.findAll().stream()
+                    .filter(h -> h.getName().equals("Ramallah City Hotel"))
+                    .findFirst().orElse(null);
 
             if (grandPalace == null || ramallahCity == null) {
                 log.warn("Hotels not found — skipping rooms and bookings seed");
@@ -315,58 +321,148 @@ class LoadDatabase {
                     (amenityName, newAmenity) -> amenityRepository.findByName(amenityName)
                             .orElseGet(() -> amenityRepository.save(newAmenity));
 
-            org.example.rest.amenity.Amenity aWifi    = findOrCreate.apply("WiFi", org.example.rest.amenity.Amenity.builder().name("WiFi").description("High-speed wireless internet").iconCode("wifi").category(org.example.rest.amenity.AmenityCategory.WIFI).build());
-            org.example.rest.amenity.Amenity aTv      = findOrCreate.apply("Smart TV", org.example.rest.amenity.Amenity.builder().name("Smart TV").description("55-inch smart TV with streaming apps").iconCode("tv").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
-            org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar", org.example.rest.amenity.Amenity.builder().name("Minibar").description("Stocked minibar with beverages and snacks").iconCode("minibar").category(org.example.rest.amenity.AmenityCategory.ROOM_SERVICE).build());
-            org.example.rest.amenity.Amenity aAc      = findOrCreate.apply("Air Conditioning", org.example.rest.amenity.Amenity.builder().name("Air Conditioning").description("Climate-controlled room").iconCode("ac").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
-            org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony", org.example.rest.amenity.Amenity.builder().name("Balcony").description("Private balcony with mountain views").iconCode("balcony").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
-            org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub", org.example.rest.amenity.Amenity.builder().name("Bathtub").description("Luxury soaking bathtub").iconCode("bathtub").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
+            org.example.rest.amenity.Amenity aWifi = findOrCreate.apply("WiFi",
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("WiFi").description("High-speed wireless internet")
+                            .iconCode("wifi").category(org.example.rest.amenity.AmenityCategory.WIFI).build());
+
+            org.example.rest.amenity.Amenity aTv = findOrCreate.apply("Smart TV",
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Smart TV").description("55-inch smart TV with streaming apps")
+                            .iconCode("tv").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
+
+            org.example.rest.amenity.Amenity aMinibar = findOrCreate.apply("Minibar",
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Minibar").description("Stocked minibar with beverages and snacks")
+                            .iconCode("minibar").category(org.example.rest.amenity.AmenityCategory.ROOM_SERVICE).build());
+
+            org.example.rest.amenity.Amenity aAc = findOrCreate.apply("Air Conditioning",
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Air Conditioning").description("Climate-controlled room")
+                            .iconCode("ac").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
+
+            org.example.rest.amenity.Amenity aBalcony = findOrCreate.apply("Balcony",
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Balcony").description("Private balcony with mountain views")
+                            .iconCode("balcony").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
+
+            org.example.rest.amenity.Amenity aBathtub = findOrCreate.apply("Bathtub",
+                    org.example.rest.amenity.Amenity.builder()
+                            .name("Bathtub").description("Luxury soaking bathtub")
+                            .iconCode("bathtub").category(org.example.rest.amenity.AmenityCategory.OTHER).build());
 
             log.info("Room amenities ready (created or reused)");
 
             org.example.rest.cancellationpolicy.CancellationPolicy policyFlexible =
-                    cancellationPolicyRepository.findByHotel_IdAndName(grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE)
-                            .orElseGet(() -> { org.example.rest.cancellationpolicy.CancellationPolicy p = new org.example.rest.cancellationpolicy.CancellationPolicy(); p.setHotel(grandPalace); p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE); p.setDescription("Free cancellation if cancelled 7 or more days before check-in."); p.setDaysBeforeCheckin(7); p.setRefundPercentage(new BigDecimal("100.00")); return cancellationPolicyRepository.save(p); });
+                    cancellationPolicyRepository.findByHotel_IdAndName(
+                                    grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE)
+                            .orElseGet(() -> {
+                                org.example.rest.cancellationpolicy.CancellationPolicy p =
+                                        new org.example.rest.cancellationpolicy.CancellationPolicy();
+                                p.setHotel(grandPalace);
+                                p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.FLEXIBLE);
+                                p.setDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                                p.setDaysBeforeCheckin(7);
+                                p.setRefundPercentage(new BigDecimal("100.00"));
+                                return cancellationPolicyRepository.save(p);
+                            });
 
             org.example.rest.cancellationpolicy.CancellationPolicy policyStrict =
-                    cancellationPolicyRepository.findByHotel_IdAndName(grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT)
-                            .orElseGet(() -> { org.example.rest.cancellationpolicy.CancellationPolicy p = new org.example.rest.cancellationpolicy.CancellationPolicy(); p.setHotel(grandPalace); p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT); p.setDescription("No refund if cancelled fewer than 10 days before check-in."); p.setDaysBeforeCheckin(10); p.setRefundPercentage(new BigDecimal("0.00")); return cancellationPolicyRepository.save(p); });
+                    cancellationPolicyRepository.findByHotel_IdAndName(
+                                    grandPalace.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT)
+                            .orElseGet(() -> {
+                                org.example.rest.cancellationpolicy.CancellationPolicy p =
+                                        new org.example.rest.cancellationpolicy.CancellationPolicy();
+                                p.setHotel(grandPalace);
+                                p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.STRICT);
+                                p.setDescription("No refund if cancelled fewer than 10 days before check-in.");
+                                p.setDaysBeforeCheckin(10);
+                                p.setRefundPercentage(new BigDecimal("0.00"));
+                                return cancellationPolicyRepository.save(p);
+                            });
 
             org.example.rest.cancellationpolicy.CancellationPolicy policyModerate =
-                    cancellationPolicyRepository.findByHotel_IdAndName(ramallahCity.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE)
-                            .orElseGet(() -> { org.example.rest.cancellationpolicy.CancellationPolicy p = new org.example.rest.cancellationpolicy.CancellationPolicy(); p.setHotel(ramallahCity); p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE); p.setDescription("50% refund if cancelled 5 or more days before check-in."); p.setDaysBeforeCheckin(5); p.setRefundPercentage(new BigDecimal("50.00")); return cancellationPolicyRepository.save(p); });
+                    cancellationPolicyRepository.findByHotel_IdAndName(
+                                    ramallahCity.getId(), org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE)
+                            .orElseGet(() -> {
+                                org.example.rest.cancellationpolicy.CancellationPolicy p =
+                                        new org.example.rest.cancellationpolicy.CancellationPolicy();
+                                p.setHotel(ramallahCity);
+                                p.setName(org.example.rest.cancellationpolicy.CancellationPolicyName.MODERATE);
+                                p.setDescription("50% refund if cancelled 5 or more days before check-in.");
+                                p.setDaysBeforeCheckin(5);
+                                p.setRefundPercentage(new BigDecimal("50.00"));
+                                return cancellationPolicyRepository.save(p);
+                            });
 
             log.info("Cancellation policies ready (created or reused)");
 
             org.example.rest.room.Room deluxeKing = org.example.rest.room.Room.builder()
-                    .hotel(grandPalace).name("Deluxe King").roomType(org.example.rest.room.RoomType.DELUXE)
+                    .hotel(grandPalace).name("Deluxe King")
+                    .roomType(org.example.rest.room.RoomType.DELUXE)
                     .description("Spacious king room with mountain views and luxury amenities.")
                     .maxCapacity(2).totalRooms(10).basePrice(new BigDecimal("150.00"))
                     .bedType("King").active(true).cancellationPolicyId(policyFlexible.getId())
-                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBalcony))).build();
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBalcony)))
+                    .build();
 
             org.example.rest.room.Room standardTwin = org.example.rest.room.Room.builder()
-                    .hotel(grandPalace).name("Standard Twin").roomType(org.example.rest.room.RoomType.TWIN)
+                    .hotel(grandPalace).name("Standard Twin")
+                    .roomType(org.example.rest.room.RoomType.TWIN)
                     .description("Comfortable twin room with garden views.")
                     .maxCapacity(2).totalRooms(15).basePrice(new BigDecimal("90.00"))
                     .bedType("Twin").active(true).cancellationPolicyId(policyStrict.getId())
-                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc))).build();
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
+                    .build();
 
             org.example.rest.room.Room suite = org.example.rest.room.Room.builder()
-                    .hotel(ramallahCity).name("Executive Suite").roomType(org.example.rest.room.RoomType.SUITE)
+                    .hotel(ramallahCity).name("Executive Suite")
+                    .roomType(org.example.rest.room.RoomType.SUITE)
                     .description("Luxury suite with separate living area, bathtub, and city views.")
                     .maxCapacity(3).totalRooms(5).basePrice(new BigDecimal("250.00"))
                     .bedType("King").active(true).cancellationPolicyId(policyModerate.getId())
-                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBathtub))).build();
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aMinibar, aAc, aBathtub)))
+                    .build();
 
             org.example.rest.room.Room standardDouble = org.example.rest.room.Room.builder()
-                    .hotel(ramallahCity).name("Standard Double").roomType(org.example.rest.room.RoomType.DOUBLE)
+                    .hotel(ramallahCity).name("Standard Double")
+                    .roomType(org.example.rest.room.RoomType.DOUBLE)
                     .description("Modern double room in the heart of Ramallah.")
                     .maxCapacity(2).totalRooms(20).basePrice(new BigDecimal("80.00"))
                     .bedType("Double").active(true).cancellationPolicyId(policyModerate.getId())
-                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc))).build();
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
+                    .build();
 
-            List<org.example.rest.room.Room> savedRooms = roomRepository.saveAll(List.of(deluxeKing, standardTwin, suite, standardDouble));
+            org.example.rest.room.Room inactiveRoom1 = org.example.rest.room.Room.builder()
+                    .hotel(grandPalace)
+                    .name("Inactive Deluxe")
+                    .roomType(org.example.rest.room.RoomType.DELUXE)
+                    .description("Inactive room for testing booking restrictions.")
+                    .maxCapacity(2)
+                    .totalRooms(5)
+                    .basePrice(new BigDecimal("120.00"))
+                    .bedType("Queen")
+                    .active(false)
+                    .cancellationPolicyId(policyFlexible.getId())
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aTv, aAc)))
+                    .build();
+
+            org.example.rest.room.Room inactiveRoom2 = org.example.rest.room.Room.builder()
+                    .hotel(ramallahCity)
+                    .name("Inactive Double")
+                    .roomType(org.example.rest.room.RoomType.DOUBLE)
+                    .description("Inactive double room for testing.")
+                    .maxCapacity(2)
+                    .totalRooms(3)
+                    .basePrice(new BigDecimal("80.00"))
+                    .bedType("Twin")
+                    .active(false)
+                    .cancellationPolicyId(policyModerate.getId())
+                    .amenities(new java.util.HashSet<>(List.of(aWifi, aAc)))
+                    .build();
+
+            List<org.example.rest.room.Room> savedRooms = roomRepository.saveAll(
+                    List.of(deluxeKing, standardTwin, suite, standardDouble, inactiveRoom1, inactiveRoom2));
             log.info("Loaded {} rooms", savedRooms.size());
 
             org.example.rest.room.Room roomDeluxe = savedRooms.get(0);
@@ -374,67 +470,286 @@ class LoadDatabase {
             org.example.rest.room.Room roomSuite  = savedRooms.get(2);
             org.example.rest.room.Room roomDouble = savedRooms.get(3);
 
-            LocalDate today           = LocalDate.now();
-            LocalDate ninetyDaysAhead = today.plusDays(90);
+            LocalDate today = LocalDate.now();
+            LocalDate fourHundredDaysAhead = today.plusDays(400);
 
-            pricingRuleRepository.saveAll(List.of(
-                    org.example.rest.pricingrule.PricingRule.builder().room(roomDeluxe).name("Standard Rate").description("Standard nightly rate for Deluxe King").startDate(today).endDate(ninetyDaysAhead).pricePerNight(new BigDecimal("150.00")).priority(1).active(true).build(),
-                    org.example.rest.pricingrule.PricingRule.builder().room(roomTwin).name("Standard Rate").description("Standard nightly rate for Standard Twin").startDate(today).endDate(ninetyDaysAhead).pricePerNight(new BigDecimal("90.00")).priority(1).active(true).build(),
-                    org.example.rest.pricingrule.PricingRule.builder().room(roomSuite).name("Standard Rate").description("Standard nightly rate for Executive Suite").startDate(today).endDate(ninetyDaysAhead).pricePerNight(new BigDecimal("250.00")).priority(1).active(true).build(),
-                    org.example.rest.pricingrule.PricingRule.builder().room(roomDouble).name("Standard Rate").description("Standard nightly rate for Standard Double").startDate(today).endDate(ninetyDaysAhead).pricePerNight(new BigDecimal("80.00")).priority(1).active(true).build()
-            ));
-            log.info("Loaded 4 pricing rules");
+            List<org.example.rest.pricingrule.PricingRule> pricingRules = List.of(
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomDeluxe).name("Standard Rate")
+                            .description("Standard nightly rate for Deluxe King")
+                            .startDate(today).endDate(fourHundredDaysAhead)
+                            .pricePerNight(new BigDecimal("150.00")).priority(1).active(true).build(),
+
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomTwin).name("Standard Rate")
+                            .description("Standard nightly rate for Standard Twin")
+                            .startDate(today).endDate(fourHundredDaysAhead)
+                            .pricePerNight(new BigDecimal("90.00")).priority(1).active(true).build(),
+
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomSuite).name("Standard Rate")
+                            .description("Standard nightly rate for Executive Suite")
+                            .startDate(today).endDate(fourHundredDaysAhead)
+                            .pricePerNight(new BigDecimal("250.00")).priority(1).active(true).build(),
+
+                    org.example.rest.pricingrule.PricingRule.builder()
+                            .room(roomDouble).name("Standard Rate")
+                            .description("Standard nightly rate for Standard Double")
+                            .startDate(today).endDate(fourHundredDaysAhead)
+                            .pricePerNight(new BigDecimal("80.00")).priority(1).active(true).build()
+            );
+            pricingRuleRepository.saveAll(pricingRules);
+            log.info("Loaded {} pricing rules", pricingRules.size());
 
             List<org.example.rest.inventory.Inventory> inventories = new ArrayList<>();
-            for (org.example.rest.room.Room room : List.of(roomDeluxe, roomTwin, roomSuite, roomDouble)) {
-                for (int i = 0; i < 90; i++) {
-                    inventories.add(org.example.rest.inventory.Inventory.builder().room(room).date(today.plusDays(i)).totalRooms(room.getTotalRooms()).availableRooms(room.getTotalRooms()).build());
+            List<org.example.rest.room.Room> roomsToInventory = List.of(roomDeluxe, roomTwin, roomSuite, roomDouble);
+
+            for (org.example.rest.room.Room room : roomsToInventory) {
+                for (int i = 0; i < 400; i++) {
+                    inventories.add(org.example.rest.inventory.Inventory.builder()
+                            .room(room)
+                            .date(today.plusDays(i))
+                            .totalRooms(room.getTotalRooms())
+                            .availableRooms(room.getTotalRooms())
+                            .build());
                 }
             }
             inventoryRepository.saveAll(inventories);
-            log.info("Loaded {} inventory records (4 rooms x 90 days)", inventories.size());
+            log.info("Loaded {} inventory records ({} rooms x 400 days)", inventories.size(), roomsToInventory.size());
 
             if (bookingRepository.count() == 0) {
+
+                // regular users only in booking seed: 4L and 5L
                 Booking b1 = new Booking();
-                b1.setUserId(3L); b1.setRoom(roomDeluxe); b1.setNumberOfGuests(2); b1.setTotalPrice(450.00);
-                b1.setCheckInDate(today.plusDays(14)); b1.setCheckOutDate(today.plusDays(17));
-                b1.setBookingDate(LocalDateTime.now().minusDays(2)); b1.setStatus(BookingStatus.CONFIRMED);
+                b1.setUserId(5L);
+                b1.setRoom(roomDeluxe);
+                b1.setNumberOfGuests(2);
+                b1.setTotalPrice(450.00);
+                b1.setCheckInDate(today.plusDays(14));
+                b1.setCheckOutDate(today.plusDays(17));
+                b1.setBookingDate(LocalDateTime.now().minusDays(2));
+                b1.setStatus(BookingStatus.CONFIRMED);
                 b1.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b1.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
-                b1.setCancellationDaysBeforeCheckin(7); b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
+                b1.setCancellationDaysBeforeCheckin(7);
+                b1.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
                 Booking b2 = new Booking();
-                b2.setUserId(3L); b2.setRoom(roomSuite); b2.setNumberOfGuests(2); b2.setTotalPrice(500.00);
-                b2.setCheckInDate(today.plusDays(30)); b2.setCheckOutDate(today.plusDays(32));
-                b2.setBookingDate(LocalDateTime.now().minusDays(1)); b2.setStatus(BookingStatus.PENDING);
+                b2.setUserId(4L);
+                b2.setRoom(roomSuite);
+                b2.setNumberOfGuests(2);
+                b2.setTotalPrice(500.00);
+                b2.setCheckInDate(today.plusDays(30));
+                b2.setCheckOutDate(today.plusDays(32));
+                b2.setBookingDate(LocalDateTime.now().minusDays(1));
+                b2.setStatus(BookingStatus.PENDING);
                 b2.setCancellationPolicyName(CancellationPolicyName.MODERATE);
                 b2.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
-                b2.setCancellationDaysBeforeCheckin(5); b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
+                b2.setCancellationDaysBeforeCheckin(5);
+                b2.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
                 Booking b3 = new Booking();
-                b3.setUserId(2L); b3.setRoom(roomTwin); b3.setNumberOfGuests(2); b3.setTotalPrice(270.00);
-                b3.setCheckInDate(today.plusDays(40)); b3.setCheckOutDate(today.plusDays(43));
-                b3.setBookingDate(LocalDateTime.now().minusDays(5)); b3.setStatus(BookingStatus.CANCELLED);
+                b3.setUserId(5L);
+                b3.setRoom(roomTwin);
+                b3.setNumberOfGuests(2);
+                b3.setTotalPrice(270.00);
+                b3.setCheckInDate(today.plusDays(40));
+                b3.setCheckOutDate(today.plusDays(43));
+                b3.setBookingDate(LocalDateTime.now().minusDays(5));
+                b3.setStatus(BookingStatus.CANCELLED);
                 b3.setCancellationPolicyName(CancellationPolicyName.STRICT);
                 b3.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
-                b3.setCancellationDaysBeforeCheckin(10); b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
+                b3.setCancellationDaysBeforeCheckin(10);
+                b3.setCancellationRefundPercentage(new BigDecimal("0.00"));
                 b3.setRefundAmount(new BigDecimal("0.00"));
 
                 Booking b4 = new Booking();
-                b4.setUserId(1L); b4.setRoom(roomDouble); b4.setNumberOfGuests(2); b4.setTotalPrice(160.00);
-                b4.setCheckInDate(today.plusDays(50)); b4.setCheckOutDate(today.plusDays(52));
-                b4.setBookingDate(LocalDateTime.now().minusHours(3)); b4.setStatus(BookingStatus.CONFIRMED);
+                b4.setUserId(5L);
+                b4.setRoom(roomDouble);
+                b4.setNumberOfGuests(2);
+                b4.setTotalPrice(160.00);
+                b4.setCheckInDate(today.plusDays(50));
+                b4.setCheckOutDate(today.plusDays(52));
+                b4.setBookingDate(LocalDateTime.now().minusHours(3));
+                b4.setStatus(BookingStatus.CONFIRMED);
                 b4.setCancellationPolicyName(CancellationPolicyName.MODERATE);
                 b4.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
-                b4.setCancellationDaysBeforeCheckin(5); b4.setCancellationRefundPercentage(new BigDecimal("50.00"));
+                b4.setCancellationDaysBeforeCheckin(5);
+                b4.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
-                bookingRepository.saveAll(List.of(b1, b2, b3, b4));
-                log.info("Loaded 4 bookings");
+                Booking b5 = new Booking();
+                b5.setUserId(4L);
+                b5.setRoom(roomDouble);
+                b5.setNumberOfGuests(2);
+                b5.setTotalPrice(160.00);
+                b5.setCheckInDate(today.plusDays(50));
+                b5.setCheckOutDate(today.plusDays(55));
+                b5.setBookingDate(LocalDateTime.now().minusHours(6));
+                b5.setStatus(BookingStatus.CONFIRMED);
+                b5.setCancellationPolicyName(CancellationPolicyName.MODERATE);
+                b5.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
+                b5.setCancellationDaysBeforeCheckin(5);
+                b5.setCancellationRefundPercentage(new BigDecimal("50.00"));
 
-                for (int i = 14; i < 17; i++) { inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i)).ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); }); }
-                for (int i = 30; i < 32; i++) { inventoryRepository.findByRoomIdAndDate(roomSuite.getId(), today.plusDays(i)).ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); }); }
-                for (int i = 50; i < 52; i++) { inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i)).ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); }); }
+                Booking b6 = new Booking();
+                b6.setUserId(4L);
+                b6.setRoom(roomDeluxe);
+                b6.setNumberOfGuests(2);
+                b6.setTotalPrice(450.00);
+                b6.setCheckInDate(today.plusDays(14));
+                b6.setCheckOutDate(today.plusDays(17));
+                b6.setBookingDate(LocalDateTime.now().minusHours(10));
+                b6.setStatus(BookingStatus.PENDING);
+                b6.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b6.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b6.setCancellationDaysBeforeCheckin(7);
+                b6.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b7 = new Booking();
+                b7.setUserId(5L);
+                b7.setRoom(roomDeluxe);
+                b7.setNumberOfGuests(2);
+                b7.setTotalPrice(450.00);
+                b7.setCheckInDate(today.plusDays(14));
+                b7.setCheckOutDate(today.plusDays(17));
+                b7.setBookingDate(LocalDateTime.now().minusHours(11));
+                b7.setStatus(BookingStatus.PENDING);
+                b7.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b7.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b7.setCancellationDaysBeforeCheckin(7);
+                b7.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b8 = new Booking();
+                b8.setUserId(4L);
+                b8.setRoom(roomDeluxe);
+                b8.setNumberOfGuests(2);
+                b8.setTotalPrice(450.00);
+                b8.setCheckInDate(today.plusDays(14));
+                b8.setCheckOutDate(today.plusDays(17));
+                b8.setBookingDate(LocalDateTime.now().minusHours(12));
+                b8.setStatus(BookingStatus.PENDING);
+                b8.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b8.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b8.setCancellationDaysBeforeCheckin(7);
+                b8.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b9 = new Booking();
+                b9.setUserId(5L);
+                b9.setRoom(roomDeluxe);
+                b9.setNumberOfGuests(2);
+                b9.setTotalPrice(450.00);
+                b9.setCheckInDate(today.plusDays(14));
+                b9.setCheckOutDate(today.plusDays(17));
+                b9.setBookingDate(LocalDateTime.now().minusHours(13));
+                b9.setStatus(BookingStatus.PENDING);
+                b9.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b9.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b9.setCancellationDaysBeforeCheckin(7);
+                b9.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b10 = new Booking();
+                b10.setUserId(4L);
+                b10.setRoom(roomDeluxe);
+                b10.setNumberOfGuests(2);
+                b10.setTotalPrice(450.00);
+                b10.setCheckInDate(today.plusDays(14));
+                b10.setCheckOutDate(today.plusDays(17));
+                b10.setBookingDate(LocalDateTime.now().minusHours(14));
+                b10.setStatus(BookingStatus.PENDING);
+                b10.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b10.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b10.setCancellationDaysBeforeCheckin(7);
+                b10.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b11 = new Booking();
+                b11.setUserId(5L);
+                b11.setRoom(roomDeluxe);
+                b11.setNumberOfGuests(2);
+                b11.setTotalPrice(450.00);
+                b11.setCheckInDate(today.plusDays(14));
+                b11.setCheckOutDate(today.plusDays(17));
+                b11.setBookingDate(LocalDateTime.now().minusHours(15));
+                b11.setStatus(BookingStatus.PENDING);
+                b11.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b11.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b11.setCancellationDaysBeforeCheckin(7);
+                b11.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b12 = new Booking();
+                b12.setUserId(4L);
+                b12.setRoom(roomDeluxe);
+                b12.setNumberOfGuests(2);
+                b12.setTotalPrice(450.00);
+                b12.setCheckInDate(today.plusDays(14));
+                b12.setCheckOutDate(today.plusDays(17));
+                b12.setBookingDate(LocalDateTime.now().minusHours(16));
+                b12.setStatus(BookingStatus.PENDING);
+                b12.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b12.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b12.setCancellationDaysBeforeCheckin(7);
+                b12.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b13 = new Booking();
+                b13.setUserId(5L);
+                b13.setRoom(roomDeluxe);
+                b13.setNumberOfGuests(2);
+                b13.setTotalPrice(450.00);
+                b13.setCheckInDate(today.plusDays(14));
+                b13.setCheckOutDate(today.plusDays(17));
+                b13.setBookingDate(LocalDateTime.now().minusHours(17));
+                b13.setStatus(BookingStatus.PENDING);
+                b13.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b13.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b13.setCancellationDaysBeforeCheckin(7);
+                b13.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                Booking b14 = new Booking();
+                b14.setUserId(4L);
+                b14.setRoom(roomDeluxe);
+                b14.setNumberOfGuests(2);
+                b14.setTotalPrice(450.00);
+                b14.setCheckInDate(today.plusDays(14));
+                b14.setCheckOutDate(today.plusDays(17));
+                b14.setBookingDate(LocalDateTime.now().minusHours(18));
+                b14.setStatus(BookingStatus.PENDING);
+                b14.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
+                b14.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
+                b14.setCancellationDaysBeforeCheckin(7);
+                b14.setCancellationRefundPercentage(new BigDecimal("100.00"));
+
+                bookingRepository.saveAll(List.of(
+                        b1, b2, b3, b4, b5,
+                        b6, b7, b8, b9, b10, b11, b12, b13, b14
+                ));
+                log.info("Loaded 14 bookings");
+
+                for (int i = 14; i < 17; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i))
+                            .ifPresent(inv -> {
+                                for (int j = 0; j < 10; j++) {
+                                    inv.reserve(1);
+                                }
+                                inventoryRepository.save(inv);
+                            });
+                }
+
+                for (int i = 30; i < 32; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomSuite.getId(), today.plusDays(i))
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
+                }
+
+                for (int i = 50; i < 52; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
+                }
+
+                for (int i = 50; i < 55; i++) {
+                    inventoryRepository.findByRoomIdAndDate(roomDouble.getId(), today.plusDays(i))
+                            .ifPresent(inv -> { inv.reserve(1); inventoryRepository.save(inv); });
+                }
+
                 log.info("Inventory adjusted for active bookings");
+
             } else {
                 log.info("Bookings already exist, skipping booking seed");
             }
