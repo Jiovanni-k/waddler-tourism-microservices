@@ -1080,7 +1080,7 @@ class LoadDatabase {
                 b12.setCheckInDate(today.plusDays(14));
                 b12.setCheckOutDate(today.plusDays(17));
                 b12.setBookingDate(LocalDateTime.now().minusHours(17));
-                b12.setStatus(BookingStatus.CONFIRMED);
+                b12.setStatus(BookingStatus.PENDING);
                 b12.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b12.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b12.setCancellationDaysBeforeCheckin(7);
@@ -1094,7 +1094,7 @@ class LoadDatabase {
                 b13.setCheckInDate(today.plusDays(14));
                 b13.setCheckOutDate(today.plusDays(17));
                 b13.setBookingDate(LocalDateTime.now().minusHours(18));
-                b13.setStatus(BookingStatus.CONFIRMED);
+                b13.setStatus(BookingStatus.PENDING);
                 b13.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b13.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b13.setCancellationDaysBeforeCheckin(7);
@@ -1108,7 +1108,7 @@ class LoadDatabase {
                 b14.setCheckInDate(today.plusDays(14));
                 b14.setCheckOutDate(today.plusDays(17));
                 b14.setBookingDate(LocalDateTime.now().minusHours(10));
-                b14.setStatus(BookingStatus.CONFIRMED);
+                b14.setStatus(BookingStatus.PENDING);
                 b14.setCancellationPolicyName(CancellationPolicyName.FLEXIBLE);
                 b14.setCancellationPolicyDescription("Free cancellation if cancelled 7 or more days before check-in.");
                 b14.setCancellationDaysBeforeCheckin(7);
