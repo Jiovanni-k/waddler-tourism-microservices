@@ -125,6 +125,24 @@ public class UserSeeder {
                 userRepository.save(user);
                 log.info("Seeded SUSPENDED USER: 202303706@bethlehem.edu / User@1234");
             }
+
+            if (!userRepository.existsByEmail("raidazawahra@gmail.com")) {
+                AppUser manager = new AppUser();
+                manager.setEmail("raidazawahra@gmail.com");
+                manager.setPasswordHash(passwordEncoder.encode("Manager@123"));
+                manager.setFirstName("Raida");
+                manager.setLastName("Zawahra");
+                manager.setBirthDate(LocalDate.of(2000, 5, 15));
+                manager.setGender(UserGender.FEMALE);
+                manager.setMaritalStatus(MaritalStatus.SINGLE);
+                manager.setPassportId("MGR999");
+                manager.setPhone("+970592345678");
+                manager.setNationality("Palestinian");
+                manager.setRole(UserRole.HOTEL_MANAGER);
+                manager.setStatus(UserStatus.PENDING_APPROVAL);
+                userRepository.save(manager);
+                log.info("Seeded PENDING_APPROVAL HOTEL_MANAGER: raidazawahra@gmail.com / Manager@123");
+            }
         };
     }
 }
