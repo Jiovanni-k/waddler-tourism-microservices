@@ -1175,17 +1175,23 @@ class LoadDatabase {
     CommandLineRunner initPaymentsAndRefunds(
             PaymentRepository paymentRepository,
             RefundRepository refundRepository,
-            BookingRepository bookingRepository) {
+            BookingRepository bookingRepository,
+            UserRepository userRepository) {
         return args -> {
             if (paymentRepository.count() > 0) { log.info("Payments already exist, skipping"); return; }
 
             List<Booking> bookings = bookingRepository.findAll();
             if (bookings.isEmpty()) { log.warn("No bookings found — skipping payments seed"); return; }
 
-            Booking b1 = bookings.stream().filter(b -> b.getUserId().equals(3L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
-            Booking b2 = bookings.stream().filter(b -> b.getUserId().equals(3L) && b.getStatus() == BookingStatus.PENDING).findFirst().orElse(null);
+            Long salmaId    = userRepository.findByEmail("202302878@bethlehem.edu").map(u -> u.getId()).orElse(null);
+            Long giovanniId = userRepository.findByEmail("202404659@bethlehem.edu").map(u -> u.getId()).orElse(null);
+
+            if (salmaId == null || giovanniId == null) { log.warn("initPayments: users not found — skipping"); return; }
+
+            Booking b1 = bookings.stream().filter(b -> b.getUserId().equals(salmaId) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
+            Booking b2 = bookings.stream().filter(b -> b.getUserId().equals(salmaId) && b.getStatus() == BookingStatus.PENDING).findFirst().orElse(null);
             Booking b3 = bookings.stream().filter(b -> b.getStatus() == BookingStatus.CANCELLED).findFirst().orElse(null);
-            Booking b4 = bookings.stream().filter(b -> b.getUserId().equals(1L) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
+            Booking b4 = bookings.stream().filter(b -> b.getUserId().equals(giovanniId) && b.getStatus() == BookingStatus.CONFIRMED).findFirst().orElse(null);
 
             List<Payment> payments = new ArrayList<>();
 
@@ -1229,31 +1235,4 @@ class LoadDatabase {
         };
     }
 
-    @Bean
-    @Order(11)
-    CommandLineRunner initTestRefreshTokens(
-            org.example.rest.security.RefreshTokenRepository refreshTokenRepository,
-            org.example.rest.security.user.UserRepository userRepository) {
-        return args -> {
-            if (refreshTokenRepository.findByToken("expired-test-token").isEmpty()) {
-                userRepository.findByEmail("202303706@bethlehem.edu").ifPresent(user -> {
-                    refreshTokenRepository.save(new org.example.rest.security.RefreshToken(
-                            "expired-test-token", user,
-                            java.time.Instant.parse("2020-01-01T00:00:00Z")
-                    ));
-                    log.info("Seeded expired refresh token for testing");
-                });
-            }
-
-            if (refreshTokenRepository.findByToken("suspended-account-test-token").isEmpty()) {
-                userRepository.findByEmail("202303706@bethlehem.edu").ifPresent(user -> {
-                    refreshTokenRepository.save(new org.example.rest.security.RefreshToken(
-                            "suspended-account-test-token", user,
-                            java.time.Instant.now().plusSeconds(7L * 24 * 60 * 60)
-                    ));
-                    log.info("Seeded suspended account refresh token for testing");
-                });
-            }
-        };
-    }
 }
