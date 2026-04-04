@@ -42,11 +42,12 @@ public class BookingController {
 
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
     @GetMapping("/{id}")
-    public ResponseEntity<BookingResponseDto> getById(@PathVariable Long id) {
+    public ResponseEntity<BookingResponseDto> getById(@PathVariable String id) {
+        Long parsedId = parsePositiveId(id);
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
         if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
-        return ResponseEntity.ok(service.getById(id, currentUserId, role));
+        return ResponseEntity.ok(service.getById(parsedId, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('VIEW_BOOKING')")
@@ -107,43 +108,69 @@ public class BookingController {
     @PreAuthorize("hasAuthority('UPDATE_BOOKING')")
     @PutMapping("/{id}")
     public ResponseEntity<BookingResponseDto> update(
-            @PathVariable Long id,
+            @PathVariable String id,
             @Valid @RequestBody BookingRequestDto dto) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
         if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
-        return ResponseEntity.ok(service.update(id, dto, currentUserId, role));
+        Long parsedId = parsePositiveId(id);
+        return ResponseEntity.ok(service.update(parsedId, dto, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     @PatchMapping("/{id}/confirm")
-    public ResponseEntity<BookingResponseDto> confirm(@PathVariable Long id) {
+    public ResponseEntity<BookingResponseDto> confirm(@PathVariable String id) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
         if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
-        return ResponseEntity.ok(service.confirm(id, currentUserId, role));
+        Long parsedId = parsePositiveId(id);
+        return ResponseEntity.ok(service.confirm(parsedId, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('CONFIRM_BOOKING')")
     @PatchMapping("/{id}/complete")
-    public ResponseEntity<BookingResponseDto> complete(@PathVariable Long id) {
-        return ResponseEntity.ok(service.complete(id));
+    public ResponseEntity<BookingResponseDto> complete(@PathVariable String id) {
+        Long parsedId = parsePositiveId(id);
+        return ResponseEntity.ok(service.complete(parsedId));
     }
 
     @PreAuthorize("hasAuthority('CANCEL_BOOKING')")
     @PatchMapping("/{id}/cancel")
-    public ResponseEntity<BookingResponseDto> cancel(@PathVariable Long id) {
+    public ResponseEntity<BookingResponseDto> cancel(@PathVariable String id) {
         Long currentUserId = SecurityUtil.getCurrentUserId();
         String role = SecurityUtil.getCurrentUserRole();
         if (currentUserId == null || role == null) throw new IllegalArgumentException("Not authenticated");
-        return ResponseEntity.ok(service.cancel(id, currentUserId, role));
+        Long parsedId = parsePositiveId(id);
+        return ResponseEntity.ok(service.cancel(parsedId, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('DELETE_BOOKING')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable String id) {
+        Long parsedId = parsePositiveId(id);
+        service.delete(parsedId);
         return ResponseEntity.noContent().build();
+    }
+
+
+    private Long parsePositiveId(String rawId) {
+        if (rawId == null || rawId.isBlank()) {
+            throw new IllegalArgumentException("Invalid value for parameter 'id'");
+        }
+
+        if (!rawId.matches("\\d+")) {
+            throw new IllegalArgumentException("Invalid value for parameter 'id'");
+        }
+
+        try {
+            long parsed = Long.parseLong(rawId);
+            if (parsed <= 0) {
+                throw new IllegalArgumentException("Invalid value for parameter 'id'");
+            }
+            return parsed;
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Invalid value for parameter 'id'");
+        }
     }
 
     private Double parseDouble(String paramName, String value) {

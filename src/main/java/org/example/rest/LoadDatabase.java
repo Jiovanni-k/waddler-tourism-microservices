@@ -717,11 +717,40 @@ class LoadDatabase {
                 b14.setCancellationDaysBeforeCheckin(7);
                 b14.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
+                Booking b15 = new Booking();
+                b15.setUserId(4L);
+                b15.setRoom(roomTwin);
+                b15.setNumberOfGuests(2);
+                b15.setTotalPrice(180.00);
+                b15.setCheckInDate(today.minusDays(20));
+                b15.setCheckOutDate(today.minusDays(18));
+                b15.setBookingDate(LocalDateTime.now().minusDays(30));
+                b15.setStatus(BookingStatus.COMPLETED);
+                b15.setCancellationPolicyName(CancellationPolicyName.STRICT);
+                b15.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
+                b15.setCancellationDaysBeforeCheckin(10);
+                b15.setCancellationRefundPercentage(new BigDecimal("0.00"));
+
+                Booking b16 = new Booking();
+                b16.setUserId(5L);
+                b16.setRoom(roomSuite);
+                b16.setNumberOfGuests(2);
+                b16.setTotalPrice(500.00);
+                b16.setCheckInDate(today.minusDays(15));
+                b16.setCheckOutDate(today.minusDays(13));
+                b16.setBookingDate(LocalDateTime.now().minusDays(25));
+                b16.setStatus(BookingStatus.COMPLETED);
+                b16.setCancellationPolicyName(CancellationPolicyName.MODERATE);
+                b16.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
+                b16.setCancellationDaysBeforeCheckin(5);
+                b16.setCancellationRefundPercentage(new BigDecimal("50.00"));
+
                 bookingRepository.saveAll(List.of(
                         b1, b2, b3, b4, b5,
-                        b6, b7, b8, b9, b10, b11, b12, b13, b14
+                        b6, b7, b8, b9, b10, b11, b12, b13, b14,
+                        b15, b16
                 ));
-                log.info("Loaded 14 bookings");
+                log.info("Loaded 16 bookings");
 
                 for (int i = 14; i < 17; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i))

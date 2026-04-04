@@ -39,6 +39,7 @@ import org.example.rest.tablereservation.TableReservationNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.core.convert.ConversionFailedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -47,6 +48,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -145,6 +147,24 @@ public class GlobalExceptionHandler {
                 ErrorMessages.MALFORMED_JSON, request);
     }
 
+    @ExceptionHandler(ConversionFailedException.class)
+    public ResponseEntity<ApiError> handleConversionFailed(
+            ConversionFailedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
+                "Invalid value for request parameter or path variable", request);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNoResourceFound(
+            NoResourceFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
+                "Invalid request path", request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex, HttpServletRequest request) {
         logger.error("Internal server error at {}: {}", request.getRequestURI(), ex.getMessage(), ex);
@@ -153,7 +173,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({AccessDeniedException.class, BookingAccessDeniedException.class})
-    public ResponseEntity<ApiError> handleAccessDenied(RuntimeException ex, HttpServletRequest request) {
+    public ResponseEntity<ApiError> handleAccessDenied(Exception ex, HttpServletRequest request) {
         return build(
                 HttpStatus.FORBIDDEN,
                 "Access Denied",
