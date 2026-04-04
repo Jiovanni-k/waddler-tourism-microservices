@@ -12,6 +12,7 @@ public class UserProfileDto {
     @AllArgsConstructor
     @Builder
     public static class Response {
+        private Long id;
         private String email;
         private String firstName;
         private String lastName;
