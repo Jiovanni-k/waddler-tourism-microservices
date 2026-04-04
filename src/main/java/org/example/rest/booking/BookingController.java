@@ -131,7 +131,9 @@ public class BookingController {
     @PatchMapping("/{id}/complete")
     public ResponseEntity<BookingResponseDto> complete(@PathVariable String id) {
         Long parsedId = parsePositiveId(id);
-        return ResponseEntity.ok(service.complete(parsedId));
+        Long currentUserId = SecurityUtil.getCurrentUserId();
+        String role = SecurityUtil.getCurrentUserRole();
+        return ResponseEntity.ok(service.complete(parsedId, currentUserId, role));
     }
 
     @PreAuthorize("hasAuthority('CANCEL_BOOKING')")

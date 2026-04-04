@@ -33,7 +33,7 @@ public interface BookingService {
 
     BookingResponseDto update(Long id, BookingRequestDto dto, Long currentUserId, String role);
     BookingResponseDto confirm(Long id, Long currentUserId, String role);
-    BookingResponseDto complete(Long id);
+    BookingResponseDto complete(Long id, Long currentUserId, String role);
     BookingResponseDto cancel(Long id, Long currentUserId, String role);
 
     void delete(Long id);
