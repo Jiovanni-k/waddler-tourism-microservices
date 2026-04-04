@@ -25,36 +25,4 @@ public interface BookingRepository extends JpaRepository<Booking, Long>,
             @Param("userId") Long userId,
             @Param("hotelId") Long hotelId);
 
-
-    @Query("""
-    SELECT COUNT(b) > 0
-    FROM Booking b
-    WHERE b.room.id = :roomId
-      AND b.status IN :statuses
-      AND b.checkInDate < :checkOutDate
-      AND b.checkOutDate > :checkInDate
-""")
-    boolean existsOverlappingBooking(
-            @Param("roomId") Long roomId,
-            @Param("checkInDate") LocalDate checkInDate,
-            @Param("checkOutDate") LocalDate checkOutDate,
-            @Param("statuses") List<BookingStatus> statuses
-    );
-
-    @Query("""
-    SELECT COUNT(b) > 0
-    FROM Booking b
-    WHERE b.room.id = :roomId
-      AND b.id <> :bookingId
-      AND b.status IN :statuses
-      AND b.checkInDate < :checkOutDate
-      AND b.checkOutDate > :checkInDate
-""")
-    boolean existsOverlappingBookingExcludingCurrent(
-            @Param("bookingId") Long bookingId,
-            @Param("roomId") Long roomId,
-            @Param("checkInDate") LocalDate checkInDate,
-            @Param("checkOutDate") LocalDate checkOutDate,
-            @Param("statuses") List<BookingStatus> statuses
-    );
 }
