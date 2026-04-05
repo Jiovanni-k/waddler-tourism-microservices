@@ -3,12 +3,15 @@ package org.example.rest.inventory;
 import jakarta.persistence.*;
 import lombok.*;
 import org.example.rest.room.Room;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(
         name = "inventory",
         uniqueConstraints = @UniqueConstraint(
@@ -21,10 +24,13 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@ToString(exclude = "room")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Inventory {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -43,7 +49,12 @@ public class Inventory {
     @Version
     private Long version;
 
-    @UpdateTimestamp
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 
     public boolean hasAvailability(int requested) {
@@ -51,12 +62,10 @@ public class Inventory {
     }
 
     public void reserve(int count) {
-        if (!hasAvailability(count)) {
+        if (!hasAvailability(count))
             throw new IllegalStateException(
-                    "Not enough rooms available on " + date + " (requested=" + count
-                            + ", available=" + availableRooms + ")"
-            );
-        }
+                    "Not enough rooms available on " + date +
+                            " (requested=" + count + ", available=" + availableRooms + ")");
         this.availableRooms -= count;
     }
 

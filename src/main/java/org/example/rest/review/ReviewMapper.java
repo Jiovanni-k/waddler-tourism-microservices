@@ -13,6 +13,7 @@ public final class ReviewMapper {
 
     public static void apply(ReviewRequestDto dto, Review r) {
         if (dto == null || r == null) return;
+
         r.setRating(dto.getRating());
         r.setComment(dto.getComment());
         r.setPhotos(dto.getPhotos());
@@ -25,12 +26,6 @@ public final class ReviewMapper {
         ReviewResponseDto dto = new ReviewResponseDto();
 
         dto.setId(r.getId());
-        dto.setReviewerUserId(r.getReviewerUserId()); // uses convenience getter
-
-        if (r.getReviewer() != null) {
-            dto.setReviewerName(r.getReviewer().getFirstName() + " " + r.getReviewer().getLastName());
-        }
-
         dto.setTargetType(r.getTargetType());
         dto.setTargetId(r.getTargetId());
 
@@ -46,7 +41,10 @@ public final class ReviewMapper {
         dto.setCreatedAt(r.getCreatedAt());
         dto.setUpdatedAt(r.getUpdatedAt());
 
-        dto.setCanEdit(null);
+        if (r.getReviewer() != null) {
+            dto.setReviewerName(r.getReviewer().getFirstName()
+                    + " " + r.getReviewer().getLastName());
+        }
 
         return dto;
     }

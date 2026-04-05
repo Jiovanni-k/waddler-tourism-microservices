@@ -14,7 +14,6 @@ public class TableReservationResponseDto {
     private Long id;
     private String reservationCode;
 
-    // hotel info
     private Long hotelId;
     private String hotelName;
 

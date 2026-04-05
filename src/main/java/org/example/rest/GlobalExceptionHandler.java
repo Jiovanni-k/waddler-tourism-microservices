@@ -8,8 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 import org.example.rest.amenity.AmenityNotFoundException;
 import org.example.rest.amenity.DuplicateAmenityException;
-import org.example.rest.booking.BookingForbiddenActionException;
-import org.example.rest.booking.BookingNotFoundException;
+import org.example.rest.booking.*;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotFoundException;
 import org.example.rest.cancellationpolicy.CancellationPolicyNotBelongToHotelException;
 import org.example.rest.cancellationpolicy.DuplicateCancellationPolicyException;
@@ -40,6 +39,7 @@ import org.example.rest.tablereservation.TableReservationNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.springframework.core.convert.ConversionFailedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -47,13 +47,13 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    // ── 404 Not Found ─────────────────────────────────────────────────────────
 
     @ExceptionHandler({
             EventNotFoundException.class,
@@ -75,8 +75,6 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, ErrorMessages.NOT_FOUND, ex.getMessage(), request);
     }
 
-    // ── 400 Bad Request (forbidden actions) ───────────────────────────────────
-
     @ExceptionHandler({
             EventForbiddenActionException.class,
             EventReservationForbiddenActionException.class,
@@ -93,38 +91,32 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
     }
 
-    // ── 403 Forbidden (user not eligible) ───────────────────────────────────────
-
     @ExceptionHandler(ReviewNotEligibleException.class)
     public ResponseEntity<ApiError> handleNotEligible(ReviewNotEligibleException ex, HttpServletRequest request) {
         logger.warn("Review eligibility denied at {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.FORBIDDEN, ErrorMessages.FORBIDDEN, ex.getMessage(), request);
     }
 
-    // ── 409 Conflict ──────────────────────────────────────────────────────────
-
     @ExceptionHandler({
             AlreadyReviewedException.class,
             DuplicateAmenityException.class,
             DuplicateCancellationPolicyException.class,
             DuplicatePaymentException.class,
-            DuplicateRoomException.class
+            DuplicateRoomException.class,
+            BookingConflictException.class
     })
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);
     }
 
-    // ── 400 Bad Request ───────────────────────────────────────────────────────
-
     @ExceptionHandler({
             IllegalArgumentException.class,
+            InvalidPriceRangeException.class,
             AuthException.class
     })
     public ResponseEntity<ApiError> handleBadRequest(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
     }
-
-    // ── 400 Validation (@Valid failures) ──────────────────────────────────────
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -148,16 +140,30 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
-    // ── 400 Malformed JSON ────────────────────────────────────────────────────
-
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         logger.warn("Malformed request at {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
-                ErrorMessages.MALFORMED_JSON + ex.getMostSpecificCause().getMessage(), request);
+                ErrorMessages.MALFORMED_JSON, request);
     }
 
-    // ── 500 Generic fallback ──────────────────────────────────────────────────
+    @ExceptionHandler(ConversionFailedException.class)
+    public ResponseEntity<ApiError> handleConversionFailed(
+            ConversionFailedException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
+                "Invalid value for request parameter or path variable", request);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNoResourceFound(
+            NoResourceFoundException ex,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
+                "Invalid request path", request);
+    }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> handleGeneric(Exception ex, HttpServletRequest request) {
@@ -165,10 +171,34 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.INTERNAL_SERVER_ERROR,
                 ErrorMessages.SOMETHING_WENT_WRONG, request);
     }
-    // ── 403 authorization fails ──────────────────────────────────────────────────
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-        return build(HttpStatus.FORBIDDEN, "Access Denied", "You do not have permission to perform this action", request);
+
+    @ExceptionHandler({AccessDeniedException.class, BookingAccessDeniedException.class})
+    public ResponseEntity<ApiError> handleAccessDenied(Exception ex, HttpServletRequest request) {
+        return build(
+                HttpStatus.FORBIDDEN,
+                "Access Denied",
+                ex.getMessage() != null ? ex.getMessage() : "You do not have permission to perform this action",
+                request
+        );
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleMethodArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request
+    ) {
+        String parameterName = ex.getName();
+        String message = "Invalid value for parameter '" + parameterName + "'";
+
+        if ("page".equals(parameterName) || "size".equals(parameterName)) {
+            message = "Parameters 'page' and 'size' must be whole numbers";
+        } else if ("sortBy".equals(parameterName)) {
+            message = "Invalid sortBy value";
+        } else if ("sortDir".equals(parameterName)) {
+            message = "Invalid sortDir value";
+        }
+
+        return build(HttpStatus.BAD_REQUEST, "Bad Request", message, request);
     }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String message, HttpServletRequest request) {

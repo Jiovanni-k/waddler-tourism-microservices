@@ -26,7 +26,7 @@ public class ContactController {
     public ResponseEntity<ContactResponseDto.UserView> submit(
             @Valid @RequestBody ContactRequestDto dto
     ) {
-        Long userId = SecurityUtil.getCurrentUserId(); // null for guests
+        Long userId = SecurityUtil.getCurrentUserId();
         return ResponseEntity.status(HttpStatus.CREATED).body(service.submit(dto, userId));
     }
 

@@ -78,7 +78,6 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                 totalPoints, userId, bookingId, account.getPointsBalance(), account.getTier());
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public LoyaltyResponseDto.AccountView getAccount(Long userId) {
@@ -93,7 +92,7 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                     .tierDisplayName(LoyaltyTier.NONE.getDisplayName())
                     .pointsToNextTier(LoyaltyTier.BRONZE.getPointsRequired())
                     .status(LoyaltyStatus.ACTIVE)
-                    .createdAt(null) // not yet created
+                    .createdAt(null)
                     .build();
         }
 
@@ -131,7 +130,6 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                 page.isLast()
         );
     }
-
 
     private long calculatePointsToNextTier(long lifetimePoints) {
         if (lifetimePoints < 100)  return 100  - lifetimePoints;

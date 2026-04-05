@@ -14,7 +14,6 @@ import java.util.List;
 public class ReviewResponseDto {
 
     private Long id;
-    private Long reviewerUserId;
     private String reviewerName;
     private ReviewTargetType targetType;
     private Long targetId;

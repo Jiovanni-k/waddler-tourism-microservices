@@ -2,6 +2,7 @@ package org.example.rest.hotel;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.rest.amenity.AmenityDto;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -49,10 +50,14 @@ public class HotelController {
         return ResponseEntity.ok(service.searchHotels(q, PageRequest.of(page, size)));
     }
 
-
     @GetMapping("/{id}")
     public ResponseEntity<HotelResponseDto.DetailResponse> getHotel(@PathVariable Long id) {
         return ResponseEntity.ok(service.getHotelById(id));
+    }
+
+    @GetMapping("/{id}/amenities")
+    public ResponseEntity<List<AmenityDto>> getHotelAmenities(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getHotelAmenities(id));
     }
 
     @GetMapping("/my")
@@ -85,10 +90,6 @@ public class HotelController {
         return ResponseEntity.ok(service.updateHotel(id, dto, managerId));
     }
 
-    // ── HOTEL_MANAGER: soft-delete own hotel ─────────────────────────────────
-    // Service layer verifies the caller owns this hotel (or is an admin).
-    // managerId is taken from the JWT — NOT from request body or params.
-
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('DELETE_HOTEL')")
     public ResponseEntity<Void> deleteHotel(@PathVariable Long id) {
@@ -97,7 +98,6 @@ public class HotelController {
         service.deleteHotel(id, managerId);
         return ResponseEntity.noContent().build();
     }
-
 
     @GetMapping("/pending")
     @PreAuthorize("hasAuthority('APPROVE_HOTEL')")
@@ -109,6 +109,12 @@ public class HotelController {
     @PreAuthorize("hasAuthority('APPROVE_HOTEL')")
     public ResponseEntity<HotelResponseDto.DetailResponse> approveHotel(@PathVariable Long id) {
         return ResponseEntity.ok(service.approveHotel(id));
+    }
+
+    @PatchMapping("/{id}/reactivate")
+    @PreAuthorize("hasAuthority('APPROVE_HOTEL')")
+    public ResponseEntity<HotelResponseDto.DetailResponse> reactivateHotel(@PathVariable Long id) {
+        return ResponseEntity.ok(service.reactivateHotel(id));
     }
 
     @PatchMapping("/{id}/suspend")

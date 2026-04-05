@@ -2,6 +2,7 @@ package org.example.rest.room;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.rest.amenity.AmenityDto;
 import org.example.rest.PagedResponse;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.PageRequest;
@@ -14,6 +15,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -35,6 +37,13 @@ public class RoomController {
             @PathVariable Long hotelId,
             @PathVariable Long id) {
         return ResponseEntity.ok(roomService.getById(hotelId, id));
+    }
+
+    @GetMapping("/{id}/amenities")
+    public ResponseEntity<List<AmenityDto>> getRoomAmenities(
+            @PathVariable Long hotelId,
+            @PathVariable Long id) {
+        return ResponseEntity.ok(roomService.getRoomAmenities(hotelId, id));
     }
 
     @GetMapping
@@ -90,7 +99,6 @@ public class RoomController {
         if (Objects.isNull(managerId)) throw new IllegalArgumentException("Not authenticated");
         return ResponseEntity.ok(roomService.activate(hotelId, id, managerId));
     }
-
 
     @PatchMapping("/{id}/deactivate")
     @PreAuthorize("hasAuthority('UPDATE_ROOM')")

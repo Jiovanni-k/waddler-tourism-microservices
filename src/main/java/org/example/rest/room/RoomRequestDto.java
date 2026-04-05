@@ -39,9 +39,7 @@ public class RoomRequestDto {
 
     private Boolean active = true;
 
-    // optional cancellation policy from the hotel's available policies
     private Long cancellationPolicyId;
 
-    // IDs of amenities to attach to this room
     private Set<Long> amenityIds;
 }

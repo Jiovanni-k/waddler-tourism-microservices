@@ -66,12 +66,14 @@ public class ContactServiceImpl implements ContactService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ContactResponseDto.AdminView getById(Long id) {
         return mapper.toAdminView(repository.findById(id)
                 .orElseThrow(() -> new ContactNotFoundException(id)));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<ContactResponseDto.AdminView> list(ContactStatus status,
                                                             ContactPriority priority,
                                                             ContactCategory category,
@@ -94,6 +96,7 @@ public class ContactServiceImpl implements ContactService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<ContactResponseDto.UserView> getByUserId(Long userId) {
         return repository.findByUserId(userId)
                 .stream().map(mapper::toUserView).toList();
@@ -105,7 +108,6 @@ public class ContactServiceImpl implements ContactService {
         Contact contact = repository.findById(id)
                 .orElseThrow(() -> new ContactNotFoundException(id));
 
-        // Admin must use the /resolve endpoint to mark as RESOLVED — not this one
         if (Objects.equals(request.getStatus(), ContactStatus.RESOLVED))
             throw new IllegalArgumentException(
                     "To resolve a contact request, use the PATCH /contact/" + id + "/resolve endpoint. " +

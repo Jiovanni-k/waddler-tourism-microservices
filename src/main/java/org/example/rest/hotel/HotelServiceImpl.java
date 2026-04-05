@@ -1,8 +1,10 @@
 package org.example.rest.hotel;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.example.rest.amenity.AmenityDto;
+import org.example.rest.amenity.AmenityMapper;
 import org.example.rest.amenity.AmenityRepository;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
@@ -27,6 +29,7 @@ public class HotelServiceImpl implements HotelService {
     public HotelResponseDto.DetailResponse createHotel(HotelRequestDto.CreateRequest request, Long managerId) {
         Hotel hotel = HotelMapper.toEntity(request);
         hotel.setManagerId(managerId);
+
         hotel.setStatus(HotelStatus.PENDING_APPROVAL);
 
         if (Objects.nonNull(request.getAmenityIds())) {
@@ -60,11 +63,10 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public void deleteHotel(Long hotelId, Long managerId) {
         Hotel hotel = findAndVerifyOwnerOrAdmin(hotelId, managerId);
-        hotel.setStatus(HotelStatus.INACTIVE); // soft delete
+        hotel.setStatus(HotelStatus.INACTIVE);
         hotelRepository.save(hotel);
         log.info("Hotel soft-deleted: id={}, deletedBy={}", hotelId, managerId);
     }
-
 
     @Override
     @Transactional
@@ -95,7 +97,6 @@ public class HotelServiceImpl implements HotelService {
                 .stream().map(HotelMapper::toSummaryResponse).toList();
     }
 
-
     @Override
     public HotelResponseDto.DetailResponse approveHotel(Long hotelId) {
         Hotel hotel = findById(hotelId);
@@ -105,6 +106,16 @@ public class HotelServiceImpl implements HotelService {
         }
         hotel.setStatus(HotelStatus.ACTIVE);
         log.info("Hotel approved by admin: id={}, managerId={}", hotelId, hotel.getManagerId());
+        return HotelMapper.toDetailResponse(hotelRepository.save(hotel));
+    }
+
+    @Override
+    public HotelResponseDto.DetailResponse reactivateHotel(Long hotelId) {
+        Hotel hotel = findById(hotelId);
+        if (!Objects.equals(hotel.getStatus(), HotelStatus.SUSPENDED))
+            throw new IllegalStateException("Only SUSPENDED hotels can be reactivated");
+        hotel.setStatus(HotelStatus.ACTIVE);
+        log.info("Reactivated hotel id={}", hotelId);
         return HotelMapper.toDetailResponse(hotelRepository.save(hotel));
     }
 
@@ -128,6 +139,14 @@ public class HotelServiceImpl implements HotelService {
         log.debug("refreshAverageRating called for hotelId={}", hotelId);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<AmenityDto> getHotelAmenities(Long hotelId) {
+        Hotel hotel = findById(hotelId);
+        return hotel.getAmenities().stream()
+                .map(AmenityMapper::toDto)
+                .toList();
+    }
 
     private Hotel findById(Long hotelId) {
         return hotelRepository.findById(hotelId)

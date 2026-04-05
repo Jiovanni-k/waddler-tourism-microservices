@@ -14,6 +14,5 @@ public class RefundRequestDto {
     @NotNull(message = "Payment ID is required")
     private Long paymentId;
 
-    // optional reason for the refund
     private String reason;
 }

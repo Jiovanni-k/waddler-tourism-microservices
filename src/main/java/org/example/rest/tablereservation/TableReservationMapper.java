@@ -45,7 +45,6 @@ public class TableReservationMapper {
         return dto;
     }
 
-    // auto-generate a short unique reservation code e.g. "TR-A1B2C3D4"
     private String generateCode() {
         return "TR-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
     }

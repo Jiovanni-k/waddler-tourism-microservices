@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.rest.PagedResponse;
 import org.example.rest.amenity.Amenity;
+import org.example.rest.amenity.AmenityDto;
+import org.example.rest.amenity.AmenityMapper;
 import org.example.rest.amenity.AmenityNotFoundException;
 import org.example.rest.amenity.AmenityRepository;
 import org.example.rest.booking.Booking;
@@ -67,6 +69,7 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RoomResponseDto getById(Long hotelId, Long id) {
         if (!hotelRepository.existsById(hotelId))
             throw new HotelNotFoundException(hotelId);
@@ -78,6 +81,7 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<RoomResponseDto> list(
             Long hotelId, String name, RoomType roomType, Boolean active,
             String bedType, Integer minCapacity, BigDecimal minPrice,
@@ -145,7 +149,8 @@ public class RoomServiceImpl implements RoomService {
         verifyOwnership(room.getHotel(), managerId);
 
         if (Boolean.TRUE.equals(room.getActive()))
-            throw new RoomHasActiveBookingsException(id); // reuse — already has structured message
+            throw new IllegalStateException("Room id=" + id + " is already active");
+
         room.setActive(true);
         log.info("Activated room id={} by managerId={}", id, managerId);
         return roomMapper.toResponseDto(roomRepository.save(room));
@@ -195,6 +200,15 @@ public class RoomServiceImpl implements RoomService {
         }
 
         return roomMapper.toResponseDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AmenityDto> getRoomAmenities(Long hotelId, Long roomId) {
+        Room room = findAndValidateOwnership(hotelId, roomId);
+        return room.getAmenities().stream()
+                .map(AmenityMapper::toDto)
+                .toList();
     }
 
     private void verifyOwnership(Hotel hotel, Long managerId) {

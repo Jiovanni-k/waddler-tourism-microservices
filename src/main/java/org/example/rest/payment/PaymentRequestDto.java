@@ -27,8 +27,5 @@ public class PaymentRequestDto {
     @NotNull(message = "Payment method is required")
     private PaymentMethod paymentMethod;
 
-    // For SPLIT payments only — JSON array of {userId, amount}
-    // Example: [{"userId": 1, "amount": 50.00}, {"userId": 2, "amount": 50.00}]
-    // Required when paymentMethod = SPLIT
     private String splitBetweenUsers;
 }

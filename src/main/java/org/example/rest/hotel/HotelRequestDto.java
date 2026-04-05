@@ -93,8 +93,6 @@ public class HotelRequestDto {
 
         private List<String> galleryImageUrls;
 
-        private HotelStatus status;
-
         private Set<Long> amenityIds;
     }
 }

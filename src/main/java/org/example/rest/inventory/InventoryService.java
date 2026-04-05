@@ -1,11 +1,14 @@
 package org.example.rest.inventory;
 
+import org.example.rest.PagedResponse;
+import org.springframework.data.domain.Pageable;
+
 import java.time.LocalDate;
 import java.util.List;
 
 public interface InventoryService {
 
-    InventoryResponseDto create(InventoryRequestDto dto);
+    InventoryResponseDto create(Long hotelId, Long roomId, Long managerId, InventoryRequestDto dto);
 
     InventoryResponseDto getById(Long id);
 
@@ -15,7 +18,7 @@ public interface InventoryService {
 
     List<InventoryResponseDto> getByRoomAndDateRange(Long roomId, LocalDate dateFrom, LocalDate dateTo);
 
-    InventoryResponseDto update(Long id, InventoryRequestDto dto);
+    InventoryResponseDto update(Long hotelId, Long roomId, Long id, Long managerId, InventoryRequestDto dto);
 
     InventoryResponseDto reserve(Long roomId, LocalDate date, int count);
 
@@ -23,8 +26,5 @@ public interface InventoryService {
 
     void delete(Long id);
 
-    org.example.rest.PagedResponse<InventoryResponseDto> list(Long roomId,
-                                                              java.time.LocalDate dateFrom,
-                                                              java.time.LocalDate dateTo,
-                                                              org.springframework.data.domain.Pageable pageable);
+    PagedResponse<InventoryResponseDto> list(Long roomId, LocalDate dateFrom, LocalDate dateTo, Pageable pageable);
 }

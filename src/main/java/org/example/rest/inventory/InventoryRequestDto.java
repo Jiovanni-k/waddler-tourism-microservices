@@ -12,9 +12,6 @@ import java.time.LocalDate;
 @Builder
 public class InventoryRequestDto {
 
-    @NotNull(message = "Room ID is required")
-    private Long roomId;
-
     @NotNull(message = "Date is required")
     @FutureOrPresent(message = "Date must be today or in the future")
     private LocalDate date;

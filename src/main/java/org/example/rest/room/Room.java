@@ -7,9 +7,10 @@ import org.example.rest.amenity.Amenity;
 import org.example.rest.booking.Booking;
 import org.example.rest.hotel.Hotel;
 import org.example.rest.inventory.Inventory;
-import org.example.rest.pricingRule.PricingRule;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.example.rest.pricingrule.PricingRule;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Set;
 
 @Entity
+@EntityListeners(AuditingEntityListener.class)
 @Table(name = "rooms")
 @Getter
 @Setter
@@ -38,8 +40,6 @@ public class Room {
     @JoinColumn(name = "hotel_id", nullable = false)
     private Hotel hotel;
 
-    // cancellation policy assigned to this room — plain ID, no JPA relation
-    // policy belongs to the hotel, room just references it by ID
     @Column(name = "cancellation_policy_id")
     private Long cancellationPolicyId;
 
@@ -70,9 +70,6 @@ public class Room {
     @Builder.Default
     private Boolean active = true;
 
-    // room-level amenities (TV, minibar, AC, balcony, etc.)
-    // separate join table from hotel_amenities
-    // no cascade — amenities have their own lifecycle and already exist
     @ManyToMany
     @JoinTable(
             name = "room_amenities",
@@ -94,14 +91,13 @@ public class Room {
     @Builder.Default
     private List<Booking> bookings = new ArrayList<>();
 
-    @CreationTimestamp
-    @Column(updatable = false)
+    @CreatedDate
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+    @LastModifiedDate
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
-
-    // ── helpers ───────────────────────────────────────────────────────────────
 
     public void addAmenity(Amenity amenity) {
         amenities.add(amenity);

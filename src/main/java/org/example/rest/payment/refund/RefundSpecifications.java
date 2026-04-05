@@ -13,7 +13,8 @@ public final class RefundSpecifications {
 
     public static Specification<Refund> hasPaymentId(Long paymentId) {
         return (root, query, cb) ->
-                paymentId == null ? null : cb.equal(root.get("paymentId"), paymentId);
+                paymentId == null ? null
+                        : cb.equal(root.join("payment", JoinType.INNER).get("id"), paymentId);
     }
 
     public static Specification<Refund> hasUserId(Long userId) {

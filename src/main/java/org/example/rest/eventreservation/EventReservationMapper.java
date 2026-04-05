@@ -12,9 +12,12 @@ public class EventReservationMapper {
         EventReservation reservation = new EventReservation();
         reservation.setReservationCode(generateCode());
         reservation.setEvent(event);
-        reservation.setParticipantsCount(dto.getParticipantsCount() != null ? dto.getParticipantsCount() : 1);
-        reservation.setTotalAmount(dto.getTotalAmount());
-        reservation.setCurrency(dto.getCurrency() != null ? dto.getCurrency() : "USD");
+        int participants = dto.getParticipantsCount() != null ? dto.getParticipantsCount() : 1;
+        reservation.setParticipantsCount(participants);
+        java.math.BigDecimal calculatedAmount = java.math.BigDecimal.valueOf(event.getPrice())
+                .multiply(java.math.BigDecimal.valueOf(participants));
+        reservation.setTotalAmount(calculatedAmount);
+        reservation.setCurrency(event.getCurrency() != null ? event.getCurrency() : "USD");
         reservation.setAgeRestriction(dto.getAgeRestriction() != null ? dto.getAgeRestriction() : AgeRestriction.ALL_AGES);
         reservation.setMinAge(dto.getMinAge());
         reservation.setMeetingPoint(dto.getMeetingPoint());
@@ -26,7 +29,6 @@ public class EventReservationMapper {
     public EventReservationResponseDto toResponseDto(EventReservation reservation) {
         EventReservationResponseDto dto = new EventReservationResponseDto();
         dto.setId(reservation.getId());
-        dto.setUserId(reservation.getUserId());
         dto.setReservationCode(reservation.getReservationCode());
         dto.setEventId(reservation.getEvent().getId());
         dto.setEventTitle(reservation.getEvent().getTitle());

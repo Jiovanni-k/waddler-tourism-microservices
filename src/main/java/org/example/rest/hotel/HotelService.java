@@ -1,5 +1,6 @@
 package org.example.rest.hotel;
 
+import org.example.rest.amenity.AmenityDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -21,7 +22,6 @@ public interface HotelService {
 
     Page<HotelResponseDto.SummaryResponse> searchHotels(String query, Pageable pageable);
 
-
     List<HotelResponseDto.SummaryResponse> getHotelsByManager(Long managerId);
 
     void refreshAverageRating(Long hotelId);
@@ -30,5 +30,9 @@ public interface HotelService {
 
     HotelResponseDto.DetailResponse suspendHotel(Long hotelId);
 
+    HotelResponseDto.DetailResponse reactivateHotel(Long hotelId);
+
     List<HotelResponseDto.SummaryResponse> getPendingHotels();
+
+    List<AmenityDto> getHotelAmenities(Long hotelId);
 }

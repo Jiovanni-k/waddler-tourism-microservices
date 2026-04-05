@@ -100,11 +100,13 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PaymentResponseDto getById(Long paymentId) {
         return paymentMapper.toDto(findOrThrow(paymentId));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PaymentResponseDto getByCode(String paymentCode) {
         return paymentMapper.toDto(
                 paymentRepository.findByPaymentCode(paymentCode)
@@ -112,6 +114,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<PaymentResponseDto> list(
             Long userId, Long bookingId, PaymentStatus status, PaymentMethod paymentMethod,
             Boolean fraudFlag, LocalDateTime dateFrom, LocalDateTime dateTo,
@@ -135,6 +138,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<PaymentResponseDto> listByHotelIds(
             List<Long> hotelIds, Long bookingId, PaymentStatus status, PaymentMethod paymentMethod,
             Boolean fraudFlag, LocalDateTime dateFrom, LocalDateTime dateTo,
@@ -155,6 +159,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<PaymentResponseDto> getUserPaymentHistory(Long userId, Pageable pageable) {
         return toPagedResponse(paymentRepository.findByUserId(userId, pageable));
     }
@@ -180,13 +185,13 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<PaymentResponseDto> getFlaggedPayments(PaymentStatus status, Pageable pageable) {
         Specification<Payment> spec = Specification
                 .where(PaymentSpecifications.isFlagged(true))
                 .and(PaymentSpecifications.hasStatus(status));
         return toPagedResponse(paymentRepository.findAll(spec, pageable));
     }
-
 
     private Payment simulateMockGateway(Payment payment) {
         payment.setPaymentIntentId(generatePaymentIntentId());

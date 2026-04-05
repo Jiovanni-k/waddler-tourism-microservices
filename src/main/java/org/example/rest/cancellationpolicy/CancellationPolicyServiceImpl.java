@@ -27,7 +27,6 @@ public class CancellationPolicyServiceImpl implements CancellationPolicyService 
     private final HotelRepository hotelRepository;
     private final RoomRepository roomRepository;
 
-
     @Override
     @Transactional
     public CancellationPolicyResponseDto create(Long hotelId, Long managerId, CancellationPolicyRequestDto dto) {
@@ -47,6 +46,7 @@ public class CancellationPolicyServiceImpl implements CancellationPolicyService 
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CancellationPolicyResponseDto getById(Long hotelId, Long id) {
         if (!hotelRepository.existsById(hotelId))
             throw new HotelNotFoundException(hotelId);
@@ -61,6 +61,7 @@ public class CancellationPolicyServiceImpl implements CancellationPolicyService 
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<CancellationPolicyResponseDto> list(
             Long hotelId,
             CancellationPolicyName name,

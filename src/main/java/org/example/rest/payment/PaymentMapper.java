@@ -29,7 +29,6 @@ public class PaymentMapper {
         PaymentResponseDto dto = new PaymentResponseDto();
         dto.setId(payment.getId());
         dto.setPaymentCode(payment.getPaymentCode());
-        dto.setUserId(payment.getUserId());
         dto.setBookingId(payment.getBooking().getId());
         dto.setAmount(payment.getAmount());
         dto.setCurrency(payment.getCurrency());

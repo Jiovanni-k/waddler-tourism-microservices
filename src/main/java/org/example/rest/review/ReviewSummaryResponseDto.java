@@ -14,5 +14,5 @@ public class ReviewSummaryResponseDto {
 
     private Double avgRating;
     private Long count;
-    private Map<Integer, Long> breakdown; // 1..5 -> count
+    private Map<Integer, Long> breakdown;
 }

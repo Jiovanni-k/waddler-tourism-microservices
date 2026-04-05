@@ -41,7 +41,7 @@ public class EventRequestDto {
 
     @NotBlank(message = "City is required")
     @Size(max = 255, message = "City must not exceed 255 characters")
-    private String city;    // TODO: default to hotel's city in service layer if not provided
+    private String city;
 
     @NotNull(message = "Price is required")
     @Min(value = 0, message = "Price must be 0 or greater")

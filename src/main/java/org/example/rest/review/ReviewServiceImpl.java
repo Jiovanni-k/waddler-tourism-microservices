@@ -94,11 +94,13 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<ReviewResponseDto> listByHotel(Long hotelId, ReviewSort sort, Pageable pageable) {
         return listByTarget(ReviewTargetType.HOTEL, hotelId, sort, pageable);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PagedResponse<ReviewResponseDto> listByEvent(Long eventId, ReviewSort sort, Pageable pageable) {
         return listByTarget(ReviewTargetType.EVENT, eventId, sort, pageable);
     }
@@ -135,6 +137,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ReviewSummaryResponseDto summary(ReviewTargetType type, Long targetId) {
         long count = repo.countByTargetTypeAndTargetIdAndStatus(type, targetId, ReviewStatus.PUBLISHED);
 

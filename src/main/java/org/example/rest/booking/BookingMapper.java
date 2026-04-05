@@ -15,7 +15,6 @@ public class BookingMapper {
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
         booking.setNumberOfGuests(dto.getNumberOfGuests());
-        booking.setTotalPrice(dto.getTotalPrice());
         booking.setBookingDate(LocalDateTime.now());
         booking.setStatus(BookingStatus.PENDING);
         return booking;
@@ -24,9 +23,7 @@ public class BookingMapper {
     public BookingResponseDto toResponseDto(Booking booking) {
         BookingResponseDto dto = new BookingResponseDto();
         dto.setId(booking.getId());
-        dto.setUserId(booking.getUserId());
 
-        // room info — may be null if the room was deleted
         Room room = booking.getRoom();
         if (room != null) {
             dto.setRoomId(room.getId());

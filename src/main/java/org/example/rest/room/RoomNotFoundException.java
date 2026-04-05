@@ -1,7 +1,9 @@
 package org.example.rest.room;
 
+import org.example.rest.ErrorMessages;
+
 public class RoomNotFoundException extends RuntimeException {
     public RoomNotFoundException(Long id) {
-        super("Room not found with id: " + id);
+        super(ErrorMessages.roomNotFound(id));
     }
 }

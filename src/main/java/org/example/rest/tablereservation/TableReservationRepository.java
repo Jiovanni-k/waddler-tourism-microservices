@@ -7,12 +7,13 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-// i have added extra methods ,if we do not use them i can remove them later 3adi
 @Repository
 public interface TableReservationRepository extends JpaRepository<TableReservation, Long>,
         JpaSpecificationExecutor<TableReservation> {
 
     Optional<TableReservation> findByReservationCode(String reservationCode);
+
+    List<TableReservation> findByUserId(Long userId);
     List<TableReservation> findByHotelId(Long hotelId);
     List<TableReservation> findByHotelIdAndReservationDateTimeBetween(Long hotelId, LocalDateTime start, LocalDateTime end);
     List<TableReservation> findByHotelIdAndStatus(Long hotelId, TableReservationStatus status);

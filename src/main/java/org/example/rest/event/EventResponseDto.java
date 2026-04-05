@@ -14,7 +14,6 @@ public class EventResponseDto {
 
     private Long id;
     private Long hotelId;
-    private Long createdBy;
 
     private String title;
     private String description;

@@ -1,12 +1,13 @@
 package org.example.rest.booking;
 
+import jakarta.persistence.criteria.JoinType;
 import org.example.rest.cancellationpolicy.CancellationPolicyName;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Objects;
 
-public class BookingSpecification {
+public class    BookingSpecification {
 
     public static Specification<Booking> hasUserId(Long userId) {
         return (root, query, cb) -> Objects.isNull(userId) ? null
@@ -20,7 +21,7 @@ public class BookingSpecification {
 
     public static Specification<Booking> hasHotelId(Long hotelId) {
         return (root, query, cb) -> Objects.isNull(hotelId) ? null
-                : cb.equal(root.join("room").join("hotel").get("id"), hotelId);
+                : cb.equal(root.join("room", JoinType.INNER).join("hotel", JoinType.INNER).get("id"), hotelId);
     }
 
     public static Specification<Booking> minPrice(Double minPrice) {
@@ -36,7 +37,7 @@ public class BookingSpecification {
     public static Specification<Booking> hasHotelIdIn(List<Long> hotelIds) {
         return (root, query, cb) -> {
             if (hotelIds == null || hotelIds.isEmpty()) return cb.disjunction();
-            return root.join("room").join("hotel").get("id").in(hotelIds);
+            return root.join("room", JoinType.INNER).join("hotel", JoinType.INNER).get("id").in(hotelIds);
         };
     }
 
