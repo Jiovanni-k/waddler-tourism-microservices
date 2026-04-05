@@ -103,8 +103,6 @@ public class EventServiceImplTest {
         requestDto.setCurrency("USD");
     }
 
-    // ========== CREATE EVENT TESTS ==========
-
     @Test
     void testCreateEvent_Success() {
         Long hotelId = 1L;
@@ -207,8 +205,6 @@ public class EventServiceImplTest {
         }
     }
 
-    // ========== UPDATE EVENT TESTS ==========
-
     @Test
     void testUpdateEvent_Success() {
         Long eventId = 1L;
@@ -298,8 +294,6 @@ public class EventServiceImplTest {
         }
     }
 
-    // ========== PUBLISH EVENT TESTS ==========
-
     @Test
     void testPublish_Success() {
         Long eventId = 1L;
@@ -352,8 +346,6 @@ public class EventServiceImplTest {
                 () -> service.publish(eventId, managerId));
     }
 
-    // ========== CANCEL EVENT TESTS ==========
-
     @Test
     void testCancel_Success() {
         Long eventId = 1L;
@@ -361,7 +353,6 @@ public class EventServiceImplTest {
 
         event.setStatus(EventStatus.PUBLISHED);
 
-        // Mock the cancelled event with CANCELLED status
         Event cancelledEvent = new Event();
         cancelledEvent.setId(eventId);
         cancelledEvent.setHotel(hotel);
@@ -377,7 +368,6 @@ public class EventServiceImplTest {
         cancelledEvent.setCurrency("USD");
         cancelledEvent.setStatus(EventStatus.CANCELLED);
 
-        // Mock other published events (suggestions for user)
         Event otherEvent = new Event();
         otherEvent.setId(2L);
         otherEvent.setHotel(hotel);
@@ -389,9 +379,8 @@ public class EventServiceImplTest {
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(event));
         when(eventRepository.save(any(Event.class))).thenReturn(cancelledEvent);
 
-        // Return OTHER events (not the cancelled one)
         when(eventRepository.findByHotel_IdAndStatus(hotel.getId(), EventStatus.PUBLISHED))
-                .thenReturn(List.of(otherEvent)); // Return different event, not the cancelled one
+                .thenReturn(List.of(otherEvent));
 
         when(eventReservationRepository.findByEvent_IdAndStatus(eventId, EventReservationStatus.CONFIRMED))
                 .thenReturn(List.of());
@@ -445,8 +434,6 @@ public class EventServiceImplTest {
                 () -> service.cancel(eventId, managerId));
     }
 
-    // ========== DELETE EVENT TESTS ==========
-
     @Test
     void testDelete_Success() {
         Long eventId = 1L;
@@ -493,8 +480,6 @@ public class EventServiceImplTest {
         }
     }
 
-    // ========== GET BY ID TESTS ==========
-
     @Test
     void testGetById_Success() {
         Long eventId = 1L;
@@ -518,8 +503,6 @@ public class EventServiceImplTest {
         assertThrows(EventNotFoundException.class,
                 () -> service.getById(eventId));
     }
-
-    // ========== LIST TESTS ==========
 
     @Test
     void testList_Success() {
