@@ -717,40 +717,11 @@ class LoadDatabase {
                 b14.setCancellationDaysBeforeCheckin(7);
                 b14.setCancellationRefundPercentage(new BigDecimal("100.00"));
 
-                Booking b15 = new Booking();
-                b15.setUserId(4L);
-                b15.setRoom(roomTwin);
-                b15.setNumberOfGuests(2);
-                b15.setTotalPrice(180.00);
-                b15.setCheckInDate(today.minusDays(20));
-                b15.setCheckOutDate(today.minusDays(18));
-                b15.setBookingDate(LocalDateTime.now().minusDays(30));
-                b15.setStatus(BookingStatus.COMPLETED);
-                b15.setCancellationPolicyName(CancellationPolicyName.STRICT);
-                b15.setCancellationPolicyDescription("No refund if cancelled fewer than 10 days before check-in.");
-                b15.setCancellationDaysBeforeCheckin(10);
-                b15.setCancellationRefundPercentage(new BigDecimal("0.00"));
-
-                Booking b16 = new Booking();
-                b16.setUserId(5L);
-                b16.setRoom(roomSuite);
-                b16.setNumberOfGuests(2);
-                b16.setTotalPrice(500.00);
-                b16.setCheckInDate(today.minusDays(15));
-                b16.setCheckOutDate(today.minusDays(13));
-                b16.setBookingDate(LocalDateTime.now().minusDays(25));
-                b16.setStatus(BookingStatus.COMPLETED);
-                b16.setCancellationPolicyName(CancellationPolicyName.MODERATE);
-                b16.setCancellationPolicyDescription("50% refund if cancelled 5 or more days before check-in.");
-                b16.setCancellationDaysBeforeCheckin(5);
-                b16.setCancellationRefundPercentage(new BigDecimal("50.00"));
-
                 bookingRepository.saveAll(List.of(
                         b1, b2, b3, b4, b5,
-                        b6, b7, b8, b9, b10, b11, b12, b13, b14,
-                        b15, b16
+                        b6, b7, b8, b9, b10, b11, b12, b13, b14
                 ));
-                log.info("Loaded 16 bookings");
+                log.info("Loaded 14 bookings");
 
                 for (int i = 14; i < 17; i++) {
                     inventoryRepository.findByRoomIdAndDate(roomDeluxe.getId(), today.plusDays(i))
@@ -809,6 +780,7 @@ class LoadDatabase {
 
             List<Event> events = new ArrayList<>();
 
+            // ─── e1: Grand Palace Nablus - PUBLISHED ───────────────────────────────────
             Event e1 = new Event(); e1.setHotel(grandPalace); e1.setCreatedBy(creator1);
             e1.setTitle("Nablus Cultural Night");
             e1.setDescription("An enchanting evening celebrating the rich cultural heritage of Nablus. Guests will enjoy live dabke performances, traditional Palestinian music played on the oud and tabla, and a curated spread of authentic local dishes including knafeh, mansaf, and musakhan. The event takes place in the grand ballroom of Grand Palace Nablus and is open to all ages.");
@@ -821,6 +793,7 @@ class LoadDatabase {
             e1.getPhotos().add("https://www.newarab.com/sites/default/files/styles/new_arab_overlay_medium_16_9/public/2023-03/MM2.jpg?itok=7mX3Va9j");
             events.add(e1);
 
+            // ─── e2: Ramallah City Hotel (Salma's) - PUBLISHED ────────────────────────
             Event e2 = new Event(); e2.setHotel(ramallahCity); e2.setCreatedBy(creator2);
             e2.setTitle("Ramallah Kids Art Workshop");
             e2.setDescription("A fun and creative workshop designed for children aged 5 to 12. Kids will explore Palestinian art, traditional embroidery patterns, and storytelling through hands-on activities. All materials are provided. Parents are welcome to attend. The workshop is hosted in the garden courtyard of Ramallah City Hotel.");
@@ -833,6 +806,7 @@ class LoadDatabase {
             e2.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
             events.add(e2);
 
+            // ─── e3: Bethlehem Star Inn - PUBLISHED ───────────────────────────────────
             Event e3 = new Event(); e3.setHotel(bethlehemStar != null ? bethlehemStar : ramallahCity); e3.setCreatedBy(creator1);
             e3.setTitle("Bethlehem Christmas Street Festival");
             e3.setDescription("Experience the magic of Bethlehem during the festive season. Stroll through beautifully decorated streets near Manger Square, enjoy carol performances by local choirs, and browse artisan stalls selling handcrafted olive wood nativity sets, pottery, and embroidered textiles. A warm celebration of faith, culture, and community.");
@@ -845,6 +819,7 @@ class LoadDatabase {
             e3.getPhotos().add("https://www.travelpalestine.ps/public/files/image/festivals/bethlehem%20street.jpeg");
             events.add(e3);
 
+            // ─── e4: Jenin Cultural Lodge - PUBLISHED ─────────────────────────────────
             Event e4 = new Event(); e4.setHotel(jenin != null ? jenin : grandPalace); e4.setCreatedBy(creator1);
             e4.setTitle("The Horse of Jenin Theatre Night");
             e4.setDescription("A powerful theatrical performance by the acclaimed Freedom Theatre of Jenin. The Horse of Jenin is an emotionally stirring production that explores themes of resilience, identity, and hope through the eyes of a Palestinian family. The performance is conducted in Arabic with English subtitles and is recommended for audiences aged 14 and above.");
@@ -857,6 +832,7 @@ class LoadDatabase {
             e4.getPhotos().add("https://officiallondontheatre.com/app/uploads/2025/03/THEhorseofjenin-agentassets-nodirector_1200-x-600.jpg");
             events.add(e4);
 
+            // ─── e5: Hebron Hills Resort - PUBLISHED ──────────────────────────────────
             Event e5 = new Event(); e5.setHotel(hebron != null ? hebron : grandPalace); e5.setCreatedBy(creator2);
             e5.setTitle("Hebron Olive Harvest Festival");
             e5.setDescription("Join us for a full-day celebration of one of Palestine oldest traditions — the olive harvest. Guests will participate in picking olives from groves that are hundreds of years old, learn about the cold-press oil production process, and enjoy a traditional lunch in the fields. The festival concludes with a communal dinner featuring dishes cooked entirely with fresh-pressed olive oil.");
@@ -869,6 +845,7 @@ class LoadDatabase {
             e5.getPhotos().add("https://www.jerichocci.org/public/storage/files/resized/500x320/image/2025/11/1-1763649415.jpeg");
             events.add(e5);
 
+            // ─── e6: Ramallah City Hotel (Salma's) - PUBLISHED ────────────────────────
             Event e6 = new Event(); e6.setHotel(ramallahCity); e6.setCreatedBy(creator1);
             e6.setTitle("Ramallah Business Networking Conference");
             e6.setDescription("A premier business networking event bringing together entrepreneurs, investors, and professionals from across Palestine and the diaspora. The conference features keynote speakers, panel discussions on economic development, and structured networking sessions. Lunch and refreshments are included. Business attire required.");
@@ -881,11 +858,88 @@ class LoadDatabase {
             e6.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
             events.add(e6);
 
+            // ─── e7: Grand Palace Nablus - PUBLISHED ──────────────────────────────────
+            Event e7 = new Event(); e7.setHotel(grandPalace); e7.setCreatedBy(creator2);
+            e7.setTitle("Nablus Adventure Hiking Trip");
+            e7.setDescription("A guided hiking experience through the scenic mountains surrounding Nablus. Explore ancient olive groves, Roman ruins, and breathtaking panoramic views of the West Bank. The hike is moderate level and suitable for adults and teenagers. Comfortable shoes and water are required. Lunch and snacks are provided at the summit.");
+            e7.setCategory(EventCategory.ADVENTURE); e7.getTags().addAll(List.of("hiking", "adventure", "nablus", "nature", "outdoor", "mountains"));
+            e7.setAddress("Grand Palace Nablus, 1 Al-Najah Street, Nablus"); e7.setCity("Nablus"); e7.setLocationType(EventLocationType.OUTSIDE);
+            e7.setStartDateTime(LocalDateTime.now().plusDays(7)); e7.setEndDateTime(LocalDateTime.now().plusDays(7).plusHours(6));
+            e7.setPrice(25L); e7.setCurrency("USD"); e7.setCapacityTotal(30); e7.setMaxPerUser(4); e7.setBookingCutoffMinutes(240);
+            e7.setStatus(EventStatus.PUBLISHED); e7.setRefundEnabled(true); e7.setRefundPercent(70);
+            e7.setBannerImageUrl("https://www.jerichocci.org/public/storage/files/resized/500x320/image/2025/11/1-1763649415.jpeg");
+            e7.getPhotos().add("https://www.jerichocci.org/public/storage/files/resized/500x320/image/2025/11/1-1763649415.jpeg");
+            events.add(e7);
+
+            // ─── e8: Grand Palace Nablus - DRAFT ──────────────────────────────────────
+            Event e8 = new Event(); e8.setHotel(grandPalace); e8.setCreatedBy(creator1);
+            e8.setTitle("Nablus Business & Investment Forum");
+            e8.setDescription("A high-level conference bringing together local business leaders, international investors, and government officials to discuss economic opportunities in the Nablus region. Topics include real estate, tourism, agriculture, and tech startups. Keynote speakers, panel sessions, and one-on-one networking slots available. Business attire required. Lunch included.");
+            e8.setCategory(EventCategory.CONFERENCE); e8.getTags().addAll(List.of("business", "investment", "nablus", "conference", "economy", "networking"));
+            e8.setAddress("Grand Palace Nablus, Conference Hall, 1 Al-Najah Street"); e8.setCity("Nablus"); e8.setLocationType(EventLocationType.HOTEL);
+            e8.setStartDateTime(LocalDateTime.now().plusDays(12)); e8.setEndDateTime(LocalDateTime.now().plusDays(12).plusHours(5));
+            e8.setPrice(40L); e8.setCurrency("USD"); e8.setCapacityTotal(90); e8.setMaxPerUser(2); e8.setBookingCutoffMinutes(1440);
+            e8.setStatus(EventStatus.DRAFT); e8.setRefundEnabled(true); e8.setRefundPercent(100); e8.setRequiresApproval(true);
+            e8.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e8.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e8);
+
+            // ─── e9: Ramallah City Hotel (Salma's) - DRAFT ────────────────────────────
+            Event e9 = new Event(); e9.setHotel(ramallahCity); e9.setCreatedBy(creator2);
+            e9.setTitle("Ramallah Art Exhibition");
+            e9.setDescription("A showcase of emerging Palestinian artists from Ramallah and the surrounding region. The exhibition features paintings, sculptures, and mixed-media works exploring themes of identity, memory, and resilience. Free entry. Refreshments provided.");
+            e9.setCategory(EventCategory.CULTURE); e9.getTags().addAll(List.of("art", "exhibition", "ramallah", "culture", "palestinian"));
+            e9.setAddress("Ramallah City Hotel, 15 Al-Manara Square, Ramallah"); e9.setCity("Ramallah"); e9.setLocationType(EventLocationType.HOTEL);
+            e9.setStartDateTime(LocalDateTime.now().plusDays(35)); e9.setEndDateTime(LocalDateTime.now().plusDays(35).plusHours(4));
+            e9.setPrice(0L); e9.setCurrency("USD"); e9.setCapacityTotal(80); e9.setMaxPerUser(5); e9.setBookingCutoffMinutes(60);
+            e9.setStatus(EventStatus.DRAFT); e9.setRefundEnabled(false);
+            e9.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e9.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e9);
+
+            // ─── e10: Ramallah City Hotel (Salma's) - DRAFT ───────────────────────────
+            Event e10 = new Event(); e10.setHotel(ramallahCity); e10.setCreatedBy(creator2);
+            e10.setTitle("Ramallah Food Festival");
+            e10.setDescription("Celebrating the rich culinary heritage of Ramallah and the West Bank. Local chefs and home cooks will present traditional Palestinian dishes, street food, and modern fusion cuisine. Live cooking demonstrations, food stalls, and a knafeh-making competition.");
+            e10.setCategory(EventCategory.CULTURE); e10.getTags().addAll(List.of("food", "festival", "ramallah", "culinary", "palestinian"));
+            e10.setAddress("Ramallah City Hotel, 15 Al-Manara Square, Ramallah"); e10.setCity("Ramallah"); e10.setLocationType(EventLocationType.HOTEL);
+            e10.setStartDateTime(LocalDateTime.now().plusDays(40)); e10.setEndDateTime(LocalDateTime.now().plusDays(40).plusHours(6));
+            e10.setPrice(10L); e10.setCurrency("USD"); e10.setCapacityTotal(150); e10.setMaxPerUser(5); e10.setBookingCutoffMinutes(30);
+            e10.setStatus(EventStatus.DRAFT); e10.setRefundEnabled(true); e10.setRefundPercent(100);
+            e10.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e10.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e10);
+
+            // ─── e11: Ramallah City Hotel (Salma's) - DRAFT ───────────────────────────
+            Event e11 = new Event(); e11.setHotel(ramallahCity); e11.setCreatedBy(creator2);
+            e11.setTitle("Ramallah Startup Summit");
+            e11.setDescription("Connecting entrepreneurs, investors, and innovators in Palestine. The summit features pitch competitions, panel discussions on tech and social entrepreneurship, and structured networking sessions. Lunch included. Business attire required.");
+            e11.setCategory(EventCategory.CONFERENCE); e11.getTags().addAll(List.of("startup", "business", "ramallah", "tech", "networking"));
+            e11.setAddress("Ramallah City Hotel, Conference Hall, 15 Al-Manara Square"); e11.setCity("Ramallah"); e11.setLocationType(EventLocationType.HOTEL);
+            e11.setStartDateTime(LocalDateTime.now().plusDays(45)); e11.setEndDateTime(LocalDateTime.now().plusDays(45).plusHours(7));
+            e11.setPrice(50L); e11.setCurrency("USD"); e11.setCapacityTotal(100); e11.setMaxPerUser(2); e11.setBookingCutoffMinutes(1440);
+            e11.setStatus(EventStatus.DRAFT); e11.setRefundEnabled(true); e11.setRefundPercent(50); e11.setRequiresApproval(true);
+            e11.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e11.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e11);
+
+            // ─── e12: Ramallah City Hotel (Salma's) - PUBLISHED (for CancelEvent testing) ──
+            Event e12 = new Event(); e12.setHotel(ramallahCity); e12.setCreatedBy(creator2);
+            e12.setTitle("Ramallah Photography Walk");
+            e12.setDescription("A guided photography walk through the streets and landmarks of Ramallah. Participants will explore the city through the lens of their cameras or phones, guided by a professional photographer. Suitable for all skill levels. Water provided.");
+            e12.setCategory(EventCategory.ADVENTURE); e12.getTags().addAll(List.of("photography", "ramallah", "outdoor", "art", "guided"));
+            e12.setAddress("Ramallah City Hotel, 15 Al-Manara Square, Ramallah"); e12.setCity("Ramallah"); e12.setLocationType(EventLocationType.OUTSIDE);
+            e12.setStartDateTime(LocalDateTime.now().plusDays(50)); e12.setEndDateTime(LocalDateTime.now().plusDays(50).plusHours(3));
+            e12.setPrice(5L); e12.setCurrency("USD"); e12.setCapacityTotal(25); e12.setMaxPerUser(2); e12.setBookingCutoffMinutes(60);
+            e12.setStatus(EventStatus.PUBLISHED); e12.setRefundEnabled(true); e12.setRefundPercent(100);
+            e12.setBannerImageUrl("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            e12.getPhotos().add("https://live.staticflickr.com/4164/33947511563_5dcf9b9a81_b.jpg");
+            events.add(e12);
+
             eventRepository.saveAll(events);
             log.info("Loaded {} events", events.size());
         };
     }
-
     @Bean
     @Order(5)
     CommandLineRunner initReviews(

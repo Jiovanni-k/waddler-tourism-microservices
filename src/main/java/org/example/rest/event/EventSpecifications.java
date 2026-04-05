@@ -21,7 +21,7 @@ public final class EventSpecifications {
 
     public static Specification<Event> hasHotelId(Long hotelId) {
         return (root, query, cb) ->
-                Objects.isNull(hotelId) ? null : cb.equal(root.join("hotel", JoinType.INNER).get("id"), hotelId);
+                Objects.isNull(hotelId) ? null : cb.equal(root.get("hotel").get("id"), hotelId);
     }
 
     public static Specification<Event> hasCategory(EventCategory category) {

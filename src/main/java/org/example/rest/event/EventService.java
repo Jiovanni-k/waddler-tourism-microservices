@@ -32,4 +32,6 @@ public interface EventService {
             Boolean       hasReservations,
             Pageable      pageable
     );
+
+    void addPhotoToEvent(Long eventId, String photoUrl, Long managerId);
 }
