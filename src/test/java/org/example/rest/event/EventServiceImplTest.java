@@ -7,10 +7,8 @@ import org.example.rest.hotel.HotelRepository;
 import org.example.rest.security.user.AppUser;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.SecurityUtil;
-import org.example.rest.eventreservation.EventReservation;
 import org.example.rest.eventreservation.EventReservationRepository;
 import org.example.rest.eventreservation.EventReservationStatus;
-import org.example.rest.notification.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,8 +22,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
-
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -48,9 +44,6 @@ public class EventServiceImplTest {
 
     @Mock
     private EventReservationRepository eventReservationRepository;
-
-    @Mock
-    private EmailService emailService;
 
     @InjectMocks
     private EventServiceImpl service;
@@ -176,7 +169,6 @@ public class EventServiceImplTest {
 
         requestDto.setEndDateTime(LocalDateTime.now().minusDays(1));
 
-        when(hotelRepository.findById(hotelId)).thenReturn(Optional.of(hotel));
 
         assertThrows(EventForbiddenActionException.class,
                 () -> service.createEvent(hotelId, createdBy, requestDto));
@@ -510,8 +502,6 @@ public class EventServiceImplTest {
         Page<Event> page = new PageImpl<>(List.of(event), pageable, 1);
 
         when(eventRepository.findAll(any(Specification.class), eq(pageable))).thenReturn(page);
-        when(eventRepository.getAvgRating(1L)).thenReturn(null);
-        when(eventRepository.getReviewsCount(1L)).thenReturn(0L);
 
         PagedResponse<EventResponseDto> result = service.list(
                 null, null, null, null, null, null, null, null, null, null, pageable);
@@ -527,9 +517,8 @@ public class EventServiceImplTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<Event> page = new PageImpl<>(List.of(event), pageable, 1);
 
+        when(hotelRepository.existsById(1L)).thenReturn(true);
         when(eventRepository.findAll(any(Specification.class), eq(pageable))).thenReturn(page);
-        when(eventRepository.getAvgRating(1L)).thenReturn(4.5);
-        when(eventRepository.getReviewsCount(1L)).thenReturn(10L);
 
         PagedResponse<EventResponseDto> result = service.list(
                 "New York",
