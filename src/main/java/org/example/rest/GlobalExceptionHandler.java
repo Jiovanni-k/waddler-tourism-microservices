@@ -33,6 +33,7 @@ import org.example.rest.review.ReviewNotAllowedException;
 import org.example.rest.review.ReviewNotEligibleException;
 import org.example.rest.review.ReviewNotFoundException;
 import org.example.rest.security.AuthException;
+import org.example.rest.security.user.UserNotFoundException;
 import org.example.rest.tablereservation.TableReservationForbiddenActionException;
 import org.example.rest.tablereservation.TableReservationNotFoundException;
 
@@ -68,7 +69,8 @@ public class GlobalExceptionHandler {
             ContactNotFoundException.class,
             PaymentNotFoundException.class,
             RefundNotFoundException.class,
-            RoomNotFoundException.class
+            RoomNotFoundException.class,
+            UserNotFoundException.class
     })
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex, HttpServletRequest request) {
         logger.warn("Not found at {}: {}", request.getRequestURI(), ex.getMessage());
@@ -144,7 +146,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         logger.warn("Malformed request at {}: {}", request.getRequestURI(), ex.getMessage());
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST,
-                ErrorMessages.MALFORMED_JSON, request);
+                "Invalid request body. Please check your field values and try again.", request);
     }
 
     @ExceptionHandler(ConversionFailedException.class)

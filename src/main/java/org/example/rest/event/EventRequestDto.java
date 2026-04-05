@@ -27,6 +27,7 @@ public class EventRequestDto {
     private List<String> tags;
 
     @NotNull(message = "Start date is required")
+    @Future(message = "Start date must be in the future")
     private LocalDateTime startDateTime;
 
     @NotNull(message = "End date is required")
@@ -66,9 +67,15 @@ public class EventRequestDto {
 
     private Boolean refundEnabled = false;
 
-    @Min(value = 0,   message = "Refund percent must be between 0 and 100")
+    @Min(value = 0, message = "Refund percent must be between 0 and 100")
     @Max(value = 100, message = "Refund percent must be between 0 and 100")
     private Integer refundPercent;
 
     private Boolean requiresApproval = false;
+
+    @AssertTrue(message = "End date must be after start date")
+    public boolean isEndAfterStart() {
+        if (startDateTime == null || endDateTime == null) return true;
+        return endDateTime.isAfter(startDateTime);
+    }
 }

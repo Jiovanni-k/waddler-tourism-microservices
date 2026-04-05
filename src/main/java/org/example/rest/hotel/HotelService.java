@@ -35,4 +35,6 @@ public interface HotelService {
     List<HotelResponseDto.SummaryResponse> getPendingHotels();
 
     List<AmenityDto> getHotelAmenities(Long hotelId);
+
+    void addPhotoToHotel(Long hotelId, String photoUrl, Long managerId);
 }

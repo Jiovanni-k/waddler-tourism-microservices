@@ -174,7 +174,6 @@ public class AuthService {
             throw new AuthException("Current password is incorrect");
 
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
-
         refreshTokenRepository.deleteByUser(user);
     }
 
@@ -242,13 +241,13 @@ public class AuthService {
 
     public UserProfileDto.Response getProfile(Long userId) {
         AppUser user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new AuthException("User not found"));
         return toProfileResponse(user);
     }
 
     public UserProfileDto.Response updateProfile(Long userId, UserProfileDto.UpdateRequest request) {
         AppUser user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new AuthException("User not found"));
 
         if (request.getFirstName() != null) user.setFirstName(request.getFirstName());
         if (request.getLastName() != null) user.setLastName(request.getLastName());
@@ -286,7 +285,7 @@ public class AuthService {
     @Transactional
     public void approveManager(Long userId) {
         AppUser manager = userRepository.findById(userId)
-                .orElseThrow(() -> new AuthException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         if (manager.getRole() != UserRole.HOTEL_MANAGER)
             throw new AuthException("User is not a hotel manager");
@@ -307,7 +306,7 @@ public class AuthService {
     @Transactional
     public void rejectManager(Long userId, String reason) {
         AppUser manager = userRepository.findById(userId)
-                .orElseThrow(() -> new AuthException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         if (manager.getRole() != UserRole.HOTEL_MANAGER)
             throw new AuthException("User is not a hotel manager");

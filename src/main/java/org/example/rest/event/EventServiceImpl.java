@@ -182,6 +182,11 @@ public class EventServiceImpl implements EventService {
                                                 String q, EventStatus status,
                                                 Boolean hasReservations,
                                                 Pageable pageable) {
+
+        if (hotelId != null && !hotelRepository.existsById(hotelId)) {
+            throw new org.example.rest.hotel.HotelNotFoundException(hotelId);
+        }
+
         Specification<Event> spec = Specification
                 .where(EventSpecifications.hasCity(city))
                 .and(EventSpecifications.hasHotelId(hotelId))
@@ -233,5 +238,14 @@ public class EventServiceImpl implements EventService {
         if (!end.isAfter(start)) {
             throw new EventForbiddenActionException("endDateTime must be after startDateTime");
         }
+    }
+
+    @Override
+    @Transactional
+    public void addPhotoToEvent(Long eventId, String photoUrl, Long managerId) {
+        Event event = findOrThrow(eventId);
+        verifyOwnership(event, managerId);
+        event.getPhotos().add(photoUrl);
+        eventRepository.save(event);
     }
 }
