@@ -113,8 +113,8 @@ public class EventServiceImpl implements EventService {
 
         List<Event> otherEvents = getOtherPublishedEvents(event);
 
-        List<EventReservation> activeReservations = eventReservationRepository
-                .findByEvent_IdAndStatus(eventId, EventReservationStatus.CONFIRMED);
+        List<EventReservation> activeReservations = new java.util.ArrayList<>(eventReservationRepository
+                .findByEvent_IdAndStatus(eventId, EventReservationStatus.CONFIRMED));
         activeReservations.addAll(eventReservationRepository
                 .findByEvent_IdAndStatus(eventId, EventReservationStatus.PENDING));
 
