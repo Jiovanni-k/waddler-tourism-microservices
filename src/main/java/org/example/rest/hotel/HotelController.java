@@ -83,24 +83,62 @@ public class HotelController {
             @RequestParam(required = false) String city,
             @RequestParam(required = false) Integer minStars,
             @RequestParam(required = false) BigDecimal minRating,
-            @RequestParam(defaultValue = "0")   int page,
-            @RequestParam(defaultValue = "10")  int size,
-            @RequestParam(defaultValue = "id")  String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            jakarta.servlet.http.HttpServletRequest request
     ) {
-        Sort sort = sortDir.equalsIgnoreCase("desc")
-                ? Sort.by(sortBy).descending()
-                : Sort.by(sortBy).ascending();
+        if (page < 0) {
+            throw new IllegalArgumentException("Parameter 'page' must be greater than or equal to 0");
+        }
+        if (size <= 0) {
+            throw new IllegalArgumentException("Parameter 'size' must be greater than 0");
+        }
+
+        boolean sortByProvided = request.getParameterMap().containsKey("sortBy");
+        boolean sortDirProvided = request.getParameterMap().containsKey("sortDir");
+        boolean cityProvided = request.getParameterMap().containsKey("city");
+        boolean minRatingProvided = request.getParameterMap().containsKey("minRating");
+
+        if (sortByProvided && (sortBy == null || sortBy.isBlank())) {
+            throw new IllegalArgumentException("Parameter 'sortBy' must not be empty or blank");
+        }
+        if (sortDirProvided && (sortDir == null || sortDir.isBlank())) {
+            throw new IllegalArgumentException("Parameter 'sortDir' must not be empty or blank");
+        }
+        if (cityProvided && city != null && city.isBlank()) {
+            throw new IllegalArgumentException("Parameter 'city' must not be blank");
+        }
+        if (minRatingProvided && minRating == null) {
+            throw new IllegalArgumentException("Parameter 'minRating' must be a valid number");
+        }
+
+        service.validateSortBy(sortBy);
+        service.validateSortDir(sortDir);
+
+        Sort sort = sortDir.trim().equalsIgnoreCase("desc")
+                ? Sort.by(sortBy.trim()).descending()
+                : Sort.by(sortBy.trim()).ascending();
+
         Pageable pageable = PageRequest.of(page, size, sort);
+
         return ResponseEntity.ok(service.listHotels(city, minStars, minRating, pageable));
     }
 
     @GetMapping("/search")
     public ResponseEntity<Page<HotelResponseDto.SummaryResponse>> searchHotels(
             @RequestParam String q,
-            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
+        if (page < 0) {
+            throw new IllegalArgumentException("Parameter 'page' must be greater than or equal to 0");
+        }
+        if (size <= 0) {
+            throw new IllegalArgumentException("Parameter 'size' must be greater than 0");
+        }
+
         return ResponseEntity.ok(service.searchHotels(q, PageRequest.of(page, size)));
     }
 

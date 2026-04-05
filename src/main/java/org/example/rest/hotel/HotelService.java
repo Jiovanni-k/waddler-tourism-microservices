@@ -37,4 +37,6 @@ public interface HotelService {
     List<AmenityDto> getHotelAmenities(Long hotelId);
 
     void addPhotoToHotel(Long hotelId, String photoUrl, Long managerId);
+    void validateSortBy(String sortBy);
+    void validateSortDir(String sortDir);
 }

@@ -1,5 +1,6 @@
 package org.example.rest.hotel;
 
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,16 +12,29 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
 public class HotelServiceImpl implements HotelService {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id",
+            "name",
+            "city",
+            "region",
+            "starRating",
+            "averageGuestRating",
+            "createdAt",
+            "updatedAt"
+    );
 
     private final HotelRepository hotelRepository;
     private final AmenityRepository amenityRepository;
@@ -75,18 +89,35 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
-    @Transactional
-    public Page<HotelResponseDto.SummaryResponse> listHotels(String city, Integer minStars,
-                                                             BigDecimal minRating, Pageable pageable) {
-        return hotelRepository
-                .findWithFilters(city, minStars, minRating, pageable)
+    @Transactional(readOnly = true)
+    public Page<HotelResponseDto.SummaryResponse> listHotels(String city,
+                                                             Integer minStars,
+                                                             BigDecimal minRating,
+                                                             Pageable pageable) {
+        validateCity(city);
+        validateMinStars(minStars);
+        validateMinRating(minRating);
+
+        Specification<Hotel> spec = Specification
+                .where(HotelSpecifications.hasStatus(HotelStatus.ACTIVE))
+                .and(HotelSpecifications.hasCity(normalizeNullable(city)))
+                .and(HotelSpecifications.hasMinStars(minStars))
+                .and(HotelSpecifications.hasMinRating(minRating));
+
+        return hotelRepository.findAll(spec, pageable)
                 .map(HotelMapper::toSummaryResponse);
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Page<HotelResponseDto.SummaryResponse> searchHotels(String query, Pageable pageable) {
-        return hotelRepository.searchByNameOrCity(query, pageable)
+        validateRequiredText(query, "q");
+
+        Specification<Hotel> spec = Specification
+                .where(HotelSpecifications.hasStatus(HotelStatus.ACTIVE))
+                .and(HotelSpecifications.searchByNameOrCity(query.trim()));
+
+        return hotelRepository.findAll(spec, pageable)
                 .map(HotelMapper::toSummaryResponse);
     }
 
@@ -101,8 +132,8 @@ public class HotelServiceImpl implements HotelService {
     public HotelResponseDto.DetailResponse approveHotel(Long hotelId) {
         Hotel hotel = findById(hotelId);
         if (!Objects.equals(hotel.getStatus(), HotelStatus.PENDING_APPROVAL)) {
-            throw new IllegalStateException(
-                    "Cannot approve hotel " + hotelId + " — current status: " + hotel.getStatus());
+            throw new IllegalArgumentException(
+                    "Cannot approve hotel " + hotelId + " because current status is " + hotel.getStatus());
         }
         hotel.setStatus(HotelStatus.ACTIVE);
         log.info("Hotel approved by admin: id={}, managerId={}", hotelId, hotel.getManagerId());
@@ -112,8 +143,9 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public HotelResponseDto.DetailResponse reactivateHotel(Long hotelId) {
         Hotel hotel = findById(hotelId);
-        if (!Objects.equals(hotel.getStatus(), HotelStatus.SUSPENDED))
-            throw new IllegalStateException("Only SUSPENDED hotels can be reactivated");
+        if (!Objects.equals(hotel.getStatus(), HotelStatus.SUSPENDED)) {
+            throw new IllegalArgumentException("Only SUSPENDED hotels can be reactivated");
+        }
         hotel.setStatus(HotelStatus.ACTIVE);
         log.info("Reactivated hotel id={}", hotelId);
         return HotelMapper.toDetailResponse(hotelRepository.save(hotel));
@@ -173,5 +205,51 @@ public class HotelServiceImpl implements HotelService {
         findAndVerifyOwnerOrAdmin(hotelId, managerId);
         hotel.getGalleryImageUrls().add(photoUrl);
         hotelRepository.save(hotel);
+    private String normalizeNullable(String value) {
+        return value == null ? null : value.trim();
+    }
+
+    public void validateSortBy(String sortBy) {
+        if (!StringUtils.hasText(sortBy)) {
+            throw new IllegalArgumentException("Parameter 'sortBy' must not be empty or blank");
+        }
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy.trim())) {
+            throw new IllegalArgumentException("Invalid sortBy value: " + sortBy);
+        }
+    }
+
+    public void validateSortDir(String sortDir) {
+        if (!StringUtils.hasText(sortDir)) {
+            throw new IllegalArgumentException("Parameter 'sortDir' must not be empty or blank");
+        }
+        String normalized = sortDir.trim().toLowerCase();
+        if (!normalized.equals("asc") && !normalized.equals("desc")) {
+            throw new IllegalArgumentException("Invalid sortDir value: " + sortDir);
+        }
+    }
+
+    private void validateCity(String city) {
+        if (city != null && city.isBlank()) {
+            throw new IllegalArgumentException("Parameter 'city' must not be blank");
+        }
+    }
+
+    private void validateMinStars(Integer minStars) {
+        if (minStars != null && (minStars < 1 || minStars > 5)) {
+            throw new IllegalArgumentException("Parameter 'minStars' must be between 1 and 5");
+        }
+    }
+
+    private void validateMinRating(BigDecimal minRating) {
+        if (minRating != null &&
+                (minRating.compareTo(BigDecimal.ZERO) < 0 || minRating.compareTo(BigDecimal.valueOf(5)) > 0)) {
+            throw new IllegalArgumentException("Parameter 'minRating' must be between 0 and 5");
+        }
+    }
+
+    private void validateRequiredText(String value, String paramName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Parameter '" + paramName + "' must not be empty or blank");
+        }
     }
 }
