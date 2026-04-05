@@ -97,8 +97,6 @@ class EventReservationServiceImplTest {
         responseDto.setStatus(EventReservationStatus.CONFIRMED);
     }
 
-    // ========== CREATE TESTS ==========
-
     @Test
     void testCreate_Success() {
         Long eventId = 1L;
@@ -197,8 +195,6 @@ class EventReservationServiceImplTest {
         verify(repository, times(1)).save(any(EventReservation.class));
     }
 
-    // ========== GET BY ID TESTS ==========
-
     @Test
     void testGetById_Success() {
         Long eventId = 1L;
@@ -271,8 +267,6 @@ class EventReservationServiceImplTest {
         verify(mapper, times(1)).toResponseDto(any());
     }
 
-    // ========== LIST TESTS ==========
-
     @Test
     void testList_Success() {
         Long eventId = 1L;
@@ -334,8 +328,6 @@ class EventReservationServiceImplTest {
         assertTrue(result.getContent().isEmpty());
     }
 
-    // ========== UPDATE TESTS ==========
-
     @Test
     void testUpdate_Success() {
         Long eventId = 1L;
@@ -370,8 +362,6 @@ class EventReservationServiceImplTest {
         verify(repository, never()).save(any());
     }
 
-    // ========== CONFIRM TESTS ==========
-
     @Test
     void testConfirm_Success() {
         Long eventId = 1L;
@@ -390,8 +380,6 @@ class EventReservationServiceImplTest {
         assertNotNull(result);
         verify(repository, times(1)).save(any(EventReservation.class));
     }
-
-    // ========== CANCEL TESTS ==========
 
     @Test
     void testCancel_Success() {
@@ -425,8 +413,6 @@ class EventReservationServiceImplTest {
         verify(repository, never()).save(any());
     }
 
-    // ========== COMPLETE TESTS ==========
-
     @Test
     void testComplete_Success() {
         Long eventId = 1L;
@@ -443,8 +429,6 @@ class EventReservationServiceImplTest {
         assertNotNull(result);
         verify(repository, times(1)).save(any(EventReservation.class));
     }
-
-    // ========== ATTEND TESTS ==========
 
     @Test
     void testAttend_Success() {
@@ -463,8 +447,6 @@ class EventReservationServiceImplTest {
         verify(repository, times(1)).save(any(EventReservation.class));
     }
 
-    // ========== NO SHOW TESTS ==========
-
     @Test
     void testNoShow_Success() {
         Long eventId = 1L;
@@ -481,8 +463,6 @@ class EventReservationServiceImplTest {
         assertNotNull(result);
         verify(repository, times(1)).save(any(EventReservation.class));
     }
-
-    // ========== DELETE TESTS ==========
 
     @Test
     void testDelete_Success() {
