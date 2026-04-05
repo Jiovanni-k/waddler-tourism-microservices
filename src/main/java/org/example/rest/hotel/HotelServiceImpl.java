@@ -197,6 +197,14 @@ public class HotelServiceImpl implements HotelService {
         return hotel;
     }
 
+    @Override
+    @Transactional
+    public void addPhotoToHotel(Long hotelId, String photoUrl, Long managerId) {
+        Hotel hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(() -> new HotelNotFoundException(hotelId));
+        findAndVerifyOwnerOrAdmin(hotelId, managerId);
+        hotel.getGalleryImageUrls().add(photoUrl);
+        hotelRepository.save(hotel);
     private String normalizeNullable(String value) {
         return value == null ? null : value.trim();
     }

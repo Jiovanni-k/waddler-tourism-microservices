@@ -13,9 +13,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.beans.factory.annotation.Value;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.*;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/hotels")
@@ -23,6 +29,54 @@ import java.util.Objects;
 public class HotelController {
 
     private final HotelService service;
+
+    @Value("${app.upload.dir:uploads}")
+    private String uploadDir;
+
+    @Value("${app.base-url:http://localhost:8080}")
+    private String baseUrl;
+
+    @PostMapping("/{id}/photos")
+    @PreAuthorize("hasAuthority('UPDATE_HOTEL')")
+    public ResponseEntity<Map<String, String>> uploadHotelPhoto(
+            @PathVariable Long id,
+            @RequestParam("file") MultipartFile file) {
+
+        if (file == null || file.isEmpty())
+            throw new IllegalArgumentException("File is empty");
+
+        String contentType = file.getContentType();
+        if (contentType == null || (!contentType.equals("image/jpeg")
+                && !contentType.equals("image/png")
+                && !contentType.equals("image/jpg")
+                && !contentType.equals("image/webp")))
+            throw new IllegalArgumentException("Invalid file type. Only JPEG, PNG, and WebP are allowed");
+
+        if (file.getSize() > 5 * 1024 * 1024)
+            throw new IllegalArgumentException("File size exceeds the 5MB limit");
+
+        try {
+            Path uploadPath = Paths.get(uploadDir);
+            if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
+
+            String original = file.getOriginalFilename();
+            String ext = (original != null && original.contains("."))
+                    ? original.substring(original.lastIndexOf(".")) : ".jpg";
+            String filename = UUID.randomUUID() + ext;
+            Files.copy(file.getInputStream(), uploadPath.resolve(filename),
+                    StandardCopyOption.REPLACE_EXISTING);
+
+            String url = baseUrl + "/uploads/" + filename;
+
+            Long managerId = SecurityUtil.getCurrentUserId();
+            service.addPhotoToHotel(id, url, managerId);
+
+            return ResponseEntity.ok(Map.of("url", url));
+
+        } catch (IOException e) {
+            throw new IllegalArgumentException("Failed to store file: " + e.getMessage());
+        }
+    }
 
     @GetMapping
     public ResponseEntity<Page<HotelResponseDto.SummaryResponse>> listHotels(
