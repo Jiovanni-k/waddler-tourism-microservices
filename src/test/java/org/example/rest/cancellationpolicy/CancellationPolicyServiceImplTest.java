@@ -84,7 +84,6 @@ class CancellationPolicyServiceImplTest {
         responseDto.setRefundPercentage(BigDecimal.valueOf(75.0));
     }
 
-    // ========== CREATE TESTS ==========
 
     @Test
     void testCreate_Success() {
@@ -180,8 +179,6 @@ class CancellationPolicyServiceImplTest {
         }
     }
 
-    // ========== GET BY ID TESTS ==========
-
     @Test
     void testGetById_Success() {
         Long hotelId = 1L;
@@ -245,8 +242,6 @@ class CancellationPolicyServiceImplTest {
         assertThrows(CancellationPolicyNotBelongToHotelException.class,
                 () -> service.getById(hotelId, policyId));
     }
-
-    // ========== LIST TESTS ==========
 
     @Test
     void testList_Success() {
@@ -343,8 +338,6 @@ class CancellationPolicyServiceImplTest {
         assertEquals(0, result.getTotalElements());
         assertTrue(result.getContent().isEmpty());
     }
-
-    // ========== UPDATE TESTS ==========
 
     @Test
     void testUpdate_Success() {
@@ -476,8 +469,6 @@ class CancellationPolicyServiceImplTest {
             verify(repository, never()).save(any());
         }
     }
-
-    // ========== DELETE TESTS ==========
 
     @Test
     void testDelete_Success() {
