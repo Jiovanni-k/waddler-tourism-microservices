@@ -43,7 +43,6 @@ public class HotelServiceImpl implements HotelService {
     public HotelResponseDto.DetailResponse createHotel(HotelRequestDto.CreateRequest request, Long managerId) {
         Hotel hotel = HotelMapper.toEntity(request);
         hotel.setManagerId(managerId);
-
         hotel.setStatus(HotelStatus.PENDING_APPROVAL);
 
         if (Objects.nonNull(request.getAmenityIds())) {
@@ -180,6 +179,16 @@ public class HotelServiceImpl implements HotelService {
                 .toList();
     }
 
+    @Override
+    @Transactional
+    public void addPhotoToHotel(Long hotelId, String photoUrl, Long managerId) {
+        Hotel hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(() -> new HotelNotFoundException(hotelId));
+        findAndVerifyOwnerOrAdmin(hotelId, managerId);
+        hotel.getGalleryImageUrls().add(photoUrl);
+        hotelRepository.save(hotel);
+    }
+
     private Hotel findById(Long hotelId) {
         return hotelRepository.findById(hotelId)
                 .orElseThrow(() -> new HotelNotFoundException(hotelId));
@@ -197,14 +206,6 @@ public class HotelServiceImpl implements HotelService {
         return hotel;
     }
 
-    @Override
-    @Transactional
-    public void addPhotoToHotel(Long hotelId, String photoUrl, Long managerId) {
-        Hotel hotel = hotelRepository.findById(hotelId)
-                .orElseThrow(() -> new HotelNotFoundException(hotelId));
-        findAndVerifyOwnerOrAdmin(hotelId, managerId);
-        hotel.getGalleryImageUrls().add(photoUrl);
-        hotelRepository.save(hotel);
     private String normalizeNullable(String value) {
         return value == null ? null : value.trim();
     }
