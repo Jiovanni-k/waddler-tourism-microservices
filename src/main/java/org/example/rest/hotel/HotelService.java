@@ -35,4 +35,7 @@ public interface HotelService {
     List<HotelResponseDto.SummaryResponse> getPendingHotels();
 
     List<AmenityDto> getHotelAmenities(Long hotelId);
+
+    void validateSortBy(String sortBy);
+    void validateSortDir(String sortDir);
 }
