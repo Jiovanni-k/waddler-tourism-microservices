@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.rest.PagedResponse;
 import org.example.rest.security.user.AppUser;
+import org.example.rest.security.user.UserNotFoundException;
 import org.example.rest.security.user.UserRepository;
 import org.example.rest.security.user.UserStatus;
 import org.springframework.data.domain.Page;
@@ -81,6 +82,10 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     @Override
     @Transactional(readOnly = true)
     public LoyaltyResponseDto.AccountView getAccount(Long userId) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
+
         LoyaltyAccount account = accountRepository.findByUserId(userId)
                 .orElse(null);
 
@@ -110,6 +115,10 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     @Override
     @Transactional(readOnly = true)
     public PagedResponse<LoyaltyResponseDto.TransactionView> getTransactions(Long userId, Pageable pageable) {
+        if (!userRepository.existsById(userId)) {
+            throw new UserNotFoundException(userId);
+        }
+
         Page<LoyaltyTransaction> page = transactionRepository
                 .findByUserIdOrderByCreatedAtDesc(userId, pageable);
 
