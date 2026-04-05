@@ -111,6 +111,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({
             IllegalArgumentException.class,
+            IllegalStateException.class,
             InvalidPriceRangeException.class,
             AuthException.class
     })
