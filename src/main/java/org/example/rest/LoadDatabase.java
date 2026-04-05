@@ -129,7 +129,7 @@ class LoadDatabase {
                     .websiteUrl("https://grandpalacenablus.ps")
                     .coverImageUrl("https://media.assettype.com/gulfnews%2Fimport%2F2019%2F02%2F12%2F20190212_HouseofPalestine_resources1_16a4a15e9c8_large.jpg?w=640&auto=format%2Ccompress&fit=max")
                     .galleryImageUrls(List.of("https://media.assettype.com/gulfnews%2Fimport%2F2019%2F02%2F12%2F20190212_HouseofPalestine_resources1_16a4a15e9c8_large.jpg?w=640&auto=format%2Ccompress&fit=max"))
-                    .managerId(3L).status(HotelStatus.ACTIVE).build();
+                    .managerId(2L).status(HotelStatus.ACTIVE).build();
             hotels.add(grandPalace);
 
             Hotel ramallah = Hotel.builder()

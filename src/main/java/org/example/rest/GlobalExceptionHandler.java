@@ -204,6 +204,27 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Bad Request", message, request);
     }
 
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
+    public ResponseEntity<ApiError> handleMissingPart(
+            org.springframework.web.multipart.support.MissingServletRequestPartException ex,
+            HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, "File is empty", request);
+    }
+
+    @ExceptionHandler(org.springframework.web.bind.MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParam(
+            org.springframework.web.bind.MissingServletRequestParameterException ex,
+            HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, "File is empty", request);
+    }
+
+    @ExceptionHandler(org.springframework.web.multipart.MultipartException.class)
+    public ResponseEntity<ApiError> handleMultipart(
+            org.springframework.web.multipart.MultipartException ex,
+            HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, "File is empty", request);
+    }
+
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String message, HttpServletRequest request) {
         ApiError body = new ApiError(
                 Instant.now().toString(),
