@@ -19,6 +19,7 @@ public class ContactMapper {
 
     public ContactResponseDto.UserView toUserView(Contact contact) {
         return ContactResponseDto.UserView.builder()
+                .id(contact.getId())
                 .subject(contact.getSubject())
                 .message(contact.getMessage())
                 .category(contact.getCategory())
