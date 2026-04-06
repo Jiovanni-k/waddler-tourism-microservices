@@ -80,7 +80,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             EventForbiddenActionException.class,
             EventReservationForbiddenActionException.class,
-            ReviewNotAllowedException.class,
             BookingForbiddenActionException.class,
             TableReservationForbiddenActionException.class,
             CancellationPolicyNotBelongToHotelException.class,
@@ -91,6 +90,11 @@ public class GlobalExceptionHandler {
     })
     public ResponseEntity<ApiError> handleForbiddenAction(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(ReviewNotAllowedException.class)
+    public ResponseEntity<ApiError> handleReviewNotAllowed(ReviewNotAllowedException ex, HttpServletRequest request) {
+        return build(HttpStatus.FORBIDDEN, ErrorMessages.FORBIDDEN, ex.getMessage(), request);
     }
 
     @ExceptionHandler(ReviewNotEligibleException.class)
@@ -221,7 +225,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleMissingParam(
             org.springframework.web.bind.MissingServletRequestParameterException ex,
             HttpServletRequest request) {
-
         String message = "Required parameter '" + ex.getParameterName() + "' is missing";
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, message, request);
     }
@@ -232,6 +235,7 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, "File is empty", request);
     }
+
     @ExceptionHandler({
             org.springframework.beans.TypeMismatchException.class,
             NumberFormatException.class

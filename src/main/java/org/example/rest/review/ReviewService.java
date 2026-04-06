@@ -22,4 +22,5 @@ public interface ReviewService {
     ReviewResponseDto hide(Long reviewId);
     ReviewResponseDto publish(Long reviewId);
     ReviewResponseDto report(Long reviewId, String reason);
+    void addPhotoToReview(Long reviewId, String photoUrl, Long reviewerUserId);
 }
