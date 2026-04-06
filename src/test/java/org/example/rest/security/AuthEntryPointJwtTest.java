@@ -13,11 +13,9 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -275,7 +273,6 @@ class AuthEntryPointJwtTest {
 
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         String responseBody = outputStream.toString();
         try {
             Map response = objectMapper.readValue(responseBody, Map.class);
@@ -291,15 +288,12 @@ class AuthEntryPointJwtTest {
 
     @Test
     void testCommence_ResponseBodyCanBeParsed() throws IOException {
-        // Arrange
         AuthenticationException exception = new BadCredentialsException("Parse test");
         when(request.getServletPath()).thenReturn("/test/path");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-        // Act
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         String responseBody = outputStream.toString();
         Map<String, Object> parsedResponse = objectMapper.readValue(responseBody, Map.class);
 
@@ -309,11 +303,8 @@ class AuthEntryPointJwtTest {
         assertEquals("/test/path", parsedResponse.get("path"));
     }
 
-    // ========== MULTIPLE EXCEPTION TYPES ==========
-
     @Test
     void testCommence_WithDifferentExceptionTypes() throws IOException {
-        // Test with multiple exception types
         AuthenticationException[] exceptions = {
                 new BadCredentialsException("Bad credentials"),
                 new UsernameNotFoundException("User not found"),
@@ -321,15 +312,12 @@ class AuthEntryPointJwtTest {
         };
 
         for (AuthenticationException exception : exceptions) {
-            // Arrange
             outputStream.reset();
             when(request.getServletPath()).thenReturn("/api");
             when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-            // Act
             authEntryPointJwt.commence(request, response, exception);
 
-            // Assert
             String responseBody = outputStream.toString();
             assertNotNull(responseBody);
             assertTrue(responseBody.contains("\"status\":401"));
@@ -337,19 +325,14 @@ class AuthEntryPointJwtTest {
         }
     }
 
-    // ========== RESPONSE VERIFICATION TESTS ==========
-
     @Test
     void testCommence_VerifiesAllResponseMethodsCalled() throws IOException {
-        // Arrange
         AuthenticationException exception = new BadCredentialsException("Test");
         when(request.getServletPath()).thenReturn("/api");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-        // Act
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         verify(response, times(1)).setContentType(MediaType.APPLICATION_JSON_VALUE);
         verify(response, times(1)).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         verify(response, times(1)).getOutputStream();
@@ -357,80 +340,61 @@ class AuthEntryPointJwtTest {
 
     @Test
     void testCommence_DoesNotThrowException() throws IOException {
-        // Arrange
         AuthenticationException exception = new BadCredentialsException("Test");
         when(request.getServletPath()).thenReturn("/api");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-        // Act & Assert - should not throw
         assertDoesNotThrow(() ->
                 authEntryPointJwt.commence(request, response, exception)
         );
     }
 
-    // ========== NULL HANDLING TESTS ==========
-
     @Test
     void testCommence_WithNullExceptionMessage() throws IOException {
-        // Arrange
         AuthenticationException exception = new BadCredentialsException(null);
         when(request.getServletPath()).thenReturn("/api");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-        // Act
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         String responseBody = outputStream.toString();
         assertNotNull(responseBody);
         assertTrue(responseBody.contains("\"status\":401"));
     }
 
-    // ========== EDGE CASE TESTS ==========
-
     @Test
     void testCommence_WithEmptyExceptionMessage() throws IOException {
-        // Arrange
         AuthenticationException exception = new BadCredentialsException("");
         when(request.getServletPath()).thenReturn("/api");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-        // Act
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         verify(response, times(1)).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     }
 
     @Test
     void testCommence_WithSpecialCharactersInMessage() throws IOException {
-        // Arrange
         String specialMessage = "Error: Invalid credentials! @#$%^&*()";
         AuthenticationException exception = new BadCredentialsException(specialMessage);
         when(request.getServletPath()).thenReturn("/api");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
 
-        // Act
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         verify(response, times(1)).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
     }
 
     @Test
     void testCommence_WithLongExceptionMessage() throws IOException {
-        // Arrange
         String longMessage = "This is a very long error message that explains in detail why the authentication failed: " +
                 "The provided credentials do not match any known user in the system database and therefore the " +
                 "authentication process has been terminated with this detailed error message.";
         AuthenticationException exception = new BadCredentialsException(longMessage);
         when(request.getServletPath()).thenReturn("/api");
         when(response.getOutputStream()).thenReturn(new DummyServletOutputStream(outputStream));
-
-        // Act
         authEntryPointJwt.commence(request, response, exception);
 
-        // Assert
         String responseBody = outputStream.toString();
         assertTrue(responseBody.contains(longMessage));
     }
