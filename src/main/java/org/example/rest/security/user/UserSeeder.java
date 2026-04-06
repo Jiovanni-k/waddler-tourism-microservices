@@ -69,6 +69,24 @@ public class UserSeeder {
                 log.info("Seeded HOTEL_MANAGER: jkitlo2005@gmail.com / Manager@123");
             }
 
+            if (!userRepository.existsByEmail("jiovannikitlo9@gmail.com")) {
+                AppUser manager = new AppUser();
+                manager.setEmail("jiovannikitlo9@gmail.com");
+                manager.setPasswordHash(passwordEncoder.encode("Manager@123"));
+                manager.setFirstName("Kitlo");
+                manager.setLastName("Jiovanni");
+                manager.setBirthDate(LocalDate.of(2005, 1, 1));
+                manager.setGender(UserGender.MALE);
+                manager.setMaritalStatus(MaritalStatus.SINGLE);
+                manager.setPassportId("MGR46");
+                manager.setPhone("+970591274167");
+                manager.setNationality("Palestinian");
+                manager.setRole(UserRole.HOTEL_MANAGER);
+                manager.setStatus(UserStatus.ACTIVE);
+                userRepository.save(manager);
+                log.info("Seeded HOTEL_MANAGER: jiovannikitlo9@gmail.com / Manager@123");
+            }
+
             if (!userRepository.existsByEmail("202302878@bethlehem.edu")) {
                 AppUser user = new AppUser();
                 user.setEmail("202302878@bethlehem.edu");
