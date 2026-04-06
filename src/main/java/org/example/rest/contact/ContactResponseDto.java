@@ -10,6 +10,7 @@ public class ContactResponseDto {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class UserView {
+        private Long id;
         private String subject;
         private String message;
         private ContactCategory category;
