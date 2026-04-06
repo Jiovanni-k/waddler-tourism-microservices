@@ -232,6 +232,21 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, "File is empty", request);
     }
+    @ExceptionHandler({
+            org.springframework.beans.TypeMismatchException.class,
+            NumberFormatException.class
+    })
+    public ResponseEntity<ApiError> handleTypeProblems(
+            Exception ex,
+            HttpServletRequest request
+    ) {
+        return build(
+                HttpStatus.BAD_REQUEST,
+                ErrorMessages.BAD_REQUEST,
+                "Invalid value for request parameter or path variable",
+                request
+        );
+    }
 
     private ResponseEntity<ApiError> build(HttpStatus status, String error, String message, HttpServletRequest request) {
         ApiError body = new ApiError(
