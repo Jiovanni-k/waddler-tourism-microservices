@@ -130,8 +130,17 @@ public class HotelController {
     public ResponseEntity<Page<HotelResponseDto.SummaryResponse>> searchHotels(
             @RequestParam String q,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            jakarta.servlet.http.HttpServletRequest request
     ) {
+        boolean qProvided = request.getParameterMap().containsKey("q");
+
+        if (!qProvided) {
+            throw new IllegalArgumentException("Parameter 'q' is required");
+        }
+        if (q.isBlank()) {
+            throw new IllegalArgumentException("Parameter 'q' must not be empty or blank");
+        }
         if (page < 0) {
             throw new IllegalArgumentException("Parameter 'page' must be greater than or equal to 0");
         }
