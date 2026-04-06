@@ -174,6 +174,7 @@ public class AuthService {
             throw new AuthException("Current password is incorrect");
 
         user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
         refreshTokenRepository.deleteByUser(user);
     }
 
@@ -245,6 +246,7 @@ public class AuthService {
         return toProfileResponse(user);
     }
 
+    @Transactional
     public UserProfileDto.Response updateProfile(Long userId, UserProfileDto.UpdateRequest request) {
         AppUser user = userRepository.findById(userId)
                 .orElseThrow(() -> new AuthException("User not found"));
