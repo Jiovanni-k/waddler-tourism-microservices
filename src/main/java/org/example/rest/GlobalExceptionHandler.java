@@ -199,9 +199,15 @@ public class GlobalExceptionHandler {
             message = "Invalid sortBy value";
         } else if ("sortDir".equals(parameterName)) {
             message = "Invalid sortDir value";
+        } else if ("minStars".equals(parameterName)) {
+            message = "Parameter 'minStars' must be a whole number";
+        } else if ("minRating".equals(parameterName)) {
+            message = "Parameter 'minRating' must be a valid number";
+        } else if ("q".equals(parameterName)) {
+            message = "Parameter 'q' must be a valid string";
         }
 
-        return build(HttpStatus.BAD_REQUEST, "Bad Request", message, request);
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException.class)
@@ -215,7 +221,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleMissingParam(
             org.springframework.web.bind.MissingServletRequestParameterException ex,
             HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, "File is empty", request);
+
+        String message = "Required parameter '" + ex.getParameterName() + "' is missing";
+        return build(HttpStatus.BAD_REQUEST, ErrorMessages.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(org.springframework.web.multipart.MultipartException.class)
