@@ -173,26 +173,26 @@ public class TableReservationServiceImpl implements TableReservationService {
     public TableReservationResponseDto cancel(Long hotelId, Long id, Long currentUserId, String role) {
         TableReservation reservation = findAndValidate(hotelId, id);
 
-        if ("USER".equals(role) && !reservation.getUserId().equals(currentUserId))
-            throw new AccessDeniedException("You can only cancel your own reservations");
-
-        if ("HOTEL_MANAGER".equals(role))
+        if ("USER".equals(role)) {
+            if (!reservation.getUserId().equals(currentUserId))
+                throw new AccessDeniedException("You can only cancel your own reservations");
+            if (reservation.getReservationDateTime() != null) {
+                long minutesUntilReservation = ChronoUnit.MINUTES.between(
+                        LocalDateTime.now(), reservation.getReservationDateTime());
+                if (minutesUntilReservation < 60) {
+                    throw new TableReservationForbiddenActionException(
+                            "Cancellation is not allowed within 1 hour of the reservation time. " +
+                                    "Your reservation is in " + minutesUntilReservation + " minute(s).");
+                }
+            }
+        } else if ("HOTEL_MANAGER".equals(role)) {
             verifyManagerOwnership(reservation.getHotel(), currentUserId);
+        }
 
         if (reservation.getStatus() == TableReservationStatus.COMPLETED)
             throw new TableReservationForbiddenActionException("Completed reservations cannot be cancelled");
         if (reservation.getStatus() == TableReservationStatus.CANCELLED)
             throw new TableReservationForbiddenActionException("Reservation is already cancelled");
-
-        if ("USER".equals(role) && reservation.getReservationDateTime() != null) {
-            long minutesUntilReservation = ChronoUnit.MINUTES.between(
-                    LocalDateTime.now(), reservation.getReservationDateTime());
-            if (minutesUntilReservation < 60) {
-                throw new TableReservationForbiddenActionException(
-                        "Cancellation is not allowed within 1 hour of the reservation time. " +
-                                "Your reservation is in " + minutesUntilReservation + " minute(s).");
-            }
-        }
 
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelledAt(LocalDateTime.now());
@@ -203,15 +203,13 @@ public class TableReservationServiceImpl implements TableReservationService {
             if (reservation.getUserId() != null) {
                 List<TableReservation> otherTables = getOtherAvailableTables(hotelId, reservation);
                 userRepository.findById(reservation.getUserId()).ifPresent(user -> {
-                    // Email 1: cancelled by manager with alternative tables
                     try {
                         emailService.sendTableCancelledByManager(
                                 user.getEmail(), user.getFirstName(), reservation, otherTables);
                     } catch (Exception e) {
-                        log.warn("Table cancellation email failed for userId={} — {}", reservation.getUserId(), e.getMessage());
+                        log.warn("Table cancellation email failed for userId={} — {}",
+                                reservation.getUserId(), e.getMessage());
                     }
-                    // Email 2: refund notice — table reservations have no payment,
-                    // but manager may have taken a deposit outside the system
                     try {
                         emailService.sendManagerCancellationRefund(
                                 user.getEmail(), user.getFirstName(),
@@ -219,7 +217,8 @@ public class TableReservationServiceImpl implements TableReservationService {
                                         + " at " + (reservation.getHotel() != null ? reservation.getHotel().getName() : ""),
                                 null);
                     } catch (Exception e) {
-                        log.warn("Table refund email failed for userId={} — {}", reservation.getUserId(), e.getMessage());
+                        log.warn("Table refund email failed for userId={} — {}",
+                                reservation.getUserId(), e.getMessage());
                     }
                 });
             }
