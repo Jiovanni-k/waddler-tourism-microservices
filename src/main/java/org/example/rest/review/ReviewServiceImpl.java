@@ -4,7 +4,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.example.rest.PagedResponse;
 import org.example.rest.booking.BookingRepository;
+import org.example.rest.event.EventNotFoundException;
+import org.example.rest.event.EventRepository;
 import org.example.rest.eventreservation.EventReservationRepository;
+import org.example.rest.hotel.HotelNotFoundException;
+import org.example.rest.hotel.HotelRepository;
+import org.example.rest.security.SecurityUtil;
 import org.example.rest.security.user.AppUser;
 import org.example.rest.security.user.UserRepository;
 import org.springframework.data.domain.*;
@@ -24,10 +29,15 @@ public class ReviewServiceImpl implements ReviewService {
     private final UserRepository userRepository;
     private final BookingRepository bookingRepository;
     private final EventReservationRepository eventReservationRepository;
+    private final HotelRepository hotelRepository;
+    private final EventRepository eventRepository;
 
     @Override
     @Transactional
     public ReviewResponseDto addHotelReview(Long hotelId, Long reviewerUserId, ReviewRequestDto dto) {
+        if (!hotelRepository.existsById(hotelId)) {
+            throw new HotelNotFoundException(hotelId);
+        }
         ensureCanReviewHotel(hotelId, reviewerUserId);
         return createForTarget(ReviewTargetType.HOTEL, hotelId, reviewerUserId, dto);
     }
@@ -35,6 +45,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public ReviewResponseDto addEventReview(Long eventId, Long reviewerUserId, ReviewRequestDto dto) {
+        if (!eventRepository.existsById(eventId)) {
+            throw new EventNotFoundException(eventId);
+        }
         ensureCanReviewEvent(eventId, reviewerUserId);
         return createForTarget(ReviewTargetType.EVENT, eventId, reviewerUserId, dto);
     }
@@ -86,7 +99,8 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public void deleteMyReview(Long reviewId, Long reviewerUserId) {
         Review r = findOrThrow(reviewId);
-        if (!r.getReviewerUserId().equals(reviewerUserId)) {
+        String role = SecurityUtil.getCurrentUserRole();
+        if (!"ADMIN".equals(role) && !r.getReviewerUserId().equals(reviewerUserId)) {
             throw new ReviewNotAllowedException("You can only delete your own review");
         }
         repo.delete(r);
@@ -96,12 +110,18 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional(readOnly = true)
     public PagedResponse<ReviewResponseDto> listByHotel(Long hotelId, ReviewSort sort, Pageable pageable) {
+        if (!hotelRepository.existsById(hotelId)) {
+            throw new HotelNotFoundException(hotelId);
+        }
         return listByTarget(ReviewTargetType.HOTEL, hotelId, sort, pageable);
     }
 
     @Override
     @Transactional(readOnly = true)
     public PagedResponse<ReviewResponseDto> listByEvent(Long eventId, ReviewSort sort, Pageable pageable) {
+        if (!eventRepository.existsById(eventId)) {
+            throw new EventNotFoundException(eventId);
+        }
         return listByTarget(ReviewTargetType.EVENT, eventId, sort, pageable);
     }
 
@@ -139,6 +159,13 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional(readOnly = true)
     public ReviewSummaryResponseDto summary(ReviewTargetType type, Long targetId) {
+        if (type == ReviewTargetType.HOTEL && !hotelRepository.existsById(targetId)) {
+            throw new HotelNotFoundException(targetId);
+        }
+        if (type == ReviewTargetType.EVENT && !eventRepository.existsById(targetId)) {
+            throw new EventNotFoundException(targetId);
+        }
+
         long count = repo.countByTargetTypeAndTargetIdAndStatus(type, targetId, ReviewStatus.PUBLISHED);
 
         Map<Integer, Long> breakdown = new HashMap<>();
@@ -162,6 +189,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public ReviewResponseDto hide(Long reviewId) {
         Review r = findOrThrow(reviewId);
+        if (r.getStatus() == ReviewStatus.HIDDEN) {
+            throw new IllegalArgumentException("Review is already hidden");
+        }
         r.setStatus(ReviewStatus.HIDDEN);
         log.info("Hidden review id={}", reviewId);
         return ReviewMapper.toDto(repo.save(r));
@@ -171,6 +201,9 @@ public class ReviewServiceImpl implements ReviewService {
     @Transactional
     public ReviewResponseDto publish(Long reviewId) {
         Review r = findOrThrow(reviewId);
+        if (r.getStatus() == ReviewStatus.PUBLISHED) {
+            throw new IllegalArgumentException("Review is already published");
+        }
         r.setStatus(ReviewStatus.PUBLISHED);
         log.info("Published review id={}", reviewId);
         return ReviewMapper.toDto(repo.save(r));
@@ -179,10 +212,26 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional
     public ReviewResponseDto report(Long reviewId, String reason) {
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("Reason is required");
+        }
         Review r = findOrThrow(reviewId);
         r.setStatus(ReviewStatus.REPORTED);
         log.info("Reported review id={} reason={}", reviewId, reason);
         return ReviewMapper.toDto(repo.save(r));
+    }
+
+    @Override
+    @Transactional
+    public void addPhotoToReview(Long reviewId, String photoUrl, Long reviewerUserId) {
+        Review r = findOrThrow(reviewId);
+        String role = SecurityUtil.getCurrentUserRole();
+        if (!"ADMIN".equals(role) && !r.getReviewerUserId().equals(reviewerUserId)) {
+            throw new ReviewNotAllowedException("You can only add photos to your own review");
+        }
+        r.getPhotos().add(photoUrl);
+        repo.save(r);
+        log.info("Added photo to review id={} by userId={}", reviewId, reviewerUserId);
     }
 
     private Review findOrThrow(Long reviewId) {

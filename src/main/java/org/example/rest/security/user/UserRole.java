@@ -70,7 +70,10 @@ public enum UserRole {
                     UserAuthority.MANAGE_PAYMENT,
                     UserAuthority.VIEW_REFUND,
                     UserAuthority.VIEW_CONTACT,
-                    UserAuthority.VIEW_AMENITY
+                    UserAuthority.VIEW_AMENITY,
+                    UserAuthority.ATTEND_EVENT_RESERVATION,
+                    UserAuthority.COMPLETE_EVENT_RESERVATION,
+                    UserAuthority.NO_SHOW_EVENT_RESERVATION
             );
         }
     },
