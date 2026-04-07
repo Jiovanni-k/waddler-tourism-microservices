@@ -20,6 +20,7 @@ public class AmenityController {
     private final AmenityService amenityService;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('VIEW_AMENITY')")
     public ResponseEntity<Page<AmenityResponseDto.Response>> listAmenities(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -29,11 +30,13 @@ public class AmenityController {
     }
 
     @GetMapping("/all")
+    @PreAuthorize("hasAuthority('VIEW_AMENITY')")
     public ResponseEntity<List<AmenityResponseDto.Response>> getAllAmenities() {
         return ResponseEntity.ok(amenityService.getAllAmenities());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('VIEW_AMENITY')")
     public ResponseEntity<AmenityResponseDto.DetailResponse> getAmenity(@PathVariable Long id) {
         return ResponseEntity.ok(amenityService.getAmenityById(id));
     }
