@@ -19,6 +19,8 @@ import org.example.rest.eventreservation.EventReservationForbiddenActionExceptio
 import org.example.rest.eventreservation.EventReservationNotFoundException;
 import org.example.rest.hotel.HotelNotFoundException;
 import org.example.rest.inventory.InventoryNotFoundException;
+import org.example.rest.pricingrule.DuplicatePricingRuleException;
+import org.example.rest.pricingrule.PricingRuleNotFoundException;
 import org.example.rest.room.RoomNotFoundException;
 import org.example.rest.room.RoomNotBelongToHotelException;
 import org.example.rest.room.DuplicateRoomException;
@@ -70,7 +72,8 @@ public class GlobalExceptionHandler {
             PaymentNotFoundException.class,
             RefundNotFoundException.class,
             RoomNotFoundException.class,
-            UserNotFoundException.class
+            UserNotFoundException.class,
+            PricingRuleNotFoundException.class
     })
     public ResponseEntity<ApiError> handleNotFound(RuntimeException ex, HttpServletRequest request) {
         logger.warn("Not found at {}: {}", request.getRequestURI(), ex.getMessage());
@@ -109,7 +112,8 @@ public class GlobalExceptionHandler {
             DuplicateCancellationPolicyException.class,
             DuplicatePaymentException.class,
             DuplicateRoomException.class,
-            BookingConflictException.class
+            BookingConflictException.class,
+            DuplicatePricingRuleException.class
     })
     public ResponseEntity<ApiError> handleConflict(RuntimeException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ErrorMessages.CONFLICT, ex.getMessage(), request);

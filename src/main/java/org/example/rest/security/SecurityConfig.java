@@ -55,11 +55,9 @@ public class SecurityConfig {
                                 "/swagger-ui/**",
                                 "/swagger-ui.html"
                         ).permitAll()
-                        // Public hotel browsing
                         .requestMatchers(HttpMethod.GET, "/hotels").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/search").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{id}").permitAll()
-                        // FIX: hotel amenities and room amenities are public (needed for browsing)
                         .requestMatchers(HttpMethod.GET, "/hotels/{id}/amenities").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms/{id}").permitAll()
@@ -73,6 +71,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/reviews/summary").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/{eventId}/reviews").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/{eventId}/reviews/summary").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms/{roomId}/pricing-rules").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/hotels/{hotelId}/rooms/{roomId}/pricing-rules/{id}").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
