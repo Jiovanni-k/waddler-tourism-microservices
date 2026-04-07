@@ -71,6 +71,9 @@ public enum UserRole {
                     UserAuthority.VIEW_REFUND,
                     UserAuthority.VIEW_CONTACT,
                     UserAuthority.VIEW_AMENITY,
+                    UserAuthority.CREATE_AMENITY,
+                    UserAuthority.UPDATE_AMENITY,
+                    UserAuthority.DELETE_AMENITY,
                     UserAuthority.ATTEND_EVENT_RESERVATION,
                     UserAuthority.COMPLETE_EVENT_RESERVATION,
                     UserAuthority.NO_SHOW_EVENT_RESERVATION
