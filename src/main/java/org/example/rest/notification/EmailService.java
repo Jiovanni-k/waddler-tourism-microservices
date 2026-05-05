@@ -913,6 +913,24 @@ public class EmailService {
                 .build());
     }
 
+    public void sendPasswordResetOtp(String toEmail, String firstName, String otp)
+            throws MessagingException {
+        String body = """
+                <h2 class="greeting">Password reset request</h2>
+                <p class="text">Hello <strong>%s</strong>, we received a request to reset your Waddler account password.</p>
+                <p class="text" style="margin-bottom:6px;">Your one-time password (OTP) is:</p>
+                <div class="password-display">%s</div>
+                <div class="box box-warning">This OTP is valid for <strong>10 minutes</strong>. Do not share it with anyone.</div>
+                <p class="text">If you did not request a password reset, you can safely ignore this email.</p>
+                """.formatted(firstName, otp);
+
+        sendEmail(EmailDetails.builder()
+                .recipient(toEmail)
+                .subject("Waddler — Your Password Reset OTP")
+                .messageBody(body)
+                .build());
+    }
+
     public void sendNewManagerNotificationToAdmin(String toEmail, String adminFirstName,
                                                   org.example.rest.security.user.AppUser manager)
             throws MessagingException {

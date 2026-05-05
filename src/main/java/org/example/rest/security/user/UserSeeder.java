@@ -26,7 +26,6 @@ public class UserSeeder {
                 admin.setLastName("Waddler");
                 admin.setBirthDate(LocalDate.of(1990, 1, 1));
                 admin.setGender(UserGender.FEMALE);
-                admin.setPassportId("ADMIN123");
                 admin.setRole(UserRole.ADMIN);
                 admin.setStatus(UserStatus.ACTIVE);
                 userRepository.save(admin);
@@ -42,7 +41,6 @@ public class UserSeeder {
                 manager.setBirthDate(LocalDate.of(2005, 1, 1));
                 manager.setGender(UserGender.FEMALE);
                 manager.setMaritalStatus(MaritalStatus.SINGLE);
-                manager.setPassportId("MGR456");
                 manager.setPhone("+970591234567");
                 manager.setNationality("Palestinian");
                 manager.setRole(UserRole.HOTEL_MANAGER);
@@ -60,7 +58,6 @@ public class UserSeeder {
                 manager.setBirthDate(LocalDate.of(2005, 1, 1));
                 manager.setGender(UserGender.MALE);
                 manager.setMaritalStatus(MaritalStatus.SINGLE);
-                manager.setPassportId("MGR67");
                 manager.setPhone("+970591233214");
                 manager.setNationality("Palestinian");
                 manager.setRole(UserRole.HOTEL_MANAGER);
@@ -78,7 +75,6 @@ public class UserSeeder {
                 manager.setBirthDate(LocalDate.of(2005, 1, 1));
                 manager.setGender(UserGender.MALE);
                 manager.setMaritalStatus(MaritalStatus.SINGLE);
-                manager.setPassportId("MGR46");
                 manager.setPhone("+970591274167");
                 manager.setNationality("Palestinian");
                 manager.setRole(UserRole.HOTEL_MANAGER);
@@ -96,7 +92,6 @@ public class UserSeeder {
                 user.setBirthDate(LocalDate.of(2005, 1, 1));
                 user.setGender(UserGender.FEMALE);
                 user.setMaritalStatus(MaritalStatus.SINGLE);
-                user.setPassportId("USR789");
                 user.setPhone("+970599876543");
                 user.setNationality("Palestinian");
                 user.setFamilyMembersCount(1);
@@ -116,7 +111,6 @@ public class UserSeeder {
                 user.setBirthDate(LocalDate.of(2005, 1, 1));
                 user.setGender(UserGender.MALE);
                 user.setMaritalStatus(MaritalStatus.SINGLE);
-                user.setPassportId("USR67");
                 user.setPhone("+970599844443");
                 user.setNationality("Palestinian");
                 user.setFamilyMembersCount(1);
@@ -136,7 +130,6 @@ public class UserSeeder {
                 user.setBirthDate(LocalDate.of(2005, 1, 1));
                 user.setGender(UserGender.FEMALE);
                 user.setMaritalStatus(MaritalStatus.SINGLE);
-                user.setPassportId("USR303");
                 user.setNationality("Palestinian");
                 user.setRole(UserRole.USER);
                 user.setStatus(UserStatus.SUSPENDED);
@@ -153,7 +146,6 @@ public class UserSeeder {
                 manager.setBirthDate(LocalDate.of(2000, 5, 15));
                 manager.setGender(UserGender.FEMALE);
                 manager.setMaritalStatus(MaritalStatus.SINGLE);
-                manager.setPassportId("MGR999");
                 manager.setPhone("+970592345678");
                 manager.setNationality("Palestinian");
                 manager.setRole(UserRole.HOTEL_MANAGER);
@@ -171,7 +163,6 @@ public class UserSeeder {
                 manager.setBirthDate(LocalDate.of(1998, 3, 20));
                 manager.setGender(UserGender.MALE);
                 manager.setMaritalStatus(MaritalStatus.SINGLE);
-                manager.setPassportId("MGR888");
                 manager.setPhone("+970593456789");
                 manager.setNationality("Palestinian");
                 manager.setRole(UserRole.HOTEL_MANAGER);

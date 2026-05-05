@@ -14,11 +14,5 @@ public record SignUpRequest(
         @NotBlank @Size(max = 100) String lastName,
         @NotNull @PastOrPresent(message = "Birth date must be a valid past or present date") LocalDate birthDate,
         @NotNull UserGender gender,
-        String phone,
-        String passportId,
-        String nationality,
-        MaritalStatus maritalStatus,
-        Integer familyMembersCount,
-        Boolean hasKids,
         UserRole role
 ) {}

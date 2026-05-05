@@ -18,6 +18,10 @@ public class AuthController {
     private final AuthService authService;
     private final GoogleAuthService googleAuthService;
 
+    @PostMapping("/google")
+    public ResponseEntity<LoginResponse> googleLogin(@RequestBody @Valid GoogleTokenRequest req) {
+        return ResponseEntity.ok(googleAuthService.loginWithGoogle(req.idToken()));
+    }
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest req) {
         return ResponseEntity.ok(authService.login(req.email(), req.password()));
@@ -28,11 +32,6 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.signUp(req));
     }
 
-    @PostMapping("/google")
-    public ResponseEntity<LoginResponse> googleLogin(@RequestBody @Valid GoogleTokenRequest req) {
-        return ResponseEntity.ok(googleAuthService.loginWithGoogle(req.idToken()));
-    }
-
     @PostMapping("/refresh")
     public ResponseEntity<LoginResponse> refresh(@RequestBody @Valid RefreshTokenRequest req) {
         return ResponseEntity.ok(authService.refreshToken(req.refreshToken()));
@@ -41,7 +40,13 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public ResponseEntity<String> forgotPassword(@RequestBody @Valid ForgotPasswordRequest req) {
         authService.forgotPassword(req);
-        return ResponseEntity.ok("If that email is registered, a new password has been sent.");
+        return ResponseEntity.ok("If that email is registered, an OTP has been sent.");
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@RequestBody @Valid ResetPasswordRequest req) {
+        authService.resetPassword(req);
+        return ResponseEntity.ok("Password reset successfully. You can now log in.");
     }
 
     @PreAuthorize("isAuthenticated()")
