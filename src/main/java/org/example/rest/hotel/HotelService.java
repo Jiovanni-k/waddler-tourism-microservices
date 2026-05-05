@@ -39,4 +39,8 @@ public interface HotelService {
     void addPhotoToHotel(Long hotelId, String photoUrl, Long managerId);
     void validateSortBy(String sortBy);
     void validateSortDir(String sortDir);
+
+    DistanceResponse getDistanceToHotel(Long hotelId, Double userLat, Double userLng);
+
+    List<HotelResponseDto.SummaryResponse> getNearbyHotels(Double userLat, Double userLng, Double radiusKm);
 }

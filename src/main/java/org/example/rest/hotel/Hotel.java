@@ -70,6 +70,10 @@ public class Hotel {
     @Column(length = 500)
     private String coverImageUrl;
 
+    @Column    private Double latitude;
+
+    @Column    private Double longitude;
+
     @ElementCollection
     @CollectionTable(
             name = "hotel_gallery",

@@ -32,6 +32,8 @@ public class HotelResponseDto {
         private String coverImageUrl;
         private List<String> galleryImageUrls;
         private HotelStatus status;
+        private Double latitude;
+        private Double longitude;
         private List<AmenityDto> amenities;
         private List<RoomDto.SummaryResponse> rooms;
         private LocalDateTime createdAt;
@@ -53,5 +55,7 @@ public class HotelResponseDto {
         private String coverImageUrl;
         private HotelStatus status;
         private BigDecimal lowestRoomPrice;
+        private Double latitude;
+        private Double longitude;
     }
 }
