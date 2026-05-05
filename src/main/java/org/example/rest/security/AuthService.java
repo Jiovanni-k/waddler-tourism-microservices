@@ -22,6 +22,7 @@ public class AuthService {
     private final JwtTokenService jwtTokenService;
     private final RefreshTokenRepository refreshTokenRepository;
     private final EmailService emailService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final long refreshTokenDays;
 
     public AuthService(
@@ -30,6 +31,7 @@ public class AuthService {
             JwtTokenService jwtTokenService,
             RefreshTokenRepository refreshTokenRepository,
             EmailService emailService,
+            PasswordResetTokenRepository passwordResetTokenRepository,
             @Value("${security.jwt.refresh-token-days:7}") long refreshTokenDays
     ) {
         this.userRepository = userRepository;
@@ -37,6 +39,7 @@ public class AuthService {
         this.jwtTokenService = jwtTokenService;
         this.refreshTokenRepository = refreshTokenRepository;
         this.emailService = emailService;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.refreshTokenDays = refreshTokenDays;
     }
 
@@ -51,7 +54,6 @@ public class AuthService {
         if (user.getStatus() == UserStatus.PENDING_APPROVAL)
             throw new AuthException("Your account is pending admin approval. You will receive an email once approved.");
 
-        // Google-only accounts have no password
         if (user.getPasswordHash() == null)
             throw new AuthException("This account uses Google Sign-In. Please login with Google.");
 
@@ -84,12 +86,6 @@ public class AuthService {
         user.setLastName(req.lastName());
         user.setBirthDate(req.birthDate());
         user.setGender(req.gender());
-        user.setPhone(req.phone());
-        user.setPassportId(req.passportId());
-        user.setNationality(req.nationality());
-        user.setMaritalStatus(req.maritalStatus());
-        user.setFamilyMembersCount(req.familyMembersCount());
-        user.setHasKids(req.hasKids());
         user.setRole(req.role() != null ? req.role() : UserRole.USER);
         user.setStatus(UserStatus.ACTIVE);
 
@@ -185,24 +181,50 @@ public class AuthService {
     @Transactional
     public void forgotPassword(ForgotPasswordRequest req) {
         userRepository.findByEmail(req.email()).ifPresent(user -> {
-            if (user.getPassportId() == null || !user.getPassportId().equalsIgnoreCase(req.passportId()))
-                return;
+            if (user.getStatus() == UserStatus.SUSPENDED) return;
 
-            if (user.getStatus() == UserStatus.SUSPENDED)
-                return;
+            // Delete any existing OTP for this email
+            passwordResetTokenRepository.deleteByEmail(req.email());
 
-            String newPassword = generateRandomPassword();
-            user.setPasswordHash(passwordEncoder.encode(newPassword));
-            userRepository.save(user);
+            // Generate a 6-digit OTP
+            String otp = String.format("%06d", new SecureRandom().nextInt(1_000_000));
+            Instant expiry = Instant.now().plusSeconds(10 * 60); // 10 minutes
 
-            refreshTokenRepository.deleteByUser(user);
+            passwordResetTokenRepository.save(new PasswordResetToken(null, otp, req.email(), expiry, false));
 
             try {
-                emailService.sendNewPassword(user.getEmail(), user.getFirstName(), newPassword);
+                emailService.sendPasswordResetOtp(req.email(), user.getFirstName(), otp);
             } catch (Exception e) {
-                log.error("Failed to send new password email to {}: {}", user.getEmail(), e.getMessage());
+                log.error("Failed to send OTP email to {}: {}", req.email(), e.getMessage());
             }
         });
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest req) {
+        if (!req.newPassword().equals(req.confirmPassword()))
+            throw new AuthException("Passwords do not match");
+
+        PasswordResetToken token = passwordResetTokenRepository
+                .findByCodeAndEmail(req.otp(), req.email())
+                .orElseThrow(() -> new AuthException("Invalid OTP"));
+
+        if (token.isExpired())
+            throw new AuthException("OTP has expired. Please request a new one.");
+
+        if (token.isUsed())
+            throw new AuthException("OTP has already been used.");
+
+        AppUser user = userRepository.findByEmail(req.email())
+                .orElseThrow(() -> new AuthException("User not found"));
+
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
+
+        token.setUsed(true);
+        passwordResetTokenRepository.save(token);
+
+        refreshTokenRepository.deleteByUser(user);
     }
 
     private String createRefreshToken(AppUser user) {
