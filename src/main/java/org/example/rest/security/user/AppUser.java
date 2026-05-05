@@ -31,9 +31,13 @@ public class AppUser {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    @NotBlank(message = "Password is required")
-    @Column(name = "password_hash", nullable = false)
+    // Nullable: Google users have no password
+    @Column(name = "password_hash")
     private String passwordHash;
+
+    // Google OAuth2 user ID — null for regular email/password users
+    @Column(name = "google_id", unique = true)
+    private String googleId;
 
     @NotBlank(message = "First name is required")
     @Size(max = 100)

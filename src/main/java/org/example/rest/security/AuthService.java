@@ -51,6 +51,10 @@ public class AuthService {
         if (user.getStatus() == UserStatus.PENDING_APPROVAL)
             throw new AuthException("Your account is pending admin approval. You will receive an email once approved.");
 
+        // Google-only accounts have no password
+        if (user.getPasswordHash() == null)
+            throw new AuthException("This account uses Google Sign-In. Please login with Google.");
+
         if (!passwordEncoder.matches(password, user.getPasswordHash()))
             throw new AuthException("Invalid credentials");
 
