@@ -52,6 +52,10 @@ public class HotelRequestDto {
         private List<String> galleryImageUrls;
 
         private Set<Long> amenityIds;
+
+        private Double latitude;
+
+        private Double longitude;
     }
 
     @Data
@@ -94,5 +98,9 @@ public class HotelRequestDto {
         private List<String> galleryImageUrls;
 
         private Set<Long> amenityIds;
+
+        private Double latitude;
+
+        private Double longitude;
     }
 }

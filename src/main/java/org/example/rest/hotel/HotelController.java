@@ -225,6 +225,23 @@ public class HotelController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/{id}/distance")
+    public ResponseEntity<DistanceResponse> getDistance(
+            @PathVariable("id") String rawId,
+            @RequestParam Double lat,
+            @RequestParam Double lng) {
+        Long id = parseHotelId(rawId);
+        return ResponseEntity.ok(service.getDistanceToHotel(id, lat, lng));
+    }
+
+    @GetMapping("/nearby")
+    public ResponseEntity<List<HotelResponseDto.SummaryResponse>> getNearbyHotels(
+            @RequestParam Double lat,
+            @RequestParam Double lng,
+            @RequestParam(defaultValue = "10") Double radius) {
+        return ResponseEntity.ok(service.getNearbyHotels(lat, lng, radius));
+    }
+
     @GetMapping("/pending")
     @PreAuthorize("hasAuthority('APPROVE_HOTEL')")
     public ResponseEntity<List<HotelResponseDto.SummaryResponse>> pendingHotels() {

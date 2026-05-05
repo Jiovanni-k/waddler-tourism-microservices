@@ -28,6 +28,8 @@ public class HotelMapper {
                 .coverImageUrl(dto.getCoverImageUrl())
                 .galleryImageUrls(Objects.nonNull(dto.getGalleryImageUrls())
                         ? dto.getGalleryImageUrls() : List.of())
+                .latitude(dto.getLatitude())
+                .longitude(dto.getLongitude())
                 .build();
     }
 
@@ -45,6 +47,8 @@ public class HotelMapper {
         if (Objects.nonNull(dto.getWebsiteUrl())) hotel.setWebsiteUrl(dto.getWebsiteUrl());
         if (Objects.nonNull(dto.getCoverImageUrl())) hotel.setCoverImageUrl(dto.getCoverImageUrl());
         if (Objects.nonNull(dto.getGalleryImageUrls())) hotel.setGalleryImageUrls(dto.getGalleryImageUrls());
+        if (Objects.nonNull(dto.getLatitude())) hotel.setLatitude(dto.getLatitude());
+        if (Objects.nonNull(dto.getLongitude())) hotel.setLongitude(dto.getLongitude());
     }
 
     public static HotelResponseDto.DetailResponse toDetailResponse(Hotel hotel) {
@@ -99,6 +103,8 @@ public class HotelMapper {
                 .coverImageUrl(hotel.getCoverImageUrl())
                 .galleryImageUrls(hotel.getGalleryImageUrls())
                 .status(hotel.getStatus())
+                .latitude(hotel.getLatitude())
+                .longitude(hotel.getLongitude())
                 .amenities(amenities)
                 .rooms(rooms)
                 .createdAt(hotel.getCreatedAt())
@@ -125,6 +131,8 @@ public class HotelMapper {
                 .coverImageUrl(hotel.getCoverImageUrl())
                 .status(hotel.getStatus())
                 .lowestRoomPrice(lowestPrice)
+                .latitude(hotel.getLatitude())
+                .longitude(hotel.getLongitude())
                 .build();
     }
 }
