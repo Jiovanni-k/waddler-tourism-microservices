@@ -16,6 +16,7 @@ import java.util.List;
 public class AuthController {
 
     private final AuthService authService;
+    private final GoogleAuthService googleAuthService;
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest req) {
@@ -25,6 +26,11 @@ public class AuthController {
     @PostMapping("/signup")
     public ResponseEntity<LoginResponse> signUp(@RequestBody @Valid SignUpRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.signUp(req));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<LoginResponse> googleLogin(@RequestBody @Valid GoogleTokenRequest req) {
+        return ResponseEntity.ok(googleAuthService.loginWithGoogle(req.idToken()));
     }
 
     @PostMapping("/refresh")
