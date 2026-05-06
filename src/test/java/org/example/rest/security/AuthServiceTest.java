@@ -3,6 +3,7 @@ package org.example.rest.security;
 import jakarta.mail.MessagingException;
 import org.example.rest.notification.EmailService;
 import org.example.rest.security.user.*;
+import org.example.rest.security.PasswordResetTokenRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
