@@ -3,6 +3,7 @@ package org.example.rest.security;
 import jakarta.mail.MessagingException;
 import org.example.rest.notification.EmailService;
 import org.example.rest.security.user.*;
+import org.example.rest.security.PasswordResetTokenRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -37,6 +38,9 @@ class AuthServiceTest {
     @Mock
     private EmailService emailService;
 
+    @Mock
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
     // ✅ Manually instantiate AuthService instead of @InjectMocks
     private AuthService authService;
 
@@ -51,7 +55,8 @@ class AuthServiceTest {
                 jwtTokenService,
                 refreshTokenRepository,
                 emailService,
-                7  // refreshTokenDays
+                passwordResetTokenRepository,
+                7L
         );
 
         testUser = new AppUser();
@@ -142,8 +147,7 @@ class AuthServiceTest {
     void testSignUp_UserSuccess() {
         SignUpRequest request = new SignUpRequest(
                 "newuser@example.com", "Password@123", "New", "User",
-                LocalDate.of(2000, 1, 1), UserGender.MALE, "+1234567890",
-                "PASS123", "Palestine", MaritalStatus.SINGLE, 1, false, UserRole.USER
+                LocalDate.of(2000, 1, 1), UserGender.MALE, UserRole.USER
         );
 
         when(userRepository.existsByEmail("newuser@example.com")).thenReturn(false);
@@ -181,8 +185,7 @@ class AuthServiceTest {
     void testSignUp_EmailAlreadyExists() {
         SignUpRequest request = new SignUpRequest(
                 "newuser@example.com", "Password@123", "New", "User",
-                LocalDate.of(2000, 1, 1), UserGender.MALE, "+1234567890",
-                "PASS123", "Palestine", MaritalStatus.SINGLE, 1, false, UserRole.USER
+                LocalDate.of(2000, 1, 1), UserGender.MALE, UserRole.USER
         );
 
         when(userRepository.existsByEmail("newuser@example.com")).thenReturn(true);
@@ -194,8 +197,7 @@ class AuthServiceTest {
     void testSignUp_AdminRoleNotAllowed() {
         SignUpRequest request = new SignUpRequest(
                 "admin@example.com", "Password@123", "Admin", "Test",
-                LocalDate.of(1990, 1, 1), UserGender.MALE, null, null,
-                "Palestine", null, null, null, UserRole.ADMIN
+                LocalDate.of(1990, 1, 1), UserGender.MALE, UserRole.ADMIN
         );
 
         assertThrows(AuthException.class, () -> authService.signUp(request));
@@ -205,8 +207,7 @@ class AuthServiceTest {
     void testSignUp_HotelManagerPendingApproval() {
         SignUpRequest request = new SignUpRequest(
                 "manager@hotel.com", "Password@123", "Manager", "Test",
-                LocalDate.of(1990, 1, 1), UserGender.MALE, null, null,
-                "Palestine", null, null, null, UserRole.HOTEL_MANAGER
+                LocalDate.of(1990, 1, 1), UserGender.MALE, UserRole.HOTEL_MANAGER
         );
 
         when(userRepository.existsByEmail("manager@hotel.com")).thenReturn(false);
