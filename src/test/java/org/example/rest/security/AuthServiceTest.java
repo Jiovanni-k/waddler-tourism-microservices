@@ -56,7 +56,7 @@ class AuthServiceTest {
                 refreshTokenRepository,
                 emailService,
                 passwordResetTokenRepository,
-                7L
+                7  // refreshTokenDays
         );
 
         testUser = new AppUser();
