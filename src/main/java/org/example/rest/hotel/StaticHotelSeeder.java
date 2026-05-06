@@ -9,7 +9,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 @Slf4j
@@ -17,9 +20,9 @@ public class StaticHotelSeeder {
 
     private static final String[] PHOTOS = {
         "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80",
-        "https://images.unsplash.com/photo-1582719478250-c89cae4dc85a?w=800&q=80",
+        "https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800&q=80",
         "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80",
-        "https://images.unsplash.com/photo-1564501049412-61d2ac2b6e57?w=800&q=80",
+        "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80",
         "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=80",
         "https://images.unsplash.com/photo-1455587734955-081b22074882?w=800&q=80",
         "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&q=80",
@@ -32,13 +35,26 @@ public class StaticHotelSeeder {
 
     record HotelSeed(String name, String description, String address, String city,
                      String region, int stars, double lat, double lng,
-                     String phone, String website, int photoIdx) {}
+                     String phone, String website, int photoIdx, String photoUrl) {}
 
     private static HotelSeed h(String name, String desc, String addr, String city,
                                 String region, int stars, double lat, double lng,
                                 String phone, String website, int photo) {
-        return new HotelSeed(name, desc, addr, city, region, stars, lat, lng, phone, website, photo);
+        return new HotelSeed(name, desc, addr, city, region, stars, lat, lng, phone, website, photo, null);
     }
+
+    private static HotelSeed hp(String name, String desc, String addr, String city,
+                                String region, int stars, double lat, double lng,
+                                String phone, String website, String photoUrl) {
+        return new HotelSeed(name, desc, addr, city, region, stars, lat, lng, phone, website, 0, photoUrl);
+    }
+
+    private static final List<String> FEATURED_REGION_ORDER = List.of(
+            "United States", "Egypt", "United Kingdom", "France",
+            "Saudi Arabia", "Qatar", "Jordan", "Lebanon", "Oman", "Morocco",
+            "UAE", "Turkey", "Italy", "Spain", "Netherlands", "Austria",
+            "Czech Republic", "Hungary", "Germany", "Switzerland"
+    );
 
     private static final List<HotelSeed> HOTELS = List.of(
         // ── DUBAI ──
@@ -459,7 +475,59 @@ public class StaticHotelSeeder {
         h("Trisara Phuket","Private-cove resort with 60 pool villas and a Marine Base conservation centre.","60/1 Moo 6 Srisoonthorn Road, Cherngtalay","Phuket","Thailand",5,8.0247,98.2978,"+66 76 310 100","https://www.trisara.com",2),
         h("Sri Panwa Phuket","Hilltop cape retreat with panoramic Andaman sunset views and a Cool Spa at the top.","88 Moo 8, Sakdidej Road, Cape Panwa","Phuket","Thailand",5,7.8005,98.3926,"+66 76 371 000","https://www.sripanwa.com",7),
         h("COMO Point Yamu Phuket","Italian-designed clifftop Andaman resort with a 25-metre pool and COMO Shambhala cuisine.","103/6 Moo 7 Paklok, Thalang","Phuket","Thailand",5,8.0438,98.4162,"+66 76 360 100","https://www.comohotels.com/pointyamu",3),
-        h("Rosewood Phuket","Dramatic clifftop resort on Emerald Bay with three pools cascading to the beach.","88/28 Muen-Ngern Road, Patong","Phuket","Thailand",5,7.9014,98.2864,"+66 76 356 888","https://www.rosewoodhotels.com/phuket",8)
+        h("Rosewood Phuket","Dramatic clifftop resort on Emerald Bay with three pools cascading to the beach.","88/28 Muen-Ngern Road, Patong","Phuket","Thailand",5,7.9014,98.2864,"+66 76 356 888","https://www.rosewoodhotels.com/phuket",8),
+
+        // ── VERIFIED HOTEL PHOTOS FROM WIKIMEDIA COMMONS ──
+        hp("Taj Mahal Palace Hotel","Mumbai's legendary waterfront palace hotel facing the Gateway of India.","Apollo Bandar, Colaba","Mumbai","India",5,18.92164,72.83317,"+91 22 6665 3366","https://taj.tajhotels.com/en-in/taj-mahal-palace-mumbai/","https://commons.wikimedia.org/wiki/Special:FilePath/Taj%20Mahal%20Palace%20Hotel.jpg"),
+        hp("Castille Paris","Elegant Starhotels Collezione property near Place Vendome and Rue Saint-Honore.","33-37 Rue Cambon","Paris","France",5,48.8682694,2.3268049,"+33 1 44 58 44 58","https://collezione.starhotels.com/en/our-hotels/castille-paris/","https://commons.wikimedia.org/wiki/Special:FilePath/Exterior%20Castille%20Paris.jpg"),
+        hp("L'Hotel Paris","Historic Left Bank boutique hotel on Rue des Beaux-Arts.","13 Rue des Beaux-Arts","Paris","France",5,48.85632497,2.335238699,"+33 1 44 41 99 00","http://www.l-hotel.com","https://commons.wikimedia.org/wiki/Special:FilePath/L%27H%C3%B4tel%2C%2013%20rue%20des%20Beaux-Arts%2C%20Paris%206e.jpg"),
+        hp("Broadway Mansions Shanghai","Art Deco hotel tower near the Bund and Suzhou Creek.","20 North Suzhou Road","Shanghai","China",5,31.246338,121.485483,"+86 21 6324 6260","https://example.com/hotels/broadway-mansions-shanghai","https://commons.wikimedia.org/wiki/Special:FilePath/20112-Shanghai%2C%20Broadway%20Mansions.jpg"),
+        hp("Park Hotel Shanghai","Historic landmark hotel facing People's Park in central Shanghai.","170 Nanjing West Road","Shanghai","China",5,31.235555555,121.467083333,"+86 21 6327 5225","https://example.com/hotels/park-hotel-shanghai","https://commons.wikimedia.org/wiki/Special:FilePath/Shanghai%20Park%20Hotel%202007.jpg"),
+        hp("Bellagio Hotel and Casino","Lakefront Las Vegas resort famous for its fountains and conservatory.","3600 Las Vegas Blvd South","Las Vegas","United States",5,36.11201,-115.17534,"+1 702 693 7111","https://bellagio.mgmresorts.com/en.html","https://commons.wikimedia.org/wiki/Special:FilePath/Bellagio%20outside.jpg"),
+        hp("Burj Al Arab Jumeirah","Sail-shaped Dubai icon on its own island off Jumeirah Beach.","Jumeirah Beach Road","Dubai","UAE",5,25.141388888,55.185277777,"+971 4 301 7777","https://www.jumeirah.com/en/stay/dubai/burj-al-arab-jumeirah","https://commons.wikimedia.org/wiki/Special:FilePath/Burj%20Al-Arab%20%2813996844503%29.jpg"),
+        hp("Nobu Hotel Warsaw","Design-forward Nobu hotel in Warsaw's Srodmiescie district.","Wilcza 73","Warsaw","Poland",5,52.2231298,21.0081537,"+48 22 551 88 88","https://warsaw.nobuhotels.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Hotel%20rialto%20z%20rozbudow%C4%85.jpg"),
+        hp("The Rock Hotel Gibraltar","Classic hillside hotel overlooking Gibraltar and the bay.","3 Europa Road","Gibraltar","Gibraltar",4,36.1319,-5.35,"+350 200 73000","https://www.rockhotelgibraltar.com","https://commons.wikimedia.org/wiki/Special:FilePath/The%20Rock%20Hotel.jpg"),
+        hp("Althoff Grandhotel Schloss Bensberg","Baroque castle hotel above Cologne with fine dining and palace gardens.","Kadettenstrasse","Bergisch Gladbach","Germany",5,50.9669,7.16222,"+49 2204 42 0","http://www.schlossbensberg.com/en/hotel-koeln","https://commons.wikimedia.org/wiki/Special:FilePath/Aerial%20image%20of%20the%20Bensberg%20Castle%20%28view%20from%20the%20southeast%29.jpg"),
+        hp("Parador de Santiago de Compostela","Historic Hostal dos Reis Catolicos on Praza do Obradoiro.","Praza do Obradoiro 1","Santiago de Compostela","Spain",5,42.881388888,-8.545833333,"+34 981 58 22 00","https://www.parador.es","https://commons.wikimedia.org/wiki/Special:FilePath/Hostal%20dos%20Reis%20Cat%C3%B3licos.%20Praza%20do%20obradoiro.%20Santiago%20de%20Compostela.jpg"),
+        hp("Tokyo Disneyland Hotel","Victorian-style Disney hotel at Tokyo Disney Resort.","29-1 Maihama","Urayasu","Japan",5,35.6368361,139.878159,"+81 47 305 3333","https://www.tokyodisneyresort.jp/en/hotel/dh.html","https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo%20DisneyLand%20Hotel.jpg"),
+        hp("Disney Ambassador Hotel","Art Deco Disney hotel beside Ikspiari at Tokyo Disney Resort.","2-11 Maihama","Urayasu","Japan",5,35.633,139.888,"+81 47 305 1111","http://www.disneyhotels.jp/en/dah/","https://commons.wikimedia.org/wiki/Special:FilePath/Disney%20ambassador%20hotel.jpg"),
+        hp("Tokyo DisneySea Hotel MiraCosta","Luxury hotel built into Tokyo DisneySea's Mediterranean Harbor.","1-13 Maihama","Urayasu","Japan",5,35.6273756,139.8876269,"+81 47 305 2222","http://www.disneyhotels.jp/en/dhm/","https://commons.wikimedia.org/wiki/Special:FilePath/Hotel%20MiraCosta%2C%20Porto%20Paradiso%20Side%2C%20Night.jpg"),
+        hp("Hotel Elephant Weimar","Historic luxury hotel on Weimar's central market square.","Markt 19","Weimar","Germany",5,50.97888889,11.33027778,"+49 3643 8020","https://example.com/hotels/hotel-elephant-weimar","https://commons.wikimedia.org/wiki/Special:FilePath/Weimar%20Hotel%20Elephant.jpg"),
+        hp("Hotel Polana Serena","Landmark colonial-era hotel overlooking Maputo Bay.","Avenida Julius Nyerere","Maputo","Mozambique",5,-25.969048,32.597245,"+258 21 241700","https://example.com/hotels/hotel-polana-serena","https://commons.wikimedia.org/wiki/Special:FilePath/Hotel%20Polana.jpg"),
+        hp("Waldorf Astoria Berlin","Luxury hotel in the Zoofenster tower near Kurfurstendamm.","Hardenbergstrasse 28","Berlin","Germany",5,52.505627,13.333392,"+49 30 8140000","https://www.hilton.com/en/hotels/berwawa-waldorf-astoria-berlin/","https://commons.wikimedia.org/wiki/Special:FilePath/2021-07-19%20Zoofenster%2001.jpg"),
+        hp("Hotel Chelsea","Storied Manhattan hotel and arts landmark on West 23rd Street.","222 West 23rd Street","New York","United States",4,40.744444444,-73.996944444,"+1 212 483 1010","https://hotelchelsea.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Chelsea%20Manhattan%20Aug%202025%20102.jpg"),
+        hp("Ocean Spray Hotel","Miami Beach Art Deco hotel on Collins Avenue.","4130 Collins Avenue","Miami Beach","United States",4,25.813671076,-80.123103393,"+1 305 535 5300","https://example.com/hotels/ocean-spray-hotel","https://commons.wikimedia.org/wiki/Special:FilePath/Miami%20Beach%20-%20Ocean%20Spray%20Hotel%2001.jpg"),
+        hp("Fontainebleau Las Vegas","Modern luxury resort tower on the north Las Vegas Strip.","2777 Las Vegas Blvd South","Las Vegas","United States",5,36.1375,-115.158889,"+1 833 702 7272","https://www.fontainebleaulasvegas.com/","https://commons.wikimedia.org/wiki/Special:FilePath/South%20end%20of%20Fontainebleau%20Las%20Vegas%20%282024%29.png"),
+        hp("Hotel Sacher Vienna","Historic luxury hotel beside the Vienna State Opera.","Philharmoniker Strasse 4","Vienna","Austria",5,48.203888888,16.369444444,"+43 1 51456","http://www.sacher.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Hotel%20Sacher%20Vienna%20Sept%202006%20002.jpg"),
+        hp("Vdara Hotel and Spa","Non-gaming all-suite hotel in the CityCenter complex.","2600 West Harmon Avenue","Las Vegas","United States",5,36.10943,-115.17808,"+1 866 745 7767","http://www.vdara.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Vdara%20-%20South%20-%202010-03-06.JPG"),
+        hp("Hotel Hafnia","Central Torshavn hotel close to the harbor and old town.","Aarvegur 4-10","Torshavn","Faroe Islands",4,62.01,-6.77088889,"+298 313233","https://example.com/hotels/hotel-hafnia","https://commons.wikimedia.org/wiki/Special:FilePath/Hotel%20Hafnia.JPG"),
+        hp("Mnawi Basha Hotel","Prominent Basra hotel near the Shatt al-Arab waterfront.","Corniche Street","Basra","Iraq",4,30.506,47.8421,"+964 780 000 0000","https://example.com/hotels/mnawi-basha-hotel","https://commons.wikimedia.org/wiki/Special:FilePath/Mnawibashahotel.jpg"),
+        hp("Abbasi Hotel","Historic caravanserai hotel in central Isfahan.","Amadegah Street","Isfahan","Iran",5,32.65152,51.670593,"+98 31 3222 6010","http://www.abbasihotel.ir/","https://commons.wikimedia.org/wiki/Special:FilePath/Abbasi%20Hotel.jpg"),
+        hp("Schloss Elmau","Luxury mountain retreat in the Bavarian Alps.","In Elmau 2","Krün","Germany",5,47.462075414,11.186680031,"+49 8823 180","http://www.schloss-elmau.de/","https://commons.wikimedia.org/wiki/Special:FilePath/Schloss%20Elmau%20main%20entrance%20opt.jpg"),
+        hp("The Adolphus Hotel","Historic Beaux-Arts luxury hotel in downtown Dallas.","1321 Commerce Street","Dallas","United States",5,32.779981,-96.799658,"+1 214 742 8200","http://www.adolphus.com","https://commons.wikimedia.org/wiki/Special:FilePath/Adolphus01.jpg"),
+        hp("Westin Bonaventure Hotel","Iconic glass-tower hotel in downtown Los Angeles.","404 South Figueroa Street","Los Angeles","United States",4,34.05279,-118.25646,"+1 213 624 1000","https://bonaventurehotel.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Westin%20Bonaventure%20Hotel.jpg"),
+        hp("Club Hotel Casapueblo","Cliffside hotel and art landmark near Punta Ballena.","Punta Ballena","Maldonado","Uruguay",4,-34.908869,-55.044906,"+598 4257 8611","https://www.clubhotelcasapueblo.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Casapueblo.JPG"),
+        hp("Fairmont Peace Hotel","Historic Art Deco hotel on Shanghai's Bund.","20 Nanjing East Road","Shanghai","China",5,31.2411,121.4851,"+86 21 6138 6888","http://www.fairmont.com/peacehotel","https://commons.wikimedia.org/wiki/Special:FilePath/Sasson%20House%20The%20Bund.JPG"),
+        hp("Many Glacier Hotel","Swiss chalet-style lodge inside Glacier National Park.","Many Glacier Road","Glacier County","United States",4,48.796758,-113.657802,"+1 855 733 4522","http://www.glaciernationalparklodges.com/lodging/many-glacier-hotel/","https://commons.wikimedia.org/wiki/Special:FilePath/Many%20glacier%20hotel.jpg"),
+        hp("Ai-Ais Hot Springs Resort","Desert hot springs resort near Fish River Canyon.","Ai-Ais Richtersveld Transfrontier Park","Karas Region","Namibia",4,-27.92861,17.48333,"+264 63 683 606","http://www.nwr.com.na","https://commons.wikimedia.org/wiki/Special:FilePath/Ai%20Ais%20SPA.jpg"),
+        hp("Gran Hotel Puente Colgante","Riverside hotel beside the Vizcaya Bridge in Portugalete.","Maria Diaz de Haro 2","Portugalete","Spain",4,43.322057,-3.017564,"+34 944 014 000","http://www.granhotelpuentecolgante.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Portugalete%20-%20Gran%20Hotel%20Puente%20Colgante%205.jpg"),
+        hp("Metropol Palace Belgrade","Historic luxury hotel facing Tasmajdan Park.","Bulevar kralja Aleksandra 69","Belgrade","Serbia",5,44.806667,20.473889,"+381 11 3333 100","http://www.metropolpalace.com","https://commons.wikimedia.org/wiki/Special:FilePath/Hotel%20Metropol%20Belgrade%20Tasmajdan.JPG"),
+        hp("Royal Hawaiian Hotel","The Pink Palace of the Pacific on Waikiki Beach.","2259 Kalakaua Avenue","Honolulu","United States",5,21.2774,-157.829,"+1 808 923 7311","https://www.royal-hawaiian.com/","https://commons.wikimedia.org/wiki/Special:FilePath/The%20Royal%20Hawaiian%20%282024%29-L1004805.jpg"),
+        hp("Alvear Palace Hotel","French-style luxury landmark in Recoleta.","Avenida Alvear 1891","Buenos Aires","Argentina",5,-34.58769444,-58.38880556,"+54 11 4808 2100","http://www.alvearpalace.com","https://commons.wikimedia.org/wiki/Special:FilePath/Buenos%20Aires%20-%20Avenida%20Alvear%20-%2020090104-r.jpg"),
+        hp("Hotel Nassauer Hof","Grand luxury hotel on Wiesbaden's Bowling Green.","Kaiser-Friedrich-Platz 3-4","Wiesbaden","Germany",5,50.08472,8.24367,"+49 611 1330","http://www.nassauer-hof.de/en/home","https://commons.wikimedia.org/wiki/Special:FilePath/Nassauer%20Hof%20from%20Bowling%20Green.JPG"),
+        hp("The Greenbrier","Historic resort in the Allegheny Mountains of West Virginia.","101 Main Street West","White Sulphur Springs","United States",5,37.7854,-80.3083,"+1 855 453 4858","http://www.greenbrier.com/","https://commons.wikimedia.org/wiki/Special:FilePath/2008-0831-TheGreenbrier-North.jpg"),
+        hp("InterContinental Amstel Amsterdam","Grand riverside hotel on the Amstel since 1867.","Professor Tulpplein 1","Amsterdam","Netherlands",5,52.3600068,4.9051643,"+31 20 622 6060","http://amsterdam.intercontinental.com","https://commons.wikimedia.org/wiki/Special:FilePath/Amstel%20Hotel%202034.jpg"),
+        hp("Mandarin Oriental Singapore","Luxury marina hotel beside Marina Square and Marina Bay.","5 Raffles Avenue","Singapore","Singapore",5,1.290833,103.858056,"+65 6338 0066","https://www.mandarinoriental.com/en/singapore/marina-bay","https://commons.wikimedia.org/wiki/Special:FilePath/Singapore%20Mandarin-Oriental-01.jpg"),
+        hp("Schlosshotel Kronberg","Castle hotel in the Taunus hills near Frankfurt.","Hainstrasse 25","Kronberg im Taunus","Germany",5,50.18888889,8.51,"+49 6173 70101","https://schlosshotel-kronberg.com/","https://commons.wikimedia.org/wiki/Special:FilePath/Schlosshotel-kronberg002.jpg"),
+        hp("Hilton Buenos Aires","Puerto Madero hotel with a glass atrium and riverside setting.","Macacha Guemes 351","Buenos Aires","Argentina",5,-34.605833,-58.363611,"+54 11 4891 0000","http://www3.hilton.com/en/hotels/argentina/hilton-buenos-aires-BUEHIHH/index.html","https://commons.wikimedia.org/wiki/Special:FilePath/Buenos%20Aires%20-%20Puerto%20Madero%20-%20Hilton%20Hotel%20-%2020071208.jpg"),
+        hp("MotorCity Casino Hotel","Casino hotel and entertainment complex in Detroit.","2901 Grand River Avenue","Detroit","United States",4,42.339,-83.069,"+1 866 782 9622","http://www.motorcitycasino.com/","https://commons.wikimedia.org/wiki/Special:FilePath/MC%20Casino%20Grand%20River%20Detroit1.jpg"),
+        hp("Grand-Hotel du Cap-Ferrat","Riviera palace resort on the Saint-Jean-Cap-Ferrat peninsula.","71 Boulevard du General de Gaulle","Saint-Jean-Cap-Ferrat","France",5,43.67638889,7.33138889,"+33 4 93 76 50 50","http://www.fourseasons.com/capferrat/","https://commons.wikimedia.org/wiki/Special:FilePath/Cap-Ferrat%20-%20Avenue%20de%20la%20Corniche%20-%20View%20NNW%20on%20Grand%20Hotel%20du%20Cap%20Ferrat.jpg"),
+        hp("AC Hotel Bella Sky Copenhagen","Twin-tower hotel beside Bella Center and Copenhagen Airport.","Center Boulevard 5","Copenhagen","Denmark",4,55.6396,12.5782,"+45 32 47 30 00","http://www.acbellaskycopenhagen.dk/","https://commons.wikimedia.org/wiki/Special:FilePath/Bella%20Sky%201.jpg"),
+        hp("Trump International Hotel and Tower Chicago","Riverfront hotel and residential tower in downtown Chicago.","401 North Wabash Avenue","Chicago","United States",5,41.8891,-87.626672222,"+1 312 588 8000","http://www.trumpchicago.com/","https://commons.wikimedia.org/wiki/Special:FilePath/20090518%20Trump%20International%20Hotel%20and%20Tower%2C%20Chicago.jpg"),
+        hp("Marina Bay Sands","Integrated resort with the famous three-tower skyline and rooftop SkyPark.","10 Bayfront Avenue","Singapore","Singapore",5,1.2825,103.86,"+65 6688 8888","https://www.marinabaysands.com","https://commons.wikimedia.org/wiki/Special:FilePath/Marina%20Bay%20Sands%20Hotel%203%20%2831345110894%29.jpg"),
+        hp("The Westin Warsaw","Modern tower hotel in Warsaw's Wola district.","Aleja Jana Pawla II 21","Warsaw","Poland",5,52.235202,20.996529,"+48 22 450 8000","https://www.marriott.com/en-us/hotels/wawwi-the-westin-warsaw/overview/","https://commons.wikimedia.org/wiki/Special:FilePath/The%20westin%20warsaw.JPG"),
+        hp("Caesars Palace Las Vegas","Roman-themed luxury casino resort on the Las Vegas Strip.","3570 Las Vegas Blvd South","Las Vegas","United States",5,36.1165,-115.174,"+1 866 227 5938","http://www.caesarspalace.com","https://commons.wikimedia.org/wiki/Special:FilePath/Caesars%20Palace%20-%20South%20East%20-%202010-12-12.jpg"),
+        hp("Steigenberger Golf Resort El Gouna","Lagoon-side Red Sea resort with golf course access in El Gouna.","El Gouna","El Gouna","Egypt",5,27.390373,33.677216,"+20 65 3580140","https://www.steigenberger.com/en/hotels/all-hotels/egypt/el-gouna/steigenberger-golf-resort","https://commons.wikimedia.org/wiki/Special:FilePath/2012-03-05-Hurghada-11.jpg")
     );
 
     @Bean
@@ -476,11 +544,14 @@ public class StaticHotelSeeder {
             }
             jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 1");
 
-            log.info("Seeding {} hotels...", HOTELS.size());
+            List<HotelSeed> hotelsToSeed = globallyBalancedHotels();
+
+            log.info("Seeding {} hotels...", hotelsToSeed.size());
             long managerId = 2L;
             int saved = 0;
 
-            for (HotelSeed seed : HOTELS) {
+            for (HotelSeed seed : hotelsToSeed) {
+                String hotelPhotoUrl = photoUrlFor(seed);
                 Hotel hotel = Hotel.builder()
                         .name(seed.name())
                         .description(seed.description())
@@ -493,7 +564,8 @@ public class StaticHotelSeeder {
                         .websiteUrl(seed.website())
                         .latitude(seed.lat())
                         .longitude(seed.lng())
-                        .coverImageUrl(PHOTOS[seed.photoIdx() % PHOTOS.length])
+                        .coverImageUrl(hotelPhotoUrl)
+                        .galleryImageUrls(List.of(hotelPhotoUrl))
                         .managerId(managerId)
                         .status(HotelStatus.ACTIVE)
                         .build();
@@ -503,7 +575,50 @@ public class StaticHotelSeeder {
                 managerId = managerId == 2L ? 3L : 2L;
             }
 
-            log.info("Seeding complete — {} hotels saved across 60 cities.", saved);
+            log.info("Seeding complete — {} hotels saved across 60 cities worldwide.", saved);
         };
+    }
+
+    private static List<HotelSeed> globallyBalancedHotels() {
+        Map<String, List<HotelSeed>> hotelsByRegion = new LinkedHashMap<>();
+        for (HotelSeed hotel : HOTELS) {
+            hotelsByRegion.computeIfAbsent(hotel.region(), ignored -> new ArrayList<>()).add(hotel);
+        }
+        for (List<HotelSeed> regionHotels : hotelsByRegion.values()) {
+            regionHotels.sort((first, second) -> Boolean.compare(
+                    second.photoUrl() != null && !second.photoUrl().isBlank(),
+                    first.photoUrl() != null && !first.photoUrl().isBlank()));
+        }
+
+        List<String> regions = new ArrayList<>(FEATURED_REGION_ORDER);
+        for (String region : hotelsByRegion.keySet()) {
+            if (!regions.contains(region)) {
+                regions.add(region);
+            }
+        }
+
+        List<HotelSeed> balancedHotels = new ArrayList<>(HOTELS.size());
+        boolean addedHotel;
+        int index = 0;
+        do {
+            addedHotel = false;
+            for (String region : regions) {
+                List<HotelSeed> regionHotels = hotelsByRegion.get(region);
+                if (regionHotels != null && index < regionHotels.size()) {
+                    balancedHotels.add(regionHotels.get(index));
+                    addedHotel = true;
+                }
+            }
+            index++;
+        } while (addedHotel);
+
+        return balancedHotels;
+    }
+
+    private static String photoUrlFor(HotelSeed seed) {
+        if (seed.photoUrl() != null && !seed.photoUrl().isBlank()) {
+            return seed.photoUrl();
+        }
+        return PHOTOS[seed.photoIdx() % PHOTOS.length];
     }
 }
