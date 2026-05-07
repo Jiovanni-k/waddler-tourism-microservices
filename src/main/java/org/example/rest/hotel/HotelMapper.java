@@ -121,6 +121,15 @@ public class HotelMapper {
                 .min(BigDecimal::compareTo)
                 .orElse(null);
 
+        List<AmenityDto> amenities = hotel.getAmenities().stream()
+                .map(a -> AmenityDto.builder()
+                        .id(a.getId())
+                        .name(a.getName())
+                        .iconCode(a.getIconCode())
+                        .category(a.getCategory())
+                        .build())
+                .collect(Collectors.toList());
+
         return HotelResponseDto.SummaryResponse.builder()
                 .id(hotel.getId())
                 .name(hotel.getName())
@@ -133,6 +142,7 @@ public class HotelMapper {
                 .lowestRoomPrice(lowestPrice)
                 .latitude(hotel.getLatitude())
                 .longitude(hotel.getLongitude())
+                .amenities(amenities)
                 .build();
     }
 }
