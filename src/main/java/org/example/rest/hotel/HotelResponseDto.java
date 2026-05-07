@@ -6,6 +6,7 @@ import org.example.rest.room.RoomDto;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class HotelResponseDto {
@@ -57,5 +58,7 @@ public class HotelResponseDto {
         private BigDecimal lowestRoomPrice;
         private Double latitude;
         private Double longitude;
+        @Builder.Default
+        private List<AmenityDto> amenities = new ArrayList<>();
     }
 }
