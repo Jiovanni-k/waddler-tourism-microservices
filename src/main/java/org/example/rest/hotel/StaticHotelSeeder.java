@@ -1,7 +1,10 @@
 package org.example.rest.hotel;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.rest.inventory.Inventory;
+import org.example.rest.inventory.InventoryRepository;
 import org.example.rest.room.Room;
+import org.example.rest.room.RoomRepository;
 import org.example.rest.room.RoomType;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -11,6 +14,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -535,8 +539,9 @@ public class StaticHotelSeeder {
 
     @Bean
     @Order(5)
-    CommandLineRunner seedStaticHotels(HotelRepository hotelRepository, 
-                                      org.example.rest.room.RoomRepository roomRepository,
+    CommandLineRunner seedStaticHotels(HotelRepository hotelRepository,
+                                      RoomRepository roomRepository,
+                                      InventoryRepository inventoryRepository,
                                       JdbcTemplate jdbcTemplate) {
         return args -> {
             log.info("Clearing all hotel-related tables to avoid FK conflicts...");
@@ -582,8 +587,8 @@ public class StaticHotelSeeder {
 
                 Hotel savedHotel = hotelRepository.save(hotel);
                 
-                // Create sample rooms with random prices
-                createSampleRoomsWithRandomPrices(savedHotel, roomRepository, random);
+                // Create rooms with inventory
+                createRoomsWithInventory(savedHotel, roomRepository, inventoryRepository, random);
                 
                 saved++;
                 managerId = managerId == 2L ? 3L : 2L;
@@ -593,29 +598,73 @@ public class StaticHotelSeeder {
         };
     }
 
-    private void createSampleRoomsWithRandomPrices(Hotel hotel, 
-                                                  org.example.rest.room.RoomRepository roomRepository,
-                                                  Random random) {
-        RoomType[] roomTypes = {RoomType.SINGLE, RoomType.DOUBLE, RoomType.SUITE};
-        String[] bedTypes = {"Twin", "Queen", "King"};
-        
-        for (int i = 0; i < 3; i++) {
-            // Generate random price between 80 and 500
-            double basePrice = 80 + (random.nextDouble() * 420);
-            
+    private record RoomConfig(String name, RoomType type, String bedType, int capacity,
+                              double minPrice, double maxPrice, int minRooms, int maxRooms,
+                              String description) {}
+
+    private void createRoomsWithInventory(Hotel hotel,
+                                          RoomRepository roomRepository,
+                                          InventoryRepository inventoryRepository,
+                                          Random random) {
+        boolean isFiveStar = hotel.getStarRating() >= 5;
+        LocalDate today = LocalDate.now();
+        int inventoryDays = 90;
+
+        List<RoomConfig> configs = isFiveStar
+                ? List.of(
+                        new RoomConfig("Classic Room", RoomType.SINGLE, "Twin Beds", 2,
+                                200, 450, 12, 20,
+                                "Elegantly appointed room with premium bedding, marble bathroom and city or garden views."),
+                        new RoomConfig("Deluxe Room", RoomType.DOUBLE, "King Bed", 2,
+                                350, 700, 10, 18,
+                                "Spacious deluxe room featuring a king bed, luxury toiletries and floor-to-ceiling windows."),
+                        new RoomConfig("Junior Suite", RoomType.SUITE, "King Bed", 3,
+                                700, 1400, 5, 10,
+                                "Generous suite with a separate sitting area, walk-in wardrobe and panoramic views."),
+                        new RoomConfig("Premier Suite", RoomType.DELUXE, "King Bed", 4,
+                                1500, 3500, 2, 5,
+                                "Lavish suite spanning a full floor section with butler service and private dining area.")
+                  )
+                : List.of(
+                        new RoomConfig("Standard Room", RoomType.SINGLE, "Twin Beds", 2,
+                                100, 280, 15, 25,
+                                "Comfortable standard room with quality furnishings and modern amenities."),
+                        new RoomConfig("Superior Room", RoomType.DOUBLE, "Queen Bed", 2,
+                                150, 380, 12, 20,
+                                "Superior room with a queen bed, work desk and enhanced bathroom amenities."),
+                        new RoomConfig("Deluxe Suite", RoomType.SUITE, "King Bed", 3,
+                                300, 650, 4, 9,
+                                "Comfortable suite with a lounge area, upgraded toiletries and premium views.")
+                  );
+
+        for (RoomConfig cfg : configs) {
+            double price = cfg.minPrice() + random.nextDouble() * (cfg.maxPrice() - cfg.minPrice());
+            int totalRooms = cfg.minRooms() + random.nextInt(cfg.maxRooms() - cfg.minRooms() + 1);
+
             Room room = Room.builder()
                     .hotel(hotel)
-                    .name(roomTypes[i].toString() + " Room " + (i + 1))
-                    .roomType(roomTypes[i])
-                    .description("Beautiful " + roomTypes[i].toString().toLowerCase() + " room with modern amenities")
-                    .maxCapacity(2 + i)
-                    .totalRooms(5 + random.nextInt(10))
-                    .basePrice(BigDecimal.valueOf(basePrice).setScale(2, RoundingMode.HALF_UP))
-                    .bedType(bedTypes[i])
+                    .name(cfg.name())
+                    .roomType(cfg.type())
+                    .description(cfg.description())
+                    .maxCapacity(cfg.capacity())
+                    .totalRooms(totalRooms)
+                    .basePrice(BigDecimal.valueOf(price).setScale(2, RoundingMode.HALF_UP))
+                    .bedType(cfg.bedType())
                     .active(true)
                     .build();
-            
-            roomRepository.save(room);
+
+            Room savedRoom = roomRepository.save(room);
+
+            List<Inventory> inventoryBatch = new ArrayList<>(inventoryDays);
+            for (int d = 0; d < inventoryDays; d++) {
+                inventoryBatch.add(Inventory.builder()
+                        .room(savedRoom)
+                        .date(today.plusDays(d))
+                        .totalRooms(totalRooms)
+                        .availableRooms(totalRooms)
+                        .build());
+            }
+            inventoryRepository.saveAll(inventoryBatch);
         }
     }
 
