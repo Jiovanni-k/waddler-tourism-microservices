@@ -1,6 +1,8 @@
 package org.example.rest.hotel;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.rest.amenity.Amenity;
+import org.example.rest.amenity.AmenityRepository;
 import org.example.rest.inventory.Inventory;
 import org.example.rest.inventory.InventoryRepository;
 import org.example.rest.room.Room;
@@ -20,6 +22,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Configuration
 @Slf4j
@@ -542,6 +546,7 @@ public class StaticHotelSeeder {
     CommandLineRunner seedStaticHotels(HotelRepository hotelRepository,
                                       RoomRepository roomRepository,
                                       InventoryRepository inventoryRepository,
+                                      AmenityRepository amenityRepository,
                                       JdbcTemplate jdbcTemplate) {
         return args -> {
             log.info("Clearing all hotel-related tables to avoid FK conflicts...");
@@ -557,16 +562,20 @@ public class StaticHotelSeeder {
             List<HotelSeed> hotelsToSeed = globallyBalancedHotels();
             Random random = new Random(42); // Seed for reproducibility
 
+            // Load all amenities once; amenities are seeded at @Order(1)
+            Map<String, Amenity> amenityMap = amenityRepository.findAll().stream()
+                    .collect(Collectors.toMap(Amenity::getName, a -> a));
+
             log.info("Seeding {} hotels...", hotelsToSeed.size());
             long managerId = 2L;
             int saved = 0;
 
             for (HotelSeed seed : hotelsToSeed) {
                 String hotelPhotoUrl = photoUrlFor(seed);
-                
+
                 // Generate random rating between 4.0 and 5.0
                 double randomRating = 4.0 + (random.nextDouble() * 1.0);
-                
+
                 Hotel hotel = Hotel.builder()
                         .name(seed.name())
                         .description(seed.description())
@@ -583,10 +592,11 @@ public class StaticHotelSeeder {
                         .galleryImageUrls(List.of(hotelPhotoUrl))
                         .managerId(managerId)
                         .status(HotelStatus.ACTIVE)
+                        .amenities(amenitiesFor(seed.stars(), amenityMap))
                         .build();
 
                 Hotel savedHotel = hotelRepository.save(hotel);
-                
+
                 // Create rooms with inventory
                 createRoomsWithInventory(savedHotel, roomRepository, inventoryRepository, random);
                 
@@ -596,6 +606,23 @@ public class StaticHotelSeeder {
 
             log.info("Seeding complete — {} hotels saved across 60 cities worldwide.", saved);
         };
+    }
+
+    private Set<Amenity> amenitiesFor(int stars, Map<String, Amenity> amenityMap) {
+        // All hotels get the basics
+        List<String> names = new ArrayList<>(List.of(
+                "WiFi", "Parking", "Restaurant", "Room Service", "Laundry Service"));
+        if (stars >= 5) {
+            names.addAll(List.of(
+                    "Swimming Pool", "Fitness Center", "Spa",
+                    "Bar & Lounge", "Concierge", "Business Center"));
+        } else {
+            names.addAll(List.of("Swimming Pool", "Fitness Center", "Bar & Lounge"));
+        }
+        return names.stream()
+                .map(amenityMap::get)
+                .filter(a -> a != null)
+                .collect(Collectors.toSet());
     }
 
     private record RoomConfig(String name, RoomType type, String bedType, int capacity,
