@@ -592,10 +592,13 @@ public class StaticHotelSeeder {
                         .galleryImageUrls(List.of(hotelPhotoUrl))
                         .managerId(managerId)
                         .status(HotelStatus.ACTIVE)
-                        .amenities(amenitiesFor(seed.stars(), amenityMap))
                         .build();
 
+                // Save first so the entity is managed, then attach amenities to avoid
+                // "detached entity passed to persist" caused by CascadeType.PERSIST on the ManyToMany
                 Hotel savedHotel = hotelRepository.save(hotel);
+                savedHotel.setAmenities(amenitiesFor(seed.stars(), amenityMap));
+                hotelRepository.save(savedHotel);
 
                 // Create rooms with inventory
                 createRoomsWithInventory(savedHotel, roomRepository, inventoryRepository, random);
