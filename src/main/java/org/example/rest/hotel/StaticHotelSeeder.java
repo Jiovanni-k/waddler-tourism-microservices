@@ -1,6 +1,8 @@
 package org.example.rest.hotel;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.rest.room.Room;
+import org.example.rest.room.RoomType;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +15,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 @Configuration
 @Slf4j
@@ -532,7 +535,9 @@ public class StaticHotelSeeder {
 
     @Bean
     @Order(5)
-    CommandLineRunner seedStaticHotels(HotelRepository hotelRepository, JdbcTemplate jdbcTemplate) {
+    CommandLineRunner seedStaticHotels(HotelRepository hotelRepository, 
+                                      org.example.rest.room.RoomRepository roomRepository,
+                                      JdbcTemplate jdbcTemplate) {
         return args -> {
             log.info("Clearing all hotel-related tables to avoid FK conflicts...");
             jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 0");
@@ -545,6 +550,7 @@ public class StaticHotelSeeder {
             jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 1");
 
             List<HotelSeed> hotelsToSeed = globallyBalancedHotels();
+            Random random = new Random(42); // Seed for reproducibility
 
             log.info("Seeding {} hotels...", hotelsToSeed.size());
             long managerId = 2L;
@@ -552,6 +558,10 @@ public class StaticHotelSeeder {
 
             for (HotelSeed seed : hotelsToSeed) {
                 String hotelPhotoUrl = photoUrlFor(seed);
+                
+                // Generate random rating between 4.0 and 5.0
+                double randomRating = 4.0 + (random.nextDouble() * 1.0);
+                
                 Hotel hotel = Hotel.builder()
                         .name(seed.name())
                         .description(seed.description())
@@ -559,7 +569,7 @@ public class StaticHotelSeeder {
                         .city(seed.city())
                         .region(seed.region())
                         .starRating(seed.stars())
-                        .averageGuestRating(BigDecimal.valueOf(4.2 + (saved % 8) * 0.1).setScale(2, RoundingMode.HALF_UP))
+                        .averageGuestRating(BigDecimal.valueOf(randomRating).setScale(2, RoundingMode.HALF_UP))
                         .phoneNumber(seed.phone())
                         .websiteUrl(seed.website())
                         .latitude(seed.lat())
@@ -570,13 +580,43 @@ public class StaticHotelSeeder {
                         .status(HotelStatus.ACTIVE)
                         .build();
 
-                hotelRepository.save(hotel);
+                Hotel savedHotel = hotelRepository.save(hotel);
+                
+                // Create sample rooms with random prices
+                createSampleRoomsWithRandomPrices(savedHotel, roomRepository, random);
+                
                 saved++;
                 managerId = managerId == 2L ? 3L : 2L;
             }
 
             log.info("Seeding complete — {} hotels saved across 60 cities worldwide.", saved);
         };
+    }
+
+    private void createSampleRoomsWithRandomPrices(Hotel hotel, 
+                                                  org.example.rest.room.RoomRepository roomRepository,
+                                                  Random random) {
+        RoomType[] roomTypes = {RoomType.SINGLE, RoomType.DOUBLE, RoomType.SUITE};
+        String[] bedTypes = {"Twin", "Queen", "King"};
+        
+        for (int i = 0; i < 3; i++) {
+            // Generate random price between 80 and 500
+            double basePrice = 80 + (random.nextDouble() * 420);
+            
+            Room room = Room.builder()
+                    .hotel(hotel)
+                    .name(roomTypes[i].toString() + " Room " + (i + 1))
+                    .roomType(roomTypes[i])
+                    .description("Beautiful " + roomTypes[i].toString().toLowerCase() + " room with modern amenities")
+                    .maxCapacity(2 + i)
+                    .totalRooms(5 + random.nextInt(10))
+                    .basePrice(BigDecimal.valueOf(basePrice).setScale(2, RoundingMode.HALF_UP))
+                    .bedType(bedTypes[i])
+                    .active(true)
+                    .build();
+            
+            roomRepository.save(room);
+        }
     }
 
     private static List<HotelSeed> globallyBalancedHotels() {
