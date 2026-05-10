@@ -7,7 +7,6 @@ import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
-import org.example.rest.hotel.HotelRepository;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,17 +21,25 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Random;
 
+// Decorator Pattern — CorePaymentService (the Component).
+// This is the innermost layer. It only handles the core payment logic:
+// resolving the user, checking booking status, building the payment entity,
+// and running the mock gateway.
+//
+// BEFORE: This class also contained duplicate checking, amount validation,
+//         split validation, and fraud flagging — all mixed together in
+//         one createPayment() method.
+// AFTER:  Each of those concerns lives in its own decorator. This class
+//         does one job only.
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class PaymentServiceImpl implements PaymentService {
 
     private static final Random RANDOM = new Random();
-
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
     private final BookingRepository bookingRepository;
-    private final HotelRepository hotelRepository;
 
     @Override
     @Transactional
@@ -40,15 +47,11 @@ public class PaymentServiceImpl implements PaymentService {
         Long userId = SecurityUtil.getCurrentUserId();
         if (userId == null)
             throw new IllegalArgumentException("Could not resolve authenticated user");
-
         Booking booking = bookingRepository.findById(request.getBookingId())
                 .orElseThrow(() -> new BookingNotFoundException(request.getBookingId()));
-
         String role = SecurityUtil.getCurrentUserRole();
-        if ("USER".equals(role) && !booking.getUserId().equals(userId)) {
+        if ("USER".equals(role) && !booking.getUserId().equals(userId))
             throw new AccessDeniedException("You can only pay for your own bookings");
-        }
-
         if (booking.getStatus() == BookingStatus.CANCELLED)
             throw new PaymentForbiddenActionException(
                     "Cannot pay for a cancelled booking (id=" + booking.getId() + ")");
@@ -58,29 +61,6 @@ public class PaymentServiceImpl implements PaymentService {
         if (booking.getStatus() == BookingStatus.CONFIRMED)
             throw new PaymentForbiddenActionException(
                     "This booking is already confirmed and paid (id=" + booking.getId() + ")");
-
-        boolean alreadyPaid = paymentRepository.existsByBooking_IdAndPaymentStatusIn(
-                booking.getId(), List.of(PaymentStatus.SUCCEEDED, PaymentStatus.PROCESSING));
-        if (alreadyPaid)
-            throw new DuplicatePaymentException(booking.getId());
-
-        if (booking.getTotalPrice() != null) {
-            BigDecimal bookingTotal = BigDecimal.valueOf(booking.getTotalPrice());
-            if (request.getAmount().compareTo(bookingTotal) != 0)
-                throw new PaymentForbiddenActionException(
-                        "Payment amount " + request.getAmount() +
-                                " does not match booking total " + bookingTotal);
-        }
-
-        if (request.getPaymentMethod() == PaymentMethod.SPLIT) {
-            if (request.getSplitBetweenUsers() == null || request.getSplitBetweenUsers().isBlank())
-                throw new IllegalArgumentException(
-                        "Split payment info is required when method is SPLIT. " +
-                                "Format: [{\"userId\": 1, \"amount\": 50.00}, {\"userId\": 2, \"amount\": 50.00}]");
-            String json = request.getSplitBetweenUsers().trim();
-            if (!json.startsWith("[") || !json.endsWith("]"))
-                throw new IllegalArgumentException("Split payment must be a JSON array starting with [ and ending with ]");
-        }
 
         String paymentCode = generatePaymentCode();
         Payment payment = paymentMapper.toEntity(request, userId, paymentCode, booking);
@@ -164,24 +144,12 @@ public class PaymentServiceImpl implements PaymentService {
         return toPagedResponse(paymentRepository.findByUserId(userId, pageable));
     }
 
+    // flagForFraudDetection and getFlaggedPayments are handled entirely
+    // by FraudCheckDecorator — no implementation needed here.
     @Override
-    @Transactional
     public void flagForFraudDetection(Long paymentId, Long managerId, String role) {
-        Payment payment = findOrThrow(paymentId);
-
-        if ("HOTEL_MANAGER".equals(role)) {
-            Long hotelId = payment.getBooking().getRoom().getHotel().getId();
-            boolean ownsHotel = hotelRepository.findByManagerId(managerId)
-                    .stream().anyMatch(h -> h.getId().equals(hotelId));
-            if (!ownsHotel) {
-                throw new AccessDeniedException(
-                        "You can only flag payments for bookings in your own hotels");
-            }
-        }
-
-        payment.setFraudDetectionFlag(true);
-        paymentRepository.save(payment);
-        log.warn("Payment id={} flagged for fraud by managerId={}", paymentId, managerId);
+        throw new UnsupportedOperationException(
+                "flagForFraudDetection must be called through FraudCheckDecorator");
     }
 
     @Override
@@ -192,6 +160,10 @@ public class PaymentServiceImpl implements PaymentService {
                 .and(PaymentSpecifications.hasStatus(status));
         return toPagedResponse(paymentRepository.findAll(spec, pageable));
     }
+
+    // -----------------------------------------------------------------------
+    // Private helpers
+    // -----------------------------------------------------------------------
 
     private Payment simulateMockGateway(Payment payment) {
         payment.setPaymentIntentId(generatePaymentIntentId());
