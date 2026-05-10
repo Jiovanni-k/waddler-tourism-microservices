@@ -93,6 +93,17 @@ public class RoomServiceImpl implements RoomService {
         if (minPrice != null && maxPrice != null && minPrice.compareTo(maxPrice) > 0)
             throw new IllegalArgumentException("minPrice must not be greater than maxPrice");
 
+        RoomPricingStrategy pricingStrategy;
+        if (minPrice != null && maxPrice != null) {
+            pricingStrategy = new RangePricingStrategy();
+        } else if (maxPrice != null) {
+            pricingStrategy = new BudgetPricingStrategy();
+        } else if (minPrice != null) {
+            pricingStrategy = new LuxuryPricingStrategy();
+        } else {
+            pricingStrategy = new NoPricingStrategy();
+        }
+
         Specification<Room> spec = Specification
                 .where(RoomSpecification.hasHotelId(hotelId))
                 .and(RoomSpecification.hasNameContaining(name))
@@ -100,8 +111,7 @@ public class RoomServiceImpl implements RoomService {
                 .and(RoomSpecification.isActive(active))
                 .and(RoomSpecification.hasBedType(bedType))
                 .and(RoomSpecification.minCapacity(minCapacity))
-                .and(RoomSpecification.minPrice(minPrice))
-                .and(RoomSpecification.maxPrice(maxPrice))
+                .and(pricingStrategy.apply(minPrice, maxPrice))
                 .and(RoomSpecification.hasCancellationPolicy(cancellationPolicyId));
 
         Page<Room> page = roomRepository.findAll(spec, pageable);
