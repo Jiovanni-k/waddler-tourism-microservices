@@ -10,4 +10,6 @@ public interface LoyaltyService {
     LoyaltyResponseDto.AccountView getAccount(Long userId);
 
     PagedResponse<LoyaltyResponseDto.TransactionView> getTransactions(Long userId, Pageable pageable);
+
+    LoyaltyResponseDto.AccountView redeemPoints(Long userId, long points);
 }

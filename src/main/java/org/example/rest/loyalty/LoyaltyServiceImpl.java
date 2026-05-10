@@ -140,6 +140,35 @@ public class LoyaltyServiceImpl implements LoyaltyService {
         );
     }
 
+    @Override
+    @Transactional
+    public LoyaltyResponseDto.AccountView redeemPoints(Long userId, long points) {
+        if (points <= 0)
+            throw new IllegalArgumentException("Points to redeem must be greater than zero");
+
+        LoyaltyAccount account = accountRepository.findByUserId(userId)
+                .orElseThrow(() -> new IllegalStateException("No loyalty account found for user"));
+
+        if (account.getStatus() == LoyaltyStatus.SUSPENDED)
+            throw new IllegalStateException("Loyalty account is suspended");
+
+        account.redeemPoints(points);
+        accountRepository.save(account);
+
+        transactionRepository.save(LoyaltyTransaction.builder()
+                .userId(userId)
+                .points(-points)
+                .type(LoyaltyTransactionType.REDEEM)
+                .rewardType(LoyaltyRewardType.BOOKING_DISCOUNT)
+                .note("Redeemed " + points + " points")
+                .balanceAfter(account.getPointsBalance())
+                .build());
+
+        log.info("User id={} redeemed {} points. New balance={}", userId, points, account.getPointsBalance());
+
+        return getAccount(userId);
+    }
+
     private long calculatePointsToNextTier(long lifetimePoints) {
         if (lifetimePoints < 100)  return 100  - lifetimePoints;
         if (lifetimePoints < 500)  return 500  - lifetimePoints;
