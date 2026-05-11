@@ -25,16 +25,12 @@ import java.util.Set;
 @Transactional
 public class HotelServiceImpl implements HotelService {
 
-    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
-            "id",
-            "name",
-            "city",
-            "region",
-            "starRating",
-            "averageGuestRating",
-            "createdAt",
-            "updatedAt"
-    );
+    public void validateSortBy(String sortBy) {
+        if (!StringUtils.hasText(sortBy))
+            throw new IllegalArgumentException("Parameter 'sortBy' must not be empty or blank");
+        if (!HotelConfigService.getInstance().getAllowedSortFields().contains(sortBy.trim()))
+            throw new IllegalArgumentException("Invalid sortBy value: " + sortBy);
+    }
 
     private final HotelRepository hotelRepository;
     private final AmenityRepository amenityRepository;
@@ -210,14 +206,6 @@ public class HotelServiceImpl implements HotelService {
         return value == null ? null : value.trim();
     }
 
-    public void validateSortBy(String sortBy) {
-        if (!StringUtils.hasText(sortBy)) {
-            throw new IllegalArgumentException("Parameter 'sortBy' must not be empty or blank");
-        }
-        if (!ALLOWED_SORT_FIELDS.contains(sortBy.trim())) {
-            throw new IllegalArgumentException("Invalid sortBy value: " + sortBy);
-        }
-    }
 
     public void validateSortDir(String sortDir) {
         if (!StringUtils.hasText(sortDir)) {
