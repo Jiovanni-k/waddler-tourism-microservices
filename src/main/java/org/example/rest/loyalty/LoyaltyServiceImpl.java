@@ -17,13 +17,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class LoyaltyServiceImpl implements LoyaltyService {
 
-    private static final long BASE_POINTS     = 20L;
-    private static final long GROUP_BONUS     = 10L;
-    private static final int  GROUP_THRESHOLD = 3;
+    // Constants removed — they live exclusively in LoyaltyRewardFactory now.
 
-    private final LoyaltyAccountRepository accountRepository;
+    private final LoyaltyAccountRepository    accountRepository;
     private final LoyaltyTransactionRepository transactionRepository;
-    private final UserRepository userRepository;
+    private final UserRepository               userRepository;
+    private final LoyaltyRewardFactory         rewardFactory; // Factory Method pattern
 
     @Override
     @Transactional
@@ -44,15 +43,8 @@ public class LoyaltyServiceImpl implements LoyaltyService {
             return;
         }
 
-        long totalPoints = BASE_POINTS;
-        String note = "Booking confirmed — " + BASE_POINTS + " base points awarded";
-
-        if (numberOfGuests >= GROUP_THRESHOLD) {
-            totalPoints += GROUP_BONUS;
-            note = "Group booking confirmed (" + numberOfGuests + " guests) — "
-                    + BASE_POINTS + " base + " + GROUP_BONUS + " group bonus = "
-                    + totalPoints + " points";
-        }
+        // Factory Method: all point logic and note construction delegated to the factory.
+        LoyaltyReward reward = rewardFactory.create(LoyaltyRewardType.BOOKING_CONFIRMED, numberOfGuests);
 
         LoyaltyAccount account = accountRepository.findByUserId(userId)
                 .orElseGet(() -> {
@@ -62,21 +54,21 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                             .build());
                 });
 
-        account.addPoints(totalPoints);
+        account.addPoints(reward.getPoints());
         accountRepository.save(account);
 
         transactionRepository.save(LoyaltyTransaction.builder()
                 .userId(userId)
-                .points(totalPoints)
-                .type(LoyaltyTransactionType.EARN)
-                .rewardType(LoyaltyRewardType.BOOKING_CONFIRMED)
+                .points(reward.getPoints())
+                .type(reward.getTransactionType())
+                .rewardType(reward.getRewardType())
                 .relatedId(bookingId)
-                .note(note)
+                .note(reward.getNote())
                 .balanceAfter(account.getPointsBalance())
                 .build());
 
         log.info("Awarded {} points to userId={} for bookingId={}. Balance={}, tier={}",
-                totalPoints, userId, bookingId, account.getPointsBalance(), account.getTier());
+                reward.getPoints(), userId, bookingId, account.getPointsBalance(), account.getTier());
     }
 
     @Override
@@ -138,6 +130,35 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                 page.getTotalPages(),
                 page.isLast()
         );
+    }
+
+    @Override
+    @Transactional
+    public LoyaltyResponseDto.AccountView redeemPoints(Long userId, long points) {
+        if (points <= 0)
+            throw new IllegalArgumentException("Points to redeem must be greater than zero");
+
+        LoyaltyAccount account = accountRepository.findByUserId(userId)
+                .orElseThrow(() -> new IllegalStateException("No loyalty account found for user"));
+
+        if (account.getStatus() == LoyaltyStatus.SUSPENDED)
+            throw new IllegalStateException("Loyalty account is suspended");
+
+        account.redeemPoints(points);
+        accountRepository.save(account);
+
+        transactionRepository.save(LoyaltyTransaction.builder()
+                .userId(userId)
+                .points(-points)
+                .type(LoyaltyTransactionType.REDEEM)
+                .rewardType(LoyaltyRewardType.BOOKING_DISCOUNT)
+                .note("Redeemed " + points + " points")
+                .balanceAfter(account.getPointsBalance())
+                .build());
+
+        log.info("User id={} redeemed {} points. New balance={}", userId, points, account.getPointsBalance());
+
+        return getAccount(userId);
     }
 
     private long calculatePointsToNextTier(long lifetimePoints) {

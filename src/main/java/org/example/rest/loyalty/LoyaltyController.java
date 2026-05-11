@@ -38,6 +38,15 @@ public class LoyaltyController {
         return ResponseEntity.ok(service.getTransactions(userId, pageable));
     }
 
+    @PostMapping("/my/redeem")
+    @PreAuthorize("hasAuthority('VIEW_LOYALTY')")
+    public ResponseEntity<LoyaltyResponseDto.AccountView> redeemPoints(
+            @RequestBody RedeemRequest request) {
+        Long userId = SecurityUtil.getCurrentUserId();
+        if (Objects.isNull(userId)) throw new IllegalArgumentException("Not authenticated");
+        return ResponseEntity.ok(service.redeemPoints(userId, request.points()));
+    }
+
     @GetMapping("/user/{userId}")
     @PreAuthorize("hasAuthority('VIEW_ALL_LOYALTY')")
     public ResponseEntity<LoyaltyResponseDto.AccountView> getUserAccount(@PathVariable Long userId) {
