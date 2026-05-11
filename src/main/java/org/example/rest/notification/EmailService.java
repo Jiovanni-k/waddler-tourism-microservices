@@ -166,10 +166,10 @@ public class EmailService {
                 <p class="text">Start exploring hotels and plan your next adventure!</p>
                 """.formatted(firstName);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Welcome to Waddler!")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -184,10 +184,10 @@ public class EmailService {
                 <p class="text">If you did not request this reset, please contact our support team right away.</p>
                 """.formatted(firstName, newPassword);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Your New Temporary Password")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -201,10 +201,10 @@ public class EmailService {
                 <p class="text">Questions? Reach out at <a href="mailto:waddler.info@gmail.com" style="color:#534AB7;">waddler.info@gmail.com</a>.</p>
                 """.formatted(firstName);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Your Hotel Manager Registration Is Under Review")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -224,10 +224,10 @@ public class EmailService {
                 <p class="text">Welcome aboard — we look forward to a great partnership!</p>
                 """.formatted(firstName);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Your Hotel Manager Account Is Approved!")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -244,10 +244,10 @@ public class EmailService {
                 <p class="text">If you believe this is a mistake, please contact us at <a href="mailto:waddler.info@gmail.com" style="color:#534AB7;">waddler.info@gmail.com</a>.</p>
                 """.formatted(firstName, reasonHtml);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Hotel Manager Registration Update")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -280,10 +280,10 @@ public class EmailService {
                 checkIn, checkOut, booking.getNumberOfGuests(), booking.getTotalPrice(),
                 policyBlock(booking));
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Booking #" + booking.getId() + " Received")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -314,10 +314,10 @@ public class EmailService {
                 roomLabel(booking), checkIn, checkOut, nightsLabel(booking),
                 booking.getNumberOfGuests(), booking.getTotalPrice());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — New Booking #" + booking.getId() + " Needs Your Confirmation")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -350,10 +350,10 @@ public class EmailService {
                 checkIn, checkOut, booking.getNumberOfGuests(), booking.getTotalPrice(),
                 policyBlock(booking));
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Booking #" + booking.getId() + " Confirmed!")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -384,10 +384,10 @@ public class EmailService {
                 checkIn, checkOut, nightsLabel(booking),
                 booking.getNumberOfGuests(), booking.getTotalPrice());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Booking #" + booking.getId() + " Cancelled")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -428,10 +428,10 @@ public class EmailService {
                 checkIn, checkOut, nightsLabel(booking),
                 booking.getNumberOfGuests(), payment.getAmount());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Payment Confirmed for Booking #" + booking.getId())
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -461,10 +461,10 @@ public class EmailService {
                 """.formatted(firstName, policyName, required, daysUntilCheckIn,
                 hotelName, checkIn, daysUntilCheckIn, policyName, required);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Cancellation Request Denied for Booking #" + booking.getId())
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -495,10 +495,10 @@ public class EmailService {
                 """.formatted(firstName, refundAmount, hotelName, roomLabel(booking),
                 checkIn, total, refundAmount);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Refund Confirmed for Booking #" + booking.getId())
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -526,10 +526,10 @@ public class EmailService {
                 """.formatted(firstName, hotelName, roomName, checkIn, checkOut,
                 nightsLabel(booking), managerEmail);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Important Notice: Your Room Has Been Deactivated")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -580,10 +580,10 @@ public class EmailService {
                         : "",
                 refundPolicy);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Event Reservation " + reservation.getReservationCode() + " Confirmed!")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -620,10 +620,10 @@ public class EmailService {
                 reservation.getParticipantsCount(), reservation.getTotalAmount(),
                 refundNote);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Event Reservation " + reservation.getReservationCode() + " Cancelled")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -665,10 +665,10 @@ public class EmailService {
                         + reservation.getDietaryRestrictions() + "</div>"
                         : "");
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Table Reservation " + reservation.getReservationCode() + " Confirmed!")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -696,10 +696,10 @@ public class EmailService {
                 reservation.getReservationCode(), hotelName, dateTime,
                 reservation.getGuestCount());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Table Reservation " + reservation.getReservationCode() + " Cancelled")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -721,10 +721,10 @@ public class EmailService {
                 """.formatted(senderName, contact.getSubject(),
                 contact.getCategory().getDisplayName(), submitted);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — We received your message!")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -747,10 +747,10 @@ public class EmailService {
                 contact.getSubject(), contact.getCategory().getDisplayName(),
                 contact.getMessage());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — New Contact Request [" + contact.getCategory().getDisplayName() + "]")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -774,10 +774,10 @@ public class EmailService {
                 """.formatted(senderName, contact.getSubject(), resolvedOn,
                 contact.getResolutionMessage());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — We've responded to your request")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -823,10 +823,10 @@ public class EmailService {
                 <p class="text">We hope to see you at a future event. Thank you for your understanding!</p>
                 """.formatted(firstName, eventTitle, eventType, eventDate, hotelName, suggestions);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Event Cancelled: " + eventTitle)
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -871,10 +871,10 @@ public class EmailService {
                 """.formatted(firstName, reservation.getReservationCode(), hotelName,
                 dateTime, reservation.getGuestCount(), suggestions);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Table Reservation " + reservation.getReservationCode() + " Cancelled")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -906,10 +906,10 @@ public class EmailService {
                 <p class="text">We're sorry for any inconvenience this may have caused. Please don't hesitate to reach out if you have questions.</p>
                 """.formatted(firstName, amountBlock, itemDescription, refundRow);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Full Refund Processed")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -924,10 +924,10 @@ public class EmailService {
                 <p class="text">If you did not request a password reset, you can safely ignore this email.</p>
                 """.formatted(firstName, otp);
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — Your Password Reset OTP")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
@@ -946,10 +946,10 @@ public class EmailService {
                 manager.getFirstName(), manager.getLastName(),
                 manager.getEmail());
 
-        sendEmail(EmailDetails.builder()
-                .recipient(toEmail)
+        sendEmail(EmailMessageBuilder.builder()
+                .to(toEmail)
                 .subject("Waddler — New Hotel Manager Awaiting Approval")
-                .messageBody(body)
+                .body(body)
                 .build());
     }
 
