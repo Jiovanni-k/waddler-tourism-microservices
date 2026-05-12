@@ -23,6 +23,9 @@ jobs:
       - name: Run unit tests
         run: mvn test -Dmaven.test.failure.ignore=true
 
+      - name: Build JAR
+        run: mvn package -DskipTests
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
