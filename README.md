@@ -97,7 +97,7 @@ src/main/java/org/example/rest/
 ├── inventory/      # Availability & stock
 ├── amenity/        # Hotel amenities
 ├── cancellationpolicy/ # Cancellation rules
-└── security/       # JWT, auth entry point, etc.
+
 ```
 
 ---
