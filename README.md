@@ -5,7 +5,7 @@
 > **Team:** AbsoluteCinema  
 > **Course:** SWER313 — Software Engineering Project  
 > **Step:** 1 — Modular Monolith Implementation  
-> **Architecture Evolution:** Modular Monolith → Microservices → Cloud Deployment
+> **Architecture Evolution:** Modular Monolith → Microservices
 
 ---
 
@@ -75,7 +75,7 @@ Hotel managers can manage listings, rooms, pricing rules, events, and booking co
 
 ## 4. System Architecture
 
-The system is designed as a **modular monolith** — a single deployable Spring Boot application with clearly separated internal modules. Each module has its own controllers, services, repositories, entities, DTOs, and mappers. This design directly mirrors the microservices decomposition planned for Step 2.
+The system is designed as a **modular monolith** — a single Spring Boot application with clearly separated internal modules. Each module has its own controllers, services, repositories, entities, DTOs, and mappers. This design directly mirrors the microservices decomposition planned for Step 2.
 
 
 ### Module Boundaries
