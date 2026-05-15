@@ -1,4 +1,5 @@
-<<<<<<< HEAD
+[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/l-veQQBh)
+
 # 🐧 Waddler — Tourism Hotel Booking System
 
 > **Team:** AbsoluteCinema  
@@ -593,6 +594,3 @@ This modular monolith is designed to be split into microservices in Step 2. Plan
 ---
 
 *Built with ❤️ by Team AbsoluteCinema*
-=======
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/l-veQQBh)
->>>>>>> bc8b20680ee3d1dae380bf608ae54253732e32c5
