@@ -73,7 +73,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # ── Service Registry (Eureka) ──────────────────────────────────────────────
+  # ── Application services ──────────────────────────────────────────────────
 
   service-registry:
     build: ./service-registry
@@ -81,98 +81,10 @@ services:
     ports:
       - "8761:8761"
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP || exit 1"]
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
       interval: 20s
       timeout: 10s
       retries: 5
-
-  # ── Application services ──────────────────────────────────────────────────
-
-  auth-service:
-    build: ./auth-security-service
-    container_name: auth-service
-    ports:
-      - "8081:8081"
-    environment:
-      AUTH_SECURITY_SERVICE_PORT: 8081
-      SPRING_DATASOURCE_URL: jdbc:mysql://auth-db:3306/auth_security_service_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "false"
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_ISSUER: auth-service
-      JWT_ACCESS_TOKEN_MINUTES: 60
-      JWT_REFRESH_TOKEN_DAYS: 7
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka/
-      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
-    depends_on:
-      auth-db:
-        condition: service_healthy
-      service-registry:
-        condition: service_healthy
-
-  booking-service:
-    build: ./booking-service
-    container_name: booking-service
-    ports:
-      - "8082:8082"
-    environment:
-      BOOKING_SERVICE_PORT: 8082
-      SPRING_DATASOURCE_URL: jdbc:mysql://booking-db:3306/booking_service_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
-      SPRING_DATASOURCE_DRIVER_CLASS_NAME: com.mysql.cj.jdbc.Driver
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "false"
-      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "false"
-      JWT_SECRET: ${JWT_SECRET}
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USERNAME: guest
-      SPRING_RABBITMQ_PASSWORD: guest
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka/
-      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
-    depends_on:
-      booking-db:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      service-registry:
-        condition: service_healthy
-
-  notification-service:
-    build: ./notification-service
-    container_name: notification-service
-    ports:
-      - "8084:8084"
-    environment:
-      NOTIFICATION_SERVICE_PORT: 8084
-      SPRING_DATASOURCE_URL: jdbc:mysql://notification-db:3306/notification_service_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
-      SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      SPRING_JPA_SHOW_SQL: "false"
-      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "false"
-      JWT_SECRET: ${JWT_SECRET}
-      SPRING_RABBITMQ_HOST: rabbitmq
-      SPRING_RABBITMQ_PORT: 5672
-      SPRING_RABBITMQ_USERNAME: guest
-      SPRING_RABBITMQ_PASSWORD: guest
-      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
-      MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-waddler.info@gmail.com}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka/
-      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
-    depends_on:
-      notification-db:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-      service-registry:
-        condition: service_healthy
 
   api-gateway:
     build: ./api-gateway
@@ -180,8 +92,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE: http://service-registry:8761/eureka/
-      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+      EUREKA_SERVER_URL: http://service-registry:8761/eureka/
     depends_on:
       service-registry:
         condition: service_healthy
@@ -191,6 +102,80 @@ services:
         condition: service_started
       notification-service:
         condition: service_started
+
+  auth-service:
+    build: ./auth-security-service
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      AUTH_SECURITY_SERVICE_PORT: 8081
+      AUTH_DB_USERNAME: root
+      AUTH_DB_PASSWORD: root
+      AUTH_DB_DRIVER: com.mysql.cj.jdbc.Driver
+      AUTH_JPA_DDL: update
+      AUTH_JPA_SHOW_SQL: "false"
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_ISSUER: auth-service
+      JWT_ACCESS_TOKEN_MINUTES: 60
+      JWT_REFRESH_TOKEN_DAYS: 7
+      spring.datasource.url: jdbc:mysql://auth-db:3306/auth_security_service_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  booking-service:
+    build: ./booking-service
+    container_name: booking-service
+    ports:
+      - "8082:8082"
+    environment:
+      BOOKING_SERVICE_PORT: 8082
+      BOOKING_DB_USERNAME: root
+      BOOKING_DB_PASSWORD: root
+      BOOKING_DB_DRIVER: com.mysql.cj.jdbc.Driver
+      BOOKING_JPA_DDL: update
+      BOOKING_JPA_SHOW_SQL: "false"
+      BOOKING_HIBERNATE_FORMAT_SQL: "false"
+      JWT_SECRET: ${JWT_SECRET}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      spring.datasource.url: jdbc:mysql://booking-db:3306/booking_service_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    depends_on:
+      booking-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    ports:
+      - "8084:8084"
+    environment:
+      NOTIFICATION_SERVICE_PORT: 8084
+      NOTIFICATION_DB_HOST: notification-db
+      NOTIFICATION_DB_USERNAME: root
+      NOTIFICATION_DB_PASSWORD: root
+      NOTIFICATION_JPA_DDL: update
+      NOTIFICATION_JPA_SHOW_SQL: "false"
+      NOTIFICATION_HIBERNATE_FORMAT_SQL: "false"
+      JWT_SECRET: ${JWT_SECRET}
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-waddler.info@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    depends_on:
+      notification-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
 volumes:
   auth-db-data:
