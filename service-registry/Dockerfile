@@ -8,6 +8,7 @@ COPY src ./src
 RUN ./mvnw package -Dmaven.test.skip=true -q
 
 FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache curl
 WORKDIR /app
 COPY --from=builder /app/target/*.jar app.jar
 EXPOSE 8761
