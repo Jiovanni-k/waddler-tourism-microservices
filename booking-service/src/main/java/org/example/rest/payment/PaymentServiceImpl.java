@@ -7,6 +7,8 @@ import org.example.rest.booking.Booking;
 import org.example.rest.booking.BookingNotFoundException;
 import org.example.rest.booking.BookingRepository;
 import org.example.rest.booking.BookingStatus;
+import org.example.rest.inventory.Inventory;
+import org.example.rest.inventory.InventoryRepository;
 import org.example.rest.security.SecurityUtil;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -40,6 +43,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
     private final BookingRepository bookingRepository;
+    private final InventoryRepository inventoryRepository;
+    private final PaymentGatewayClient paymentGatewayClient;
 
     @Override
     @Transactional
@@ -66,14 +71,24 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = paymentMapper.toEntity(request, userId, paymentCode, booking);
         payment = paymentRepository.save(payment);
 
-        payment = simulateMockGateway(payment);
+        // Saga step 2: call payment gateway (with circuit breaker + retry via PaymentGatewayClient).
+        payment = paymentGatewayClient.process(payment);
 
         if (payment.getPaymentStatus() == PaymentStatus.SUCCEEDED) {
+            // Saga happy path: confirm the booking.
             booking.setStatus(BookingStatus.CONFIRMED);
             bookingRepository.save(booking);
             log.info("Booking id={} auto-confirmed after successful payment", booking.getId());
+        } else if (payment.getPaymentStatus() == PaymentStatus.FAILED) {
+            // Saga compensation: payment failed → cancel booking and release held inventory.
+            booking.setStatus(BookingStatus.CANCELLED);
+            bookingRepository.save(booking);
+            releaseInventory(booking.getRoom() != null ? booking.getRoom().getId() : null,
+                    booking.getCheckInDate(), booking.getCheckOutDate());
+            log.warn("Booking id={} cancelled (saga compensation) after payment failure", booking.getId());
         }
 
+        payment = paymentRepository.save(payment);
         log.info("Created payment id={} code={} status={} for bookingId={} userId={}",
                 payment.getId(), paymentCode, payment.getPaymentStatus(), booking.getId(), userId);
         return paymentMapper.toDto(payment);
@@ -165,19 +180,18 @@ public class PaymentServiceImpl implements PaymentService {
     // Private helpers
     // -----------------------------------------------------------------------
 
-    private Payment simulateMockGateway(Payment payment) {
-        payment.setPaymentIntentId(generatePaymentIntentId());
-        payment.setPaymentStatus(PaymentStatus.PROCESSING);
-        if (RANDOM.nextDouble() > 0.1) {
-            payment.setPaymentStatus(PaymentStatus.SUCCEEDED);
-            payment.setProcessedAt(LocalDateTime.now());
-            payment.setTransactionId(generateTransactionId());
-        } else {
-            payment.setPaymentStatus(PaymentStatus.FAILED);
-            payment.setFailedAt(LocalDateTime.now());
-            payment.setFailureReason("Card declined by issuer");
+    private void releaseInventory(Long roomId, LocalDate checkIn, LocalDate checkOut) {
+        if (roomId == null || checkIn == null || checkOut == null) return;
+        LocalDate cursor = checkIn;
+        while (cursor.isBefore(checkOut)) {
+            LocalDate night = cursor;
+            inventoryRepository.findByRoomIdAndDate(roomId, night).ifPresent(inv -> {
+                inv.release(1);
+                inventoryRepository.save(inv);
+            });
+            cursor = cursor.plusDays(1);
         }
-        return paymentRepository.save(payment);
+        log.info("Released inventory for roomId={} from {} to {} (saga compensation)", roomId, checkIn, checkOut);
     }
 
     private Payment findOrThrow(Long paymentId) {
@@ -199,13 +213,5 @@ public class PaymentServiceImpl implements PaymentService {
     private String generatePaymentCode() {
         String year = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy"));
         return "PAY-" + year + "-" + String.format("%06d", RANDOM.nextInt(1000000));
-    }
-
-    private String generateTransactionId() {
-        return "TXN-" + String.format("%08d", RANDOM.nextInt(100000000));
-    }
-
-    private String generatePaymentIntentId() {
-        return "PI_" + String.format("%012d", RANDOM.nextInt(1000000000));
     }
 }
