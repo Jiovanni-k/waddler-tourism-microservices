@@ -167,10 +167,10 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
-      MAIL_HOST: ${MAIL_HOST:smtp.gmail.com}
-      MAIL_PORT: ${MAIL_PORT:587}
-      MAIL_USERNAME: ${MAIL_USERNAME:waddler.info@gmail.com}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-waddler.info@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     depends_on:
       notification-db:
         condition: service_healthy
