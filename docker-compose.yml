@@ -118,7 +118,10 @@ services:
       SECURITY_JWT_SECRET_ISSUER: auth-service
       SECURITY_JWT_SECRET_ACCESS_TOKEN_MINUTES: 60
       SECURITY_JWT_REFRESH_TOKEN_DAYS: 7
+      EUREKA_SERVER_URL: http://service-registry:8761/eureka/
     depends_on:
+      service-registry:
+        condition: service_healthy
       auth-db:
         condition: service_healthy
 
@@ -138,7 +141,10 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      EUREKA_SERVER_URL: http://service-registry:8761/eureka/
     depends_on:
+      service-registry:
+        condition: service_healthy
       booking-db:
         condition: service_healthy
       rabbitmq:
@@ -164,7 +170,10 @@ services:
       SPRING_MAIL_PORT: ${MAIL_PORT:-587}
       SPRING_MAIL_USERNAME: ${MAIL_USERNAME:-waddler.info@gmail.com}
       SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      EUREKA_SERVER_URL: http://service-registry:8761/eureka/
     depends_on:
+      service-registry:
+        condition: service_healthy
       notification-db:
         condition: service_healthy
       rabbitmq:
